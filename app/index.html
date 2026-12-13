@@ -601,7 +601,11 @@ function lsLine(d){const a={P:"✅",L:"🕑",A:"❌",E:"➖"}[d.att]||"";const p
 async function lessonClick(b){const [a,x,k]=b.dataset.lx.split("|");
  if(a==="att"){const r=lsRec(x);r.att=r.att===k?"":k;lsSetAtt(b.closest(".lcard"),r.att);lsMark(x);return}
  if(a==="allp"){document.querySelectorAll(".lcard").forEach(card=>{const sid=card.dataset.sid,r=lsRec(sid);if(!r.att){r.att="P";lsSetAtt(card,"P");lsMark(sid)}});return}
- if(a==="cont"){const last=lsLast(x,"n");if(!last){toast(t("lx_noEarlier"));return}let s1=+(last.s2||last.s1),ay=+(last.a2||last.a1)+1;if(ay>SURAH_AY[s1-1]){s1=(s1>=78||+last.s2<+last.s1)?s1-1:s1+1;ay=1}if(s1<1||s1>114)return;
+ if(a==="cont"){const last=lsLast(x,"n");let s1,ay;
+  if(last){s1=+(last.s2||last.s1);ay=+(last.a2||last.a1)+1;if(ay>SURAH_AY[s1-1]){s1=(s1>=78||+last.s2<+last.s1)?s1-1:s1+1;ay=1}}
+  else{let tr=null;try{tr=await api.get("trackers",x+"_quran")}catch(e){}const it=(tr&&tr.items)||{};const L=Object.keys(it).filter(k=>it[k]==="learning").map(Number);
+   if(L.length){s1=Math.max(...L);ay=1}else{const M=Object.keys(it).filter(k=>it[k]==="memorised"||it[k]==="strong").map(Number);if(M.length){s1=Math.min(...M)-1;ay=1}}}
+  if(!s1){toast(t("lx_noEarlier"));return}if(s1<1||s1>114)return;
   const r=lsRec(x);r.n={...r.n,s1,a1:ay,s2:s1,a2:""};if(!r.att)r.att="P";lsMark(x);const card=b.closest(".lcard");card.outerHTML=lsCard(x);const inp=document.querySelector(`.lcard[data-sid="${x}"] [data-lf="${x}|n|a2"]`);if(inp)inp.focus();return}
  if(a==="day"){await lsFlush();LS.date=addDay(LS.date,+x);render();return}
  if(a==="today"){await lsFlush();LS.date=isoDate();render();return}
