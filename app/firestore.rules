@@ -1,6 +1,6 @@
 rules_version = '2';
 // Ridwan Academy — who can read and change what.
-// admin = proprietor (everything) · principal = only the sections the proprietor ticked (perms)
+// admin = proprietor (everything) · principal = VIEW ONLY of the sections the proprietor ticked (perms) + writes general reports
 // teacher = own classes and students · students may log in with an ID number (ID@students.ridwanacademy.com, created by staff) · parent = own children · student = own learning (no fees)
 // 'parentEmails' on records = everyone allowed to view them: the parents and, if any, the student's own login email
 service cloud.firestore {
@@ -9,7 +9,8 @@ service cloud.firestore {
     function me() { return get(/databases/$(db)/documents/users/$(request.auth.uid)).data; }
     function isAdmin() { return signedIn() && exists(/databases/$(db)/documents/users/$(request.auth.uid)) && me().role == 'admin'; }
     function hasUser() { return signedIn() && exists(/databases/$(db)/documents/users/$(request.auth.uid)); }
-    function can(p) { return hasUser() && (me().role == 'admin' || (me().role == 'principal' && p in me().perms)); }
+    function canSee(p) { return hasUser() && (me().role == 'admin' || (me().role == 'principal' && p in me().perms)); }
+    function can(p) { return isAdmin(); }   // only the proprietor changes data (p kept for readability)
     function isStaff() { return hasUser() && me().role in ['admin','principal']; }
     function isTeacher() { return signedIn() && exists(/databases/$(db)/documents/users/$(request.auth.uid)) && me().role == 'teacher'; }
     function myEmail() { return request.auth.token.email.lower(); }
@@ -26,50 +27,51 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
     match /invites/{email} {
-      allow read, delete: if can('accounts') || (signedIn() && myEmail() == email);
-      allow create, update: if isAdmin() || (can('accounts') && request.resource.data.role in ['teacher','parent','student'] && request.resource.data.get('perms', []).size() == 0);
+      allow read: if canSee('accounts') || (signedIn() && myEmail() == email);
+      allow delete: if isAdmin() || (signedIn() && myEmail() == email);
+      allow create, update: if isAdmin();
     }
     match /teachers/{id} {          // teacher records exist before the teacher has a login
       allow read: if isStaff() || (signedIn() && resource.data.get('email', '') == myEmail());
       allow write: if can('classes');
     }
     match /students/{id} {
-      allow read: if can('students') || (isTeacher() && request.auth.uid in resource.data.teacherUids) || isParentOf(resource.data)
+      allow read: if canSee('students') || (isTeacher() && request.auth.uid in resource.data.teacherUids) || isParentOf(resource.data)
         || (signedIn() && resource.data.get('studentEmail', '') == myEmail());
       allow write: if can('students');
     }
     match /classes/{id} {
-      allow read: if can('classes') || (isTeacher() && resource.data.teacherUid == request.auth.uid) || isParentOf(resource.data);
+      allow read: if canSee('classes') || (isTeacher() && resource.data.teacherUid == request.auth.uid) || isParentOf(resource.data);
       allow write: if can('classes');
     }
     match /attendance/{id} {
-      allow read: if can('students') || (isTeacher() && resource.data.teacherUid == request.auth.uid) || isParentOf(resource.data);
+      allow read: if canSee('students') || (isTeacher() && resource.data.teacherUid == request.auth.uid) || isParentOf(resource.data);
       allow create, update: if can('students') || (isTeacher() && request.resource.data.teacherUid == request.auth.uid
         && get(/databases/$(db)/documents/classes/$(request.resource.data.classId)).data.teacherUid == request.auth.uid);
       allow delete: if can('students');
     }
     match /notes/{id} {
-      allow read: if can('students') || (isTeacher() && resource.data.teacherUid == request.auth.uid) || isParentOf(resource.data);
+      allow read: if canSee('students') || (isTeacher() && resource.data.teacherUid == request.auth.uid) || isParentOf(resource.data);
       allow create: if can('students') || (isTeacher() && request.resource.data.teacherUid == request.auth.uid);
       allow update, delete: if can('students') || (isTeacher() && resource.data.teacherUid == request.auth.uid);
     }
     match /homework/{id} {
-      allow read: if can('students') || (isTeacher() && resource.data.teacherUid == request.auth.uid) || isParentOf(resource.data);
+      allow read: if canSee('students') || (isTeacher() && resource.data.teacherUid == request.auth.uid) || isParentOf(resource.data);
       allow create: if can('students') || (isTeacher() && request.resource.data.teacherUid == request.auth.uid
         && get(/databases/$(db)/documents/classes/$(request.resource.data.classId)).data.teacherUid == request.auth.uid);
       allow update, delete: if can('students') || (isTeacher() && resource.data.teacherUid == request.auth.uid);
     }
     match /fees/{id} {
-      allow read: if can('fees') || isParentOf(resource.data);
+      allow read: if canSee('fees') || isParentOf(resource.data);
       allow write: if can('fees');
     }
     match /certificates/{code} {
       allow get: if true;               // public "Verify a certificate" by exact code
-      allow list: if can('certs') || isParentOf(resource.data);
+      allow list: if canSee('certs') || isParentOf(resource.data);
       allow write: if can('certs');
     }
     match /trackers/{id} {
-      allow read: if can('tracker') || (isTeacher() && request.auth.uid in resource.data.teacherUids) || isParentOf(resource.data);
+      allow read: if canSee('tracker') || (isTeacher() && request.auth.uid in resource.data.teacherUids) || isParentOf(resource.data);
       allow create: if can('tracker') || (isTeacher() && request.auth.uid in request.resource.data.teacherUids);
       allow update: if can('tracker') || (isTeacher() && request.auth.uid in resource.data.teacherUids && request.auth.uid in request.resource.data.teacherUids);
       allow delete: if can('tracker');
@@ -77,6 +79,12 @@ service cloud.firestore {
     match /curricula/{id} {
       allow read: if signedIn();
       allow write: if can('tracker');
+    }
+    match /reports/{id} {           // general reports written by the principal (and proprietor)
+      allow read: if isStaff();
+      allow create: if isStaff() && request.resource.data.authorUid == request.auth.uid;
+      allow update: if isStaff() && resource.data.authorUid == request.auth.uid && request.resource.data.authorUid == request.auth.uid;
+      allow delete: if isAdmin() || (isStaff() && resource.data.authorUid == request.auth.uid);
     }
     match /announcements/{id} {
       allow read: if signedIn();
