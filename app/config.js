@@ -1,5 +1,10 @@
-// Ridwan Academy platform — Firebase connection.
-// While this stays null, the platform runs in DEMO mode (sample data, this browser only).
-// To go live: create a Firebase project (see SETUP.md), then replace null with your web config, e.g.
-// window.RIDWAN_FIREBASE = {apiKey:"...", authDomain:"...", projectId:"...", appId:"..."};
-window.RIDWAN_FIREBASE = null;
+// Ridwan Academy platform — Firebase connection (live).
+// These values are public by design; the Firestore security rules protect the data.
+window.RIDWAN_FIREBASE = {
+  apiKey: "AIzaSyABwVSEZ4dhnWaewFGKt-BccT1KmhfCaR4",
+  authDomain: "ridwan-academy.firebaseapp.com",
+  projectId: "ridwan-academy",
+  storageBucket: "ridwan-academy.firebasestorage.app",
+  messagingSenderId: "853179680908",
+  appId: "1:853179680908:web:90a707b377d8c71783d3a9"
+};
