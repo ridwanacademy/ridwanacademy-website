@@ -1,0 +1,82 @@
+rules_version = '2';
+// Ridwan Academy — who can read and change what.
+// admin = proprietor (everything) · principal = only the sections the proprietor ticked (perms)
+// teacher = own classes and students · parent = own children · student = own learning (no fees)
+// 'parentEmails' on records = everyone allowed to view them: the parents and, if any, the student's own login email
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function me() { return get(/databases/$(db)/documents/users/$(request.auth.uid)).data; }
+    function isAdmin() { return signedIn() && exists(/databases/$(db)/documents/users/$(request.auth.uid)) && me().role == 'admin'; }
+    function hasUser() { return signedIn() && exists(/databases/$(db)/documents/users/$(request.auth.uid)); }
+    function can(p) { return hasUser() && (me().role == 'admin' || (me().role == 'principal' && p in me().perms)); }
+    function isStaff() { return hasUser() && me().role in ['admin','principal']; }
+    function isTeacher() { return signedIn() && exists(/databases/$(db)/documents/users/$(request.auth.uid)) && me().role == 'teacher'; }
+    function myEmail() { return request.auth.token.email.lower(); }
+    function isParentOf(d) { return signedIn() && d.parentEmails is list && myEmail() in d.parentEmails; }
+
+    match /users/{uid} {
+      allow read: if isStaff() || (signedIn() && request.auth.uid == uid);
+      // a new user may create only their own profile, with exactly the role they were invited for
+      allow create: if signedIn() && request.auth.uid == uid
+        && exists(/databases/$(db)/documents/invites/$(myEmail()))
+        && request.resource.data.role == get(/databases/$(db)/documents/invites/$(myEmail())).data.role
+        && request.resource.data.email == myEmail()
+        && request.resource.data.get('perms', []) == get(/databases/$(db)/documents/invites/$(myEmail())).data.get('perms', []);
+      allow update, delete: if isAdmin();
+    }
+    match /invites/{email} {
+      allow read, delete: if can('accounts') || (signedIn() && myEmail() == email);
+      allow create, update: if isAdmin() || (can('accounts') && request.resource.data.role in ['teacher','parent','student'] && request.resource.data.get('perms', []).size() == 0);
+    }
+    match /students/{id} {
+      allow read: if can('students') || (isTeacher() && request.auth.uid in resource.data.teacherUids) || isParentOf(resource.data)
+        || (signedIn() && resource.data.get('studentEmail', '') == myEmail());
+      allow write: if can('students');
+    }
+    match /classes/{id} {
+      allow read: if can('classes') || (isTeacher() && resource.data.teacherUid == request.auth.uid) || isParentOf(resource.data);
+      allow write: if can('classes');
+    }
+    match /attendance/{id} {
+      allow read: if can('students') || (isTeacher() && resource.data.teacherUid == request.auth.uid) || isParentOf(resource.data);
+      allow create, update: if can('students') || (isTeacher() && request.resource.data.teacherUid == request.auth.uid
+        && get(/databases/$(db)/documents/classes/$(request.resource.data.classId)).data.teacherUid == request.auth.uid);
+      allow delete: if can('students');
+    }
+    match /notes/{id} {
+      allow read: if can('students') || (isTeacher() && resource.data.teacherUid == request.auth.uid) || isParentOf(resource.data);
+      allow create: if can('students') || (isTeacher() && request.resource.data.teacherUid == request.auth.uid);
+      allow update, delete: if can('students') || (isTeacher() && resource.data.teacherUid == request.auth.uid);
+    }
+    match /homework/{id} {
+      allow read: if can('students') || (isTeacher() && resource.data.teacherUid == request.auth.uid) || isParentOf(resource.data);
+      allow create: if can('students') || (isTeacher() && request.resource.data.teacherUid == request.auth.uid
+        && get(/databases/$(db)/documents/classes/$(request.resource.data.classId)).data.teacherUid == request.auth.uid);
+      allow update, delete: if can('students') || (isTeacher() && resource.data.teacherUid == request.auth.uid);
+    }
+    match /fees/{id} {
+      allow read: if can('fees') || isParentOf(resource.data);
+      allow write: if can('fees');
+    }
+    match /certificates/{code} {
+      allow get: if true;               // public "Verify a certificate" by exact code
+      allow list: if can('certs') || isParentOf(resource.data);
+      allow write: if can('certs');
+    }
+    match /trackers/{id} {
+      allow read: if can('tracker') || (isTeacher() && request.auth.uid in resource.data.teacherUids) || isParentOf(resource.data);
+      allow create: if can('tracker') || (isTeacher() && request.auth.uid in request.resource.data.teacherUids);
+      allow update: if can('tracker') || (isTeacher() && request.auth.uid in resource.data.teacherUids && request.auth.uid in request.resource.data.teacherUids);
+      allow delete: if can('tracker');
+    }
+    match /curricula/{id} {
+      allow read: if signedIn();
+      allow write: if can('tracker');
+    }
+    match /announcements/{id} {
+      allow read: if signedIn();
+      allow write: if can('news');
+    }
+  }
+}

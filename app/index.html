@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ridwan Academy · Platform</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f4d32">
+<link rel="icon" href="../assets/logo-64.png">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, efficient school office — clear and trustworthy.
+   IDEA: the academy's register book: each role opens its own page of it.
+   PICTURE: the working dashboard itself — cards of classes with big Join buttons.
+   COLOUR and TYPE: Madinah green, gold accents, warm cream; Readex Pro for all three languages.
+   LAYOUT: top bar, side menu on desktop / bottom tabs on phone, one column of cards. */
+:root{color-scheme:light dark;--bg:light-dark(#faf6ec,#0b1f16);--bg2:light-dark(#f2ebd9,#10291d);--card:light-dark(#fff,#123222);--ink:light-dark(#16261d,#efe9d8);--soft:light-dark(#5a6a60,#a9b8ad);--line:light-dark(#e6dcc3,#24452f);--green:#0f4d32;--gold:#c79a35;--gold2:light-dark(#9c7520,#e2bb5c);--ok:#1f9d55;--bad:#d64545;--warn:#d4900a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Readex Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.15}
+button,input,select,textarea{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.top{position:sticky;top:0;z-index:20;background:var(--green);color:#f4efe1;display:flex;align-items:center;gap:12px;padding:10px max(3vw,14px);min-height:60px}
+.top img{width:38px;height:38px;border-radius:50%;background:#fff}
+.top b{font-size:16px}.top small{display:block;font-size:12px;color:#cfe0d4}
+.top .sp{flex:1}
+.langs{display:flex;background:#ffffff1f;border-radius:999px;padding:3px}
+.langs button{border:0;background:none;color:#fff;min-width:36px;min-height:34px;border-radius:999px;font-weight:600;font-size:13px;cursor:pointer}
+.langs button[aria-pressed=true]{background:#fff;color:var(--green)}
+.out{border:1px solid #ffffff55;background:none;color:#fff;border-radius:999px;min-height:36px;padding:0 14px;cursor:pointer}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:calc(100vh - 60px)}
+nav.side{border-inline-end:1px solid var(--line);padding:16px 10px;display:flex;flex-direction:column;gap:4px;background:var(--bg2)}
+nav.side button{display:flex;align-items:center;gap:10px;border:0;background:none;text-align:start;padding:11px 12px;border-radius:12px;cursor:pointer;color:var(--soft);font-weight:500;min-height:44px}
+nav.side button[aria-current=page]{background:var(--card);color:var(--ink);box-shadow:inset 3px 0 0 var(--gold)}
+nav.side .who{padding:6px 12px 14px;font-size:13px;color:var(--soft)}
+nav.side .who b{display:block;color:var(--ink);font-size:15px}
+.role{display:inline-block;background:var(--gold);color:#1b1404;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:600;margin-top:4px}
+main{padding:clamp(16px,3vw,32px);max-width:1100px;width:100%}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.head h1{font-size:clamp(24px,3vw,32px)}
+.head p{margin:4px 0 0;color:var(--soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;min-height:44px;padding:0 16px;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.p{background:var(--green);color:#fff}.btn.g{background:var(--gold);color:#1b1404}.btn.l{background:var(--card);border:1.5px solid var(--line)}.btn.d{background:none;color:var(--bad);border:1.5px solid currentColor}
+.btn.join{background:var(--ok);color:#fff;min-height:48px}
+.btn.s{min-height:36px;padding:0 12px;font-size:14px;border-radius:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card h3{font-size:17px}
+.muted{color:var(--soft);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.stat b{display:block;font-size:30px;color:var(--green);line-height:1.1}
+:root[data-theme=dark] .stat b{color:#e2bb5c}
+.stat span{font-size:13px;color:var(--soft)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.between{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.chip{display:inline-block;font-size:12px;border:1px solid var(--line);background:var(--bg2);border-radius:999px;padding:2px 10px;margin:2px 2px 0 0}
+.pill{font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.pill.ok{background:#d9f3e4;color:#14663a}.pill.bad{background:#fde2e2;color:#9b1c1c}.pill.warn{background:#fff1cc;color:#7a5200}
+.list{display:grid;gap:8px;margin-top:10px}
+.item{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px dashed var(--line);padding-top:8px}
+.item:first-child{border-top:0;padding-top:0}
+.sec{margin-top:26px}.sec h2{font-size:19px;margin-bottom:10px}
+.att{display:grid;gap:8px}
+.att .r{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;background:none;min-width:48px;min-height:42px;font-weight:700;cursor:pointer}
+.seg button.on.P{background:var(--ok);color:#fff}.seg button.on.A{background:var(--bad);color:#fff}.seg button.on.L{background:var(--warn);color:#fff}
+label{display:grid;gap:4px;font-size:14px;font-weight:500}
+input,select,textarea{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;min-height:46px;padding:9px 12px;width:100%;font-size:16px}
+textarea{min-height:90px;resize:vertical}
+.checks{display:flex;flex-wrap:wrap;gap:6px}
+.checks label{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:400;cursor:pointer}
+.checks input{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--green)}
+.modal{position:fixed;inset:0;background:#0009;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:700px){.modal{align-items:center}}
+.mbox{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:22px;display:grid;gap:12px}
+@media(min-width:700px){.mbox{border-radius:22px}}
+.mbox h2{font-size:20px}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--green);position:relative;overflow:hidden}
+.login .stars{position:absolute;inset:0;opacity:.5;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cpath d='M48 20l8 12 14-4-4 14 12 8-12 8 4 14-14-4-8 12-8-12-14 4 4-14-12-8 12-8-4-14 14 4z' fill='none' stroke='%23c79a35' stroke-opacity='.3' stroke-width='1.3'/%3E%3C/svg%3E")}
+.lbox{position:relative;background:var(--card);border-radius:24px;padding:28px;width:100%;max-width:420px;display:grid;gap:12px;box-shadow:0 30px 60px #0006}
+.lbox img{width:84px;height:84px;margin:0 auto;border-radius:50%}
+.lbox h1{text-align:center;font-size:22px}
+.lbox p{text-align:center;margin:0;color:var(--soft);font-size:14px}
+.demo{border:1.5px dashed var(--gold);border-radius:14px;padding:12px;display:grid;gap:8px}
+.demo b{font-size:13px;color:var(--gold2)}
+.lbox .langs{background:var(--bg2)}.lbox .langs button{color:var(--ink)}.lbox .langs button[aria-pressed=true]{background:var(--green);color:#fff}
+.err{color:var(--bad);font-size:14px;min-height:20px}
+.tabs{display:none}
+.banner{background:#fff3cd;color:#6b4e00;border:1px dashed #d4a72c;border-radius:12px;padding:8px 12px;font-size:13px;margin-bottom:14px}
+.cert{border:3px double var(--gold);border-radius:14px;padding:22px;text-align:center;background:var(--bg)}
+.cert b{display:block;font-size:22px;margin:6px 0}
+.empty{color:var(--soft);padding:10px 0}
+.trk{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin-top:6px}
+.ti{border:1.5px solid var(--line);background:var(--bg);border-radius:14px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;text-align:center;min-height:96px}
+.ti b{font-size:12px;color:var(--soft)}.ti span{font-size:17px;font-weight:600}.ti small{font-size:11px;color:var(--soft)}.ti em{font-style:normal;font-size:11px;font-weight:600;margin-top:2px}
+.ti.warn{background:#fff5d6;border-color:#e3b23c;color:#5a4000}.ti.ok{background:#dcf5e6;border-color:#38a169;color:#14532d}.ti.strong{background:#14663a;border-color:#14663a;color:#fff}.ti.strong b,.ti.strong small{color:#d7f0e0}
+.li{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;text-align:start;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;cursor:pointer;min-height:48px}
+.li.ok{border-color:#38a169}.li.warn{border-color:#e3b23c}
+.ti:disabled,.li:disabled{cursor:default;opacity:1;color:inherit}
+.toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;z-index:60;font-size:14px}
+@media(max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}nav.side{display:none}
+ .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(66px,1fr);overflow-x:auto;scrollbar-width:none;position:fixed;bottom:0;left:0;right:0;z-index:30;background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+ .tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;color:var(--soft);min-height:52px;justify-content:center;cursor:pointer}
+ .tabs button[aria-current=page]{color:var(--green);font-weight:600}
+ :root[data-theme=dark] .tabs button[aria-current=page]{color:#e2bb5c}
+ .tabs .ic{font-size:20px}main{padding-bottom:90px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.top small{display:none}}
+@media print{.top,nav,.tabs,.btn{display:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="config.js"></script>
+<script>
+{
+// ============ i18n ============
+const I={
+en:{tracker:"Lesson tracker",tapHint:"Tap a lesson or surah to change its status. Changes save automatically.",surahs:"surahs",ayahs:"ayahs",juzAmma:"Juz 'Amma",allQuran:"Whole Quran",notStarted:"Not started",learning:"Memorising",memorised:"Memorised",strong:"Strong",inprogress:"In progress",done:"Done",newCur:"New curriculum",curName:"Curriculum name (e.g. Level 1 · Fiqh)",curItems:"Lessons — one per line",trackTitle:"Progress",appName:"Ridwan Academy",platform:"Platform",login:"Log in",signup:"Create my account",email:"Email",password:"Password",name:"Full name",noAcc:"First time? Create your account with the email the academy invited.",haveAcc:"I already have an account",demoTitle:"Demo — try a role",asAdmin:"Proprietor",asPrincipal:"Principal",asTeacher:"Teacher",asStudent:"Student",asParent:"Parent",logout:"Log out",
+admin:"Proprietor",principal:"Principal",teacher:"Teacher",student:"Student",myLearning:"My learning",studentEmail:"Student login email (optional — for students with their own account)",autoInv:"Invitations created automatically for the student and parents.",forStudents:"Students",parent:"Parent",access:"Access",accessHelp:"Only for the Principal: choose which sections he can open. The Proprietor always has everything.",editAccess:"Edit access",
+dash:"Dashboard",students:"Students",classes:"Classes",accounts:"Accounts",fees:"Fees",certs:"Certificates",news:"Announcements",myClasses:"My classes",attendance:"Attendance",progress:"Progress",homework:"Homework",children:"My children",
+welcome:"As-salāmu ʿalaykum",today:"Today's classes",nStudents:"Students",nTeachers:"Teachers",nClasses:"Classes",nDue:"Fees due",recent:"Latest progress notes",
+add:"Add",edit:"Edit",del:"Delete",save:"Save",cancel:"Cancel",confirmDel:"Tap again to delete",join:"Join class",roster:"Students",none:"Nothing here yet.",
+age:"Age",gender:"Gender",boy:"Boy / Man",girl:"Girl / Woman",programs:"Programs",parentEmails:"Parent emails (comma separated)",
+className:"Class name",ctype:"Class type",one:"One-to-one",group:"Group",oneErr:"A one-to-one class can have only one student.",program:"Program",teacherF:"Teacher",days:"Days",time:"Time",tz:"Time zone",platformF:"Platform",link:"Meeting link",inClass:"Students in this class",
+invite:"Invite",role:"Role",invited:"Invited — waiting for sign-up",active:"Active accounts",inviteHelp:"Send them the platform link. They create their account with this exact email.",
+month:"Month",amount:"Amount",status:"Status",paid:"Paid",due:"Due",markPaid:"Mark paid",
+issue:"Issue certificate",award:"Award",date:"Date",publicName:"Name shown publicly (e.g. Aisha B.)",code:"Code",verifyNote:"Anyone can check this code on the website.",
+title:"Title",message:"Message",audience:"Audience",all:"Everyone",
+takeAtt:"Take attendance",addNote:"Add progress note",addHw:"Add homework",present:"P",absent:"A",late:"L",saved:"Saved",
+lesson:"Lesson / page reached",memo:"Memorisation (surah / ayah)",grade:"Grade",note:"Note for parents",student:"Student",cls:"Class",dueDate:"Due",
+attRate:"Attendance",lastNotes:"Latest teacher notes",yourCerts:"Certificates",feesStatus:"Fees",schedule:"Schedule",
+demoBanner:"Demo mode — sample data saved only in this browser. Connect Firebase to go live.",resetDemo:"Reset demo data",
+noInvite:"No invitation found for this email. Ask the academy to invite you.",badLogin:"Email or password is incorrect.",weak:"Password must be at least 6 characters.",
+Mon:"Mon",Tue:"Tue",Wed:"Wed",Thu:"Thu",Fri:"Fri",Sat:"Sat",Sun:"Sun",open:"Open",print:"Print",forTeachers:"Teachers",forParents:"Parents",noClassesToday:"No classes today."},
+fr:{tracker:"Suivi des leçons",tapHint:"Touche une leçon ou une sourate pour changer son statut. Enregistrement automatique.",surahs:"sourates",ayahs:"versets",juzAmma:"Juz 'Amma",allQuran:"Tout le Coran",notStarted:"Pas commencé",learning:"En mémorisation",memorised:"Mémorisée",strong:"Solide",inprogress:"En cours",done:"Terminé",newCur:"Nouveau programme",curName:"Nom du programme (ex. Niveau 1 · Fiqh)",curItems:"Leçons — une par ligne",trackTitle:"Progrès",appName:"Ridwan Academy",platform:"Plateforme",login:"Se connecter",signup:"Créer mon compte",email:"E-mail",password:"Mot de passe",name:"Nom complet",noAcc:"Première fois ? Crée ton compte avec l'e-mail invité par l'académie.",haveAcc:"J'ai déjà un compte",demoTitle:"Démo — essaie un rôle",asAdmin:"Propriétaire",asPrincipal:"Directeur",asTeacher:"Enseignant",asStudent:"Élève",asParent:"Parent",logout:"Déconnexion",
+admin:"Propriétaire",principal:"Directeur",teacher:"Enseignant",student:"Élève",myLearning:"Mon apprentissage",studentEmail:"E-mail de connexion de l'élève (facultatif — pour les élèves avec leur propre compte)",autoInv:"Invitations créées automatiquement pour l'élève et les parents.",forStudents:"Élèves",parent:"Parent",access:"Accès",accessHelp:"Seulement pour le Directeur : choisis les sections qu'il peut ouvrir. Le Propriétaire a toujours tout.",editAccess:"Modifier l'accès",
+dash:"Tableau de bord",students:"Élèves",classes:"Classes",accounts:"Comptes",fees:"Frais",certs:"Certificats",news:"Annonces",myClasses:"Mes classes",attendance:"Présences",progress:"Progrès",homework:"Devoirs",children:"Mes enfants",
+welcome:"As-salāmu ʿalaykum",today:"Cours d'aujourd'hui",nStudents:"Élèves",nTeachers:"Enseignants",nClasses:"Classes",nDue:"Frais dus",recent:"Dernières notes de progrès",
+add:"Ajouter",edit:"Modifier",del:"Supprimer",save:"Enregistrer",cancel:"Annuler",confirmDel:"Touche encore pour supprimer",join:"Rejoindre le cours",roster:"Élèves",none:"Rien pour l'instant.",
+age:"Âge",gender:"Sexe",boy:"Garçon / Homme",girl:"Fille / Femme",programs:"Programmes",parentEmails:"E-mails des parents (séparés par des virgules)",
+className:"Nom de la classe",ctype:"Type de cours",one:"Individuel",group:"Groupe",oneErr:"Un cours individuel ne peut avoir qu'un seul élève.",program:"Programme",teacherF:"Enseignant",days:"Jours",time:"Heure",tz:"Fuseau horaire",platformF:"Plateforme",link:"Lien de réunion",inClass:"Élèves de cette classe",
+invite:"Inviter",role:"Rôle",invited:"Invité — en attente d'inscription",active:"Comptes actifs",inviteHelp:"Envoie-leur le lien de la plateforme. Ils créent leur compte avec cet e-mail exact.",
+month:"Mois",amount:"Montant",status:"Statut",paid:"Payé",due:"Dû",markPaid:"Marquer payé",
+issue:"Délivrer un certificat",award:"Distinction",date:"Date",publicName:"Nom affiché publiquement (ex. Aïcha B.)",code:"Code",verifyNote:"Tout le monde peut vérifier ce code sur le site.",
+title:"Titre",message:"Message",audience:"Public",all:"Tout le monde",
+takeAtt:"Faire l'appel",addNote:"Ajouter une note de progrès",addHw:"Ajouter un devoir",present:"P",absent:"A",late:"R",saved:"Enregistré",
+lesson:"Leçon / page atteinte",memo:"Mémorisation (sourate / verset)",grade:"Note",note:"Note pour les parents",student:"Élève",cls:"Classe",dueDate:"Pour le",
+attRate:"Présence",lastNotes:"Dernières notes de l'enseignant",yourCerts:"Certificats",feesStatus:"Frais",schedule:"Horaire",
+demoBanner:"Mode démo — données d'exemple enregistrées seulement dans ce navigateur. Connecte Firebase pour passer en ligne.",resetDemo:"Réinitialiser la démo",
+noInvite:"Aucune invitation pour cet e-mail. Demande à l'académie de t'inviter.",badLogin:"E-mail ou mot de passe incorrect.",weak:"Le mot de passe doit contenir au moins 6 caractères.",
+Mon:"Lun",Tue:"Mar",Wed:"Mer",Thu:"Jeu",Fri:"Ven",Sat:"Sam",Sun:"Dim",open:"Ouvrir",print:"Imprimer",forTeachers:"Enseignants",forParents:"Parents",noClassesToday:"Pas de cours aujourd'hui."},
+ar:{tracker:"متابعة الدروس",tapHint:"اضغط على الدرس أو السورة لتغيير حالتها. يُحفظ تلقائيًا.",surahs:"سورة",ayahs:"آية",juzAmma:"جزء عمّ",allQuran:"القرآن كاملًا",notStarted:"لم يبدأ",learning:"يحفظ",memorised:"حُفظت",strong:"متقنة",inprogress:"جارٍ",done:"تم",newCur:"منهج جديد",curName:"اسم المنهج (مثال: المستوى الأول · الفقه)",curItems:"الدروس — درس في كل سطر",trackTitle:"التقدّم",appName:"أكاديمية رضوان",platform:"المنصة",login:"تسجيل الدخول",signup:"إنشاء حسابي",email:"البريد الإلكتروني",password:"كلمة المرور",name:"الاسم الكامل",noAcc:"أول مرة؟ أنشئ حسابك بالبريد الذي دعتك به الأكاديمية.",haveAcc:"لدي حساب",demoTitle:"تجربة — اختر دورًا",asAdmin:"المالك",asPrincipal:"المدير",asTeacher:"معلّم",asStudent:"طالب",asParent:"ولي أمر",logout:"خروج",
+admin:"المالك والمشرف العام",principal:"المدير",teacher:"معلّم",student:"طالب",myLearning:"تعلّمي",studentEmail:"بريد دخول الطالب (اختياري — للطالب الذي له حساب خاص)",autoInv:"أُنشئت الدعوات تلقائيًا للطالب ولأولياء الأمور.",forStudents:"الطلاب",parent:"ولي أمر",access:"الصلاحيات",accessHelp:"للمدير فقط: اختر الأقسام التي يمكنه فتحها. المالك يملك كل الصلاحيات دائمًا.",editAccess:"تعديل الصلاحيات",
+dash:"لوحة التحكم",students:"الطلاب",classes:"الحلقات",accounts:"الحسابات",fees:"الرسوم",certs:"الشهادات",news:"الإعلانات",myClasses:"حلقاتي",attendance:"الحضور",progress:"التقدّم",homework:"الواجبات",children:"أبنائي",
+welcome:"السلام عليكم",today:"حلقات اليوم",nStudents:"الطلاب",nTeachers:"المعلّمون",nClasses:"الحلقات",nDue:"رسوم مستحقة",recent:"آخر ملاحظات التقدّم",
+add:"إضافة",edit:"تعديل",del:"حذف",save:"حفظ",cancel:"إلغاء",confirmDel:"اضغط مرة أخرى للحذف",join:"ادخل الحلقة",roster:"الطلاب",none:"لا يوجد شيء بعد.",
+age:"العمر",gender:"الجنس",boy:"ذكر",girl:"أنثى",programs:"البرامج",parentEmails:"بريد أولياء الأمور (افصل بفاصلة)",
+className:"اسم الحلقة",ctype:"نوع الحصة",one:"فردية",group:"جماعية",oneErr:"الحصة الفردية لطالب واحد فقط.",program:"البرنامج",teacherF:"المعلّم",days:"الأيام",time:"الوقت",tz:"المنطقة الزمنية",platformF:"المنصة",link:"رابط الاجتماع",inClass:"طلاب هذه الحلقة",
+invite:"دعوة",role:"الدور",invited:"مدعوّ — بانتظار التسجيل",active:"الحسابات النشطة",inviteHelp:"أرسل له رابط المنصة، وينشئ حسابه بهذا البريد نفسه.",
+month:"الشهر",amount:"المبلغ",status:"الحالة",paid:"مدفوع",due:"مستحق",markPaid:"تحديد كمدفوع",
+issue:"إصدار شهادة",award:"الشهادة",date:"التاريخ",publicName:"الاسم المعروض للعامة (مثال: عائشة ب.)",code:"الرمز",verifyNote:"يمكن لأي أحد التحقق من هذا الرمز في الموقع.",
+title:"العنوان",message:"الرسالة",audience:"الموجّه إليهم",all:"الجميع",
+takeAtt:"تسجيل الحضور",addNote:"إضافة ملاحظة تقدّم",addHw:"إضافة واجب",present:"ح",absent:"غ",late:"ت",saved:"تم الحفظ",
+lesson:"الدرس / الصفحة",memo:"الحفظ (السورة / الآية)",grade:"التقدير",note:"ملاحظة لولي الأمر",student:"الطالب",cls:"الحلقة",dueDate:"التسليم",
+attRate:"الحضور",lastNotes:"آخر ملاحظات المعلّم",yourCerts:"الشهادات",feesStatus:"الرسوم",schedule:"المواعيد",
+demoBanner:"وضع التجربة — بيانات نموذجية محفوظة في هذا المتصفح فقط. اربط Firebase للتشغيل الفعلي.",resetDemo:"إعادة بيانات التجربة",
+noInvite:"لا توجد دعوة لهذا البريد. اطلب من الأكاديمية دعوتك.",badLogin:"البريد أو كلمة المرور غير صحيحة.",weak:"كلمة المرور 6 أحرف على الأقل.",
+Mon:"الإثنين",Tue:"الثلاثاء",Wed:"الأربعاء",Thu:"الخميس",Fri:"الجمعة",Sat:"السبت",Sun:"الأحد",open:"فتح",print:"طباعة",forTeachers:"المعلّمون",forParents:"أولياء الأمور",noClassesToday:"لا توجد حلقات اليوم."}};
+let lang="en";try{lang=localStorage.getItem("ra-lang")||((navigator.language||"").startsWith("fr")?"fr":(navigator.language||"").startsWith("ar")?"ar":"en")}catch(e){}
+if(!I[lang])lang="en";
+const t=k=>I[lang][k]??I.en[k]??k;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=u=>/^https:\/\//i.test(u||"")?u:"";
+const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const todayKey=()=>DAYS[(new Date().getDay()+6)%7];
+const isoDate=()=>new Date().toISOString().slice(0,10);
+const ym=()=>new Date().toISOString().slice(0,7);
+
+// ============ data layer: demo (localStorage) or Firebase ============
+const CFG=window.RIDWAN_FIREBASE||null;
+const MODE=CFG?"firebase":"demo";
+let api,auth;
+function seed(){const T=[["t1","Muhammad Ramadan Jalloh","ramadan@demo.ridwan"],["t2","Aboubacar Barry","barry@demo.ridwan"],["t3","Aboubacar Diallo","diallo@demo.ridwan"],["t4","Muhammad Baillo Diallo","baillo@demo.ridwan"]];
+ const users=[{id:"a1",name:"Overseer (demo)",email:"admin@demo.ridwan",role:"admin",pw:"demo123"},...T.map(([id,name,email])=>({id,name,email,role:"teacher",pw:"demo123"})),{id:"pr1",name:"Principal (demo)",email:"principal@demo.ridwan",role:"principal",perms:["dash","students","classes","tracker","accounts","certs","news"],pw:"demo123"},{id:"p1",name:"Fatoumata Diallo (demo)",email:"parent@demo.ridwan",role:"parent",pw:"demo123"},{id:"st2",name:"Ibrahim Diallo",email:"ibrahim@demo.ridwan",role:"student",pw:"demo123"}];
+ const pe=["parent@demo.ridwan"];
+ const students=[{id:"s1",name:"Aisha Diallo",age:6,gender:"girl",programs:"First Steps in Islam, Al-Qa'idah",parentEmails:pe,classIds:["c1","c2"],teacherUids:["t3","t2"]},{id:"s2",name:"Ibrahim Diallo",age:10,gender:"boy",programs:"Quran Memorisation (Hifz)",studentEmail:"ibrahim@demo.ridwan",parentEmails:pe,classIds:["c3"],teacherUids:["t4"]},{id:"s3",name:"Mariam Bah",age:7,gender:"girl",programs:"First Steps in Islam",parentEmails:["other@demo.ridwan"],classIds:["c1"],teacherUids:["t3"]}];
+ const classes=[{id:"c1",name:"Prep — Group A",program:"First Steps in Islam",teacherUid:"t3",teacherName:"Aboubacar Diallo",days:["Mon","Wed",todayKey()],time:"17:00",tz:"Makkah (GMT+3)",platform:"Google Meet",link:"https://meet.google.com/",studentIds:["s1","s3"],parentEmails:["parent@demo.ridwan","other@demo.ridwan"]},{id:"c2",ctype:"one",name:"Al-Qa'idah — Aisha (1:1)",program:"Al-Qa'idah",teacherUid:"t2",teacherName:"Aboubacar Barry",days:["Tue","Thu"],time:"16:00",tz:"Makkah (GMT+3)",platform:"Zoom",link:"https://zoom.us/",studentIds:["s1"],parentEmails:["parent@demo.ridwan"]},{id:"c3",name:"Hifz — Juz 'Amma",program:"Quran Memorisation (Hifz)",teacherUid:"t4",teacherName:"Muhammad Baillo Diallo",days:["Sat","Sun",todayKey()],time:"18:30",tz:"Makkah (GMT+3)",platform:"Google Meet",link:"https://meet.google.com/",studentIds:["s2"],parentEmails:["parent@demo.ridwan","ibrahim@demo.ridwan"]}];
+ const notes=[{id:"n1",studentId:"s1",studentName:"Aisha Diallo",classId:"c1",date:isoDate(),lesson:"Lesson 1 — The Three Foundations (p. 10)",memo:"",grade:"Excellent",note:"Aisha answered all three questions. Practise «رضيت بالله ربًا» at home.",teacherUid:"t3",teacherName:"Aboubacar Diallo",parentEmails:pe},{id:"n2",studentId:"s2",studentName:"Ibrahim Diallo",classId:"c3",date:isoDate(),lesson:"",memo:"An-Naba 1–16",grade:"Very good",note:"Good revision. Work on the madd in verse 9.",teacherUid:"t4",teacherName:"Muhammad Baillo Diallo",parentEmails:[...pe,"ibrahim@demo.ridwan"]}];
+ const attendance=[{id:"at1",classId:"c1",className:"Prep — Group A",date:isoDate(),records:{s1:"P",s3:"P"},studentIds:["s1","s3"],parentEmails:[...pe,"other@demo.ridwan"],teacherUid:"t3"}];
+ const homework=[{id:"h1",classId:"c1",className:"Prep — Group A",title:"Scan the QR of Lesson 1 and finish the four games",link:"https://claude.ai/artifact/FQjo9mLCYCfvCmt1KsxqW7#prep-u1-l1",due:isoDate(),teacherUid:"t3",parentEmails:[...pe,"other@demo.ridwan"],studentIds:["s1","s3"]}];
+ const fees=[{id:"f1",studentId:"s1",studentName:"Aisha Diallo",month:ym(),amount:"—",status:"paid",parentEmails:pe},{id:"f2",studentId:"s2",studentName:"Ibrahim Diallo",month:ym(),amount:"—",status:"due",parentEmails:pe}];
+ const certificates=[{id:"RA-2026-0001",code:"RA-2026-0001",studentId:"s1",studentName:"Aisha Diallo",publicName:"Aisha D.",award:"Prep level — Unit 1 completed",date:isoDate(),parentEmails:pe}];
+ const announcements=[{id:"an1",title:"Welcome to the Ridwan platform",body:"Classes, attendance, progress and certificates — all in one place.",audience:"all",date:isoDate()}];
+ const qi={};for(let n=114;n>=101;n--)qi[n]="strong";for(let n=100;n>=93;n--)qi[n]="memorised";qi[92]="learning";qi[1]="strong";
+ const trackers=[{id:"s2_quran",studentId:"s2",studentName:"Ibrahim Diallo",curId:"quran",items:qi,updated:isoDate(),teacherUids:["t4"],parentEmails:[...pe,"ibrahim@demo.ridwan"]},{id:"s1_prep",studentId:"s1",studentName:"Aisha Diallo",curId:"prep",items:{"1":"done","2":"inprogress"},updated:isoDate(),teacherUids:["t3","t2"],parentEmails:pe},{id:"s1_qaidah",studentId:"s1",studentName:"Aisha Diallo",curId:"qaidah",items:{"1":"done","2":"done","3":"inprogress"},updated:isoDate(),teacherUids:["t3","t2"],parentEmails:pe}];
+ return {users,invites:[],students,classes,notes,attendance,homework,fees,certificates,announcements,trackers,curricula:[]};}
+function demoLayer(){
+ let S;try{S=JSON.parse(localStorage.getItem("ra-demo"));if(S&&!S.v6)S=null}catch(e){}
+ if(!S){S=seed();S.v6=1}
+ const persist=()=>{try{localStorage.setItem("ra-demo",JSON.stringify(S))}catch(e){}};persist();
+ const match=(o,w)=>!w||(w[1]==="=="?o[w[0]]===w[2]:Array.isArray(o[w[0]])&&o[w[0]].includes(w[2]));
+ api={list:async(c,w)=>(S[c]||[]).filter(o=>match(o,w)).map(o=>({...o})),get:async(c,id)=>{const o=(S[c]||[]).find(x=>x.id===id);return o?{...o}:null},
+  add:async(c,o)=>{const id=o.id||c[0]+Math.random().toString(36).slice(2,8);(S[c]=S[c]||[]).push({...o,id});persist();return id},
+  set:async(c,id,o)=>{S[c]=(S[c]||[]).filter(x=>x.id!==id);S[c].push({...o,id});persist()},
+  update:async(c,id,p)=>{const o=(S[c]||[]).find(x=>x.id===id);if(o)Object.assign(o,p);persist()},
+  del:async(c,id)=>{S[c]=(S[c]||[]).filter(x=>x.id!==id);persist()},reset:()=>{localStorage.removeItem("ra-demo");location.reload()}};
+ let cur=null;try{cur=JSON.parse(sessionStorage.getItem("ra-user"))}catch(e){}
+ auth={user:()=>cur,
+  signIn:async(email,pw)=>{const u=S.users.find(x=>x.email.toLowerCase()===email.toLowerCase()&&x.pw===pw);if(!u)throw new Error(t("badLogin"));cur={uid:u.id,email:u.email,name:u.name,role:u.role,perms:u.perms||[]};try{sessionStorage.setItem("ra-user",JSON.stringify(cur))}catch(e){}return cur},
+  signUp:async(email,pw,name)=>{if(pw.length<6)throw new Error(t("weak"));const inv=S.invites.find(x=>x.email.toLowerCase()===email.toLowerCase());if(!inv)throw new Error(t("noInvite"));const id="u"+Math.random().toString(36).slice(2,8);S.users.push({id,name:name||inv.name,email:inv.email,role:inv.role,perms:inv.perms||[],pw});S.invites=S.invites.filter(x=>x!==inv);persist();return auth.signIn(email,pw)},
+  signOut:async()=>{cur=null;try{sessionStorage.removeItem("ra-user")}catch(e){}}};
+}
+async function firebaseLayer(){
+ const V="10.12.2",B=`https://www.gstatic.com/firebasejs/${V}/`;
+ const [{initializeApp},A,F]=await Promise.all([import(B+"firebase-app.js"),import(B+"firebase-auth.js"),import(B+"firebase-firestore.js")]);
+ const app=initializeApp(CFG),au=A.getAuth(app),db=F.getFirestore(app);
+ const snap=d=>({...d.data(),id:d.id});
+ api={list:async(c,w)=>{const q=w?F.query(F.collection(db,c),F.where(w[0],w[1],w[2])):F.collection(db,c);return (await F.getDocs(q)).docs.map(snap)},
+  get:async(c,id)=>{try{const d=await F.getDoc(F.doc(db,c,id));return d.exists()?snap(d):null}catch(e){return null}},
+  add:async(c,o)=>{if(o.id){await F.setDoc(F.doc(db,c,o.id),o);return o.id}return (await F.addDoc(F.collection(db,c),o)).id},
+  set:async(c,id,o)=>F.setDoc(F.doc(db,c,id),o),update:async(c,id,p)=>F.updateDoc(F.doc(db,c,id),p),del:async(c,id)=>F.deleteDoc(F.doc(db,c,id))};
+ let cur=null;
+ const load=async fu=>{if(!fu)return null;const p=await api.get("users",fu.uid);return p?{uid:fu.uid,email:fu.email,name:p.name,role:p.role,perms:p.perms||[]}:null};
+ await new Promise(r=>{const un=A.onAuthStateChanged(au,async fu=>{cur=await load(fu);un();r()})});
+ auth={user:()=>cur,
+  signIn:async(e,p)=>{try{const c=await A.signInWithEmailAndPassword(au,e,p);cur=await load(c.user);if(!cur)throw 0;return cur}catch(x){throw new Error(t("badLogin"))}},
+  signUp:async(e,p,name)=>{if(p.length<6)throw new Error(t("weak"));e=e.toLowerCase();let c;try{c=await A.createUserWithEmailAndPassword(au,e,p)}catch(x){throw new Error(x.code==="auth/email-already-in-use"?t("badLogin"):x.message)}const inv=await api.get("invites",e);if(!inv){try{await c.user.delete()}catch(x){}throw new Error(t("noInvite"))}await F.setDoc(F.doc(db,"users",c.user.uid),{name:name||inv.name,email:e,role:inv.role,perms:inv.perms||[]});try{await F.deleteDoc(F.doc(db,"invites",e))}catch(x){}cur=await load(c.user);return cur},
+  signOut:async()=>{await A.signOut(au);cur=null}};
+}
+
+// ============ UI state ============
+const app=document.getElementById("app");
+let view="";const NAV={admin:[["dash","🏠"],["students","🧒"],["classes","📚"],["tracker","📖"],["accounts","👥"],["fees","💳"],["certs","🏅"],["news","📣"]],teacher:[["myClasses","📚"],["tracker","📖"],["attendance","✅"],["progress","📈"],["homework","📝"],["news","📣"]],parent:[["children","👨‍👩‍👧"],["tracker","📖"],["news","📣"]],student:[["myLearning","🎒"],["tracker","📖"],["news","📣"]]};
+const PERMS=["dash","students","classes","tracker","accounts","fees","certs","news"];
+const DEF_PERMS=["dash","students","classes","tracker","accounts","certs","news"];
+const can=(u,k)=>u&&(u.role==="admin"||(u.role==="principal"&&(u.perms||[]).includes(k)));
+const navFor=u=>u.role==="principal"?NAV.admin.filter(([k])=>can(u,k)):(NAV[u.role]||[]);
+const toast=m=>{const d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)};
+function setLang(l){lang=l;try{localStorage.setItem("ra-lang",l)}catch(e){}document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";render()}
+const langBtns=()=>`<div class="langs" role="group" aria-label="Language">${["en","fr","ar"].map(l=>`<button data-lang="${l}" aria-pressed="${l===lang}">${l==="ar"?"ع":l.toUpperCase()}</button>`).join("")}</div>`;
+const dayList=d=>(d||[]).map(x=>t(x)).join(" · ");
+const joinBtn=c=>safeUrl(c.link)?`<a class="btn join" href="${esc(safeUrl(c.link))}" target="_blank" rel="noopener">🎥 ${t("join")} · ${esc(c.platform||"")}</a>`:"";
+
+// ============ modal form builder ============
+function form(title,fields,onSave,vals={}){
+ const m=document.createElement("div");m.className="modal";
+ m.innerHTML=`<form class="mbox"><h2>${esc(title)}</h2>${fields.map(f=>{const v=vals[f.k]??f.v??"";
+  if(f.type==="select")return `<label>${esc(f.l)}<select name="${f.k}">${f.opts.map(o=>`<option value="${esc(o[0])}" ${String(o[0])===String(v)?"selected":""}>${esc(o[1])}</option>`).join("")}</select></label>`;
+  if(f.type==="checks")return `<div><div style="font-size:14px;font-weight:500;margin-bottom:6px">${esc(f.l)}</div><div class="checks">${f.opts.map(o=>`<label><input type="checkbox" name="${f.k}" value="${esc(o[0])}" ${(v||[]).includes(o[0])?"checked":""}>${esc(o[1])}</label>`).join("")||`<span class="muted">${t("none")}</span>`}</div></div>`;
+  if(f.type==="area")return `<label>${esc(f.l)}<textarea name="${f.k}">${esc(v)}</textarea></label>`;
+  return `<label>${esc(f.l)}<input name="${f.k}" type="${f.type||"text"}" value="${esc(v)}" ${f.req?"required":""}></label>`}).join("")}
+  <div class="row" style="justify-content:flex-end"><button type="button" class="btn l" data-x>${t("cancel")}</button><button class="btn p">${t("save")}</button></div></form>`;
+ document.body.appendChild(m);
+ const close=()=>m.remove();
+ m.addEventListener("click",e=>{if(e.target===m||e.target.hasAttribute("data-x"))close()});
+ m.querySelector("form").addEventListener("submit",async e=>{e.preventDefault();const fd=new FormData(e.target),out={};fields.forEach(f=>{out[f.k]=f.type==="checks"?fd.getAll(f.k):(fd.get(f.k)||"").trim()});
+  const b=e.target.querySelector(".btn.p");b.disabled=true;try{await onSave(out);close();toast(t("saved"));render()}catch(x){b.disabled=false;alertBox(e.target,x.message)}});
+ m.querySelector("input,select,textarea")?.focus();
+}
+function alertBox(el,msg){let d=el.querySelector(".err");if(!d){d=document.createElement("div");d.className="err";el.appendChild(d)}d.textContent=msg||"Error"}
+let pendingDel=null;
+function delBtn(col,id){return `<button class="btn d s" data-del="${esc(col)}|${esc(id)}">${t("del")}</button>`}
+
+// ============ login ============
+function loginView(signup=false){
+ app.innerHTML=`<div class="login"><div class="stars"></div><form class="lbox" id="lf">
+  <div style="display:flex;justify-content:flex-end">${langBtns()}</div>
+  <img src="../assets/logo-192.png" alt="Ridwan Academy">
+  <h1>${t("appName")} · ${t("platform")}</h1><p>${signup?t("noAcc"):""}</p>
+  ${signup?`<label>${t("name")}<input name="name" autocomplete="name"></label>`:""}
+  <label>${t("email")}<input name="email" type="email" required autocomplete="email" dir="ltr"></label>
+  <label>${t("password")}<input name="pw" type="password" required autocomplete="${signup?"new-password":"current-password"}" dir="ltr"></label>
+  <div class="err" id="lerr" role="alert"></div>
+  <button class="btn p">${signup?t("signup"):t("login")}</button>
+  <button type="button" class="btn l" id="swap">${signup?t("haveAcc"):t("signup")}</button>
+  ${MODE==="demo"?`<div class="demo"><b>${t("demoTitle")}</b><div class="row"><button type="button" class="btn g s" data-demo="admin@demo.ridwan">${t("asAdmin")}</button><button type="button" class="btn g s" data-demo="principal@demo.ridwan">${t("asPrincipal")}</button><button type="button" class="btn g s" data-demo="diallo@demo.ridwan">${t("asTeacher")}</button><button type="button" class="btn g s" data-demo="parent@demo.ridwan">${t("asParent")}</button><button type="button" class="btn g s" data-demo="ibrahim@demo.ridwan">${t("asStudent")}</button></div></div>`:""}
+ </form></div>`;
+ const lf=document.getElementById("lf");
+ lf.addEventListener("submit",async e=>{e.preventDefault();const fd=new FormData(lf);try{signup?await auth.signUp(fd.get("email").trim(),fd.get("pw"),(fd.get("name")||"").trim()):await auth.signIn(fd.get("email").trim(),fd.get("pw"));view="";render()}catch(x){document.getElementById("lerr").textContent=x.message}});
+ document.getElementById("swap").onclick=()=>loginView(!signup);
+ lf.querySelectorAll("[data-demo]").forEach(b=>b.onclick=async()=>{await auth.signIn(b.dataset.demo,"demo123");view="";render()});
+ lf.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>{lang=b.dataset.lang;try{localStorage.setItem("ra-lang",lang)}catch(e){}document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";loginView(signup)});
+}
+
+// ============ shell ============
+async function render(){
+ document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ const u=auth.user();if(!u){loginView();return}
+ const nav=navFor(u);if(!view||!nav.some(n=>n[0]===view))view=nav[0][0];
+ app.innerHTML=`<header class="top"><img src="../assets/logo-64.png" alt=""><div><b>${t("appName")}</b><small>${t("platform")}</small></div><span class="sp"></span>${langBtns()}<button class="out" id="out">${t("logout")}</button></header>
+ <div class="layout"><nav class="side"><div class="who"><b>${esc(u.name)}</b>${esc(u.email)}<br><span class="role">${t(u.role)}</span></div>${nav.map(([k,i])=>`<button data-v="${k}" ${k===view?'aria-current="page"':""}><span>${i}</span>${t(k)}</button>`).join("")}</nav>
+ <main id="main"><div class="empty">…</div></main></div>
+ <nav class="tabs">${nav.map(([k,i])=>`<button data-v="${k}" ${k===view?'aria-current="page"':""}><span class="ic">${i}</span>${t(k)}</button>`).join("")}</nav>`;
+ document.getElementById("out").onclick=async()=>{await auth.signOut();render()};
+ const main=document.getElementById("main");
+ try{main.innerHTML=(MODE==="demo"?`<div class="banner">${t("demoBanner")} <button class="btn l s" data-reset>${t("resetDemo")}</button></div>`:"")+await VIEWS[view](u)}catch(x){main.innerHTML=`<div class="err">${esc(x.message)}</div>`}
+}
+const head=(title,sub,action="")=>`<div class="head"><div><h1>${title}</h1>${sub?`<p>${sub}</p>`:""}</div>${action}</div>`;
+const classCard=(c,extra="")=>`<div class="card"><div class="between"><div><h3>${esc(c.name)}</h3><div class="muted">${esc(c.teacherName||"")} · ${esc(c.program||"")}</div></div><div style="text-align:end"><span class="chip">${c.ctype==="one"?"👤 "+t("one"):"👥 "+t("group")}</span><br><span class="chip">${(c.studentIds||[]).length} 🧒</span></div></div>
+ <p class="muted" style="margin:8px 0">🗓 ${dayList(c.days)} · ${esc(c.time||"")} <span class="chip">${esc(c.tz||"")}</span></p>${joinBtn(c)}${extra}</div>`;
+
+// ============ views ============
+const VIEWS={
+ // ---- overseer
+ async dash(u){const safe=p=>p.catch(()=>[]);const [st,cl,us,fe,no]=await Promise.all([safe(api.list("students")),safe(api.list("classes")),safe(api.list("users")),can(u,"fees")?safe(api.list("fees")):Promise.resolve([]),safe(api.list("notes"))]);
+  const today=cl.filter(c=>(c.days||[]).includes(todayKey()));
+  return head(`${t("welcome")}, ${esc(u.name.split(" ")[0])}`,t(u.role))+`<div class="stats"><div class="stat"><b>${st.length}</b><span>${t("nStudents")}</span></div><div class="stat"><b>${us.filter(x=>x.role==="teacher").length}</b><span>${t("nTeachers")}</span></div><div class="stat"><b>${cl.length}</b><span>${t("nClasses")}</span></div>${can(u,"fees")?`<div class="stat"><b>${fe.filter(f=>f.status==="due").length}</b><span>${t("nDue")}</span></div>`:""}</div>
+  <div class="sec"><h2>${t("today")}</h2><div class="grid">${today.map(c=>classCard(c)).join("")||`<p class="empty">${t("noClassesToday")}</p>`}</div></div>
+  <div class="sec"><h2>${t("recent")}</h2><div class="card"><div class="list">${no.sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6).map(n=>`<div class="item"><div><b>${esc(n.studentName)}</b> <span class="muted">· ${esc(n.teacherName)} · ${esc(n.date)}</span><div class="muted">${esc([n.lesson,n.memo,n.note].filter(Boolean).join(" — "))}</div></div>${n.grade?`<span class="pill ok">${esc(n.grade)}</span>`:""}</div>`).join("")||`<p class="empty">${t("none")}</p>`}</div></div></div>`},
+ async students(){const st=await api.list("students");
+  return head(t("students"),st.length+" "+t("nStudents"),`<button class="btn p" data-act="addStudent">＋ ${t("add")}</button>`)+`<div class="grid">${st.map(s=>`<div class="card"><div class="between"><div><h3>${esc(s.name)}</h3><div class="muted">${esc(s.age)} · ${t(s.gender==="girl"?"girl":"boy")}</div></div></div><p class="muted" style="margin:8px 0 4px">${esc(s.programs||"")}</p><div class="muted">✉️ ${esc((s.parentEmails||[]).join(", "))}</div><div class="row" style="margin-top:10px"><button class="btn l s" data-act="editStudent" data-id="${esc(s.id)}">${t("edit")}</button>${delBtn("students",s.id)}</div></div>`).join("")||`<p class="empty">${t("none")}</p>`}</div>`},
+ async classes(){const cl=await api.list("classes");
+  return head(t("classes"),"",`<button class="btn p" data-act="addClass">＋ ${t("add")}</button>`)+`<div class="grid">${cl.map(c=>classCard(c,`<div class="row" style="margin-top:10px"><button class="btn l s" data-act="editClass" data-id="${esc(c.id)}">${t("edit")}</button>${delBtn("classes",c.id)}</div>`)).join("")||`<p class="empty">${t("none")}</p>`}</div>`},
+ async accounts(){const [us,inv]=await Promise.all([api.list("users"),api.list("invites")]);
+  return head(t("accounts"),t("inviteHelp"),`<button class="btn p" data-act="invite">＋ ${t("invite")}</button>`)+
+  (inv.length?`<div class="sec"><h2>${t("invited")}</h2><div class="card"><div class="list">${inv.map(i=>`<div class="item"><div><b>${esc(i.name)}</b><div class="muted">${esc(i.email)} · ${t(i.role)}</div></div>${delBtn("invites",i.id)}</div>`).join("")}</div></div></div>`:"")+
+  `<div class="sec"><h2>${t("active")}</h2><div class="card"><div class="list">${us.map(x=>`<div class="item"><div><b>${esc(x.name)}</b><div class="muted">${esc(x.email)}</div>${x.role==="principal"?`<div>${(x.perms||[]).map(p=>`<span class="chip">${t(p)}</span>`).join("")}</div>`:""}</div><div class="row"><span class="pill ${x.role==="admin"||x.role==="principal"?"warn":"ok"}">${t(x.role)}</span>${x.role==="principal"&&auth.user().role==="admin"?`<button class="btn l s" data-act="editAccess" data-id="${esc(x.id)}">${t("editAccess")}</button>`:""}</div></div>`).join("")}</div></div></div>`},
+ async fees(){const fe=await api.list("fees");
+  return head(t("fees"),"",`<button class="btn p" data-act="addFee">＋ ${t("add")}</button>`)+`<div class="card"><div class="list">${fe.sort((a,b)=>b.month.localeCompare(a.month)).map(f=>`<div class="item"><div><b>${esc(f.studentName)}</b><div class="muted">${esc(f.month)} · ${esc(f.amount)}</div></div><div class="row"><span class="pill ${f.status==="paid"?"ok":"bad"}">${t(f.status)}</span>${f.status!=="paid"?`<button class="btn l s" data-paid="${esc(f.id)}">${t("markPaid")}</button>`:""}${delBtn("fees",f.id)}</div></div>`).join("")||`<p class="empty">${t("none")}</p>`}</div></div>`},
+ async certs(){const ce=await api.list("certificates");
+  return head(t("certs"),t("verifyNote"),`<button class="btn g" data-act="issue">🏅 ${t("issue")}</button>`)+`<div class="grid">${ce.map(c=>`<div class="card"><div class="cert"><span class="muted">Ridwan Online Academy</span><b>${esc(c.studentName)}</b><div>${esc(c.award)}</div><div class="muted" style="margin-top:8px">${esc(c.date)} · ${t("code")}: <b style="display:inline;font-size:14px" dir="ltr">${esc(c.code)}</b></div></div><div class="row" style="margin-top:10px">${delBtn("certificates",c.id)}</div></div>`).join("")||`<p class="empty">${t("none")}</p>`}</div>`},
+ async news(u){let an=await api.list("announcements");if(!can(u,"news"))an=an.filter(a=>a.audience==="all"||a.audience===(u.role==="teacher"?"teachers":u.role==="student"?"students":"parents"));
+  return head(t("news"),"",can(u,"news")?`<button class="btn p" data-act="addNews">＋ ${t("add")}</button>`:"")+`<div class="list">${an.sort((a,b)=>b.date.localeCompare(a.date)).map(a=>`<div class="card"><div class="between"><h3>${esc(a.title)}</h3><span class="muted">${esc(a.date)}</span></div><p style="margin:8px 0 0">${esc(a.body)}</p>${can(u,"news")?`<div class="row" style="margin-top:10px"><span class="chip">${esc(a.audience==="all"?t("all"):a.audience==="teachers"?t("forTeachers"):a.audience==="students"?t("forStudents"):t("forParents"))}</span>${delBtn("announcements",a.id)}</div>`:""}</div>`).join("")||`<p class="empty">${t("none")}</p>`}</div>`},
+ // ---- teacher
+ async myClasses(u){const cl=await api.list("classes",["teacherUid","==",u.uid]);const st=await api.list("students",["teacherUids","array-contains",u.uid]);const nm=id=>st.find(s=>s.id===id)?.name||"";
+  return head(`${t("welcome")}, ${esc(u.name.split(" ")[0])}`,t("myClasses"))+`<div class="grid">${cl.map(c=>classCard(c,`<div class="sec" style="margin-top:12px"><div class="muted">${t("roster")}</div>${(c.studentIds||[]).map(id=>`<span class="chip">${esc(nm(id))}</span>`).join("")}</div><div class="row" style="margin-top:12px"><button class="btn l s" data-att="${esc(c.id)}">✅ ${t("takeAtt")}</button><button class="btn l s" data-act="addNote" data-id="${esc(c.id)}">📈 ${t("addNote")}</button><button class="btn l s" data-act="addHw" data-id="${esc(c.id)}">📝 ${t("addHw")}</button></div>`)).join("")||`<p class="empty">${t("none")}</p>`}</div>`},
+ async attendance(u){const cl=await api.list("classes",["teacherUid","==",u.uid]);const cid=window._attClass||cl[0]?.id;const c=cl.find(x=>x.id===cid);if(!c)return head(t("attendance"))+`<p class="empty">${t("none")}</p>`;
+  const st=await api.list("students",["teacherUids","array-contains",u.uid]);const date=window._attDate||isoDate();const id=c.id+"_"+date;const ex=await api.get("attendance",id);window._att=ex?.records||Object.fromEntries((c.studentIds||[]).map(s=>[s,"P"]));
+  return head(t("attendance"),"")+`<div class="row" style="margin-bottom:14px"><select id="attc" style="max-width:280px">${cl.map(x=>`<option value="${esc(x.id)}" ${x.id===cid?"selected":""}>${esc(x.name)}</option>`).join("")}</select><input id="attd" type="date" value="${esc(date)}" style="max-width:180px"></div>
+  <div class="att">${(c.studentIds||[]).map(sid=>{const s=st.find(x=>x.id===sid);const v=window._att[sid]||"P";return `<div class="r"><b>${esc(s?.name||sid)}</b><div class="seg" role="group">${["P","A","L"].map(k=>`<button class="${k} ${v===k?"on":""}" data-mark="${esc(sid)}|${k}" aria-pressed="${v===k}">${t(k==="P"?"present":k==="A"?"absent":"late")}</button>`).join("")}</div></div>`}).join("")}</div>
+  <button class="btn p" style="margin-top:14px;width:100%" data-saveatt="${esc(c.id)}|${esc(date)}">${t("save")}</button>`},
+ async progress(u){const no=await api.list("notes",["teacherUid","==",u.uid]);
+  return head(t("progress"),"",`<button class="btn p" data-act="addNote">＋ ${t("addNote")}</button>`)+`<div class="card"><div class="list">${no.sort((a,b)=>b.date.localeCompare(a.date)).map(n=>`<div class="item"><div><b>${esc(n.studentName)}</b> <span class="muted">· ${esc(n.date)}</span><div class="muted">${esc([n.lesson,n.memo,n.note].filter(Boolean).join(" — "))}</div></div><div class="row">${n.grade?`<span class="pill ok">${esc(n.grade)}</span>`:""}${delBtn("notes",n.id)}</div></div>`).join("")||`<p class="empty">${t("none")}</p>`}</div></div>`},
+ async homework(u){const hw=await api.list("homework",["teacherUid","==",u.uid]);
+  return head(t("homework"),"",`<button class="btn p" data-act="addHw">＋ ${t("addHw")}</button>`)+`<div class="card"><div class="list">${hw.sort((a,b)=>(b.due||"").localeCompare(a.due||"")).map(h=>`<div class="item"><div><b>${esc(h.title)}</b><div class="muted">${esc(h.className)} · ${t("dueDate")} ${esc(h.due)}</div></div><div class="row">${safeUrl(h.link)?`<a class="btn l s" href="${esc(safeUrl(h.link))}" target="_blank" rel="noopener">${t("open")}</a>`:""}${delBtn("homework",h.id)}</div></div>`).join("")||`<p class="empty">${t("none")}</p>`}</div></div>`},
+ async tracker(u){return trackerView(u,u.role==="parent"||u.role==="student")},
+ async myLearning(u){return VIEWS.children(u)},
+ // ---- parent
+ async children(u){const em=u.email.toLowerCase();const trs=await api.list("trackers",["parentEmails","array-contains",em]);const [st,cl,at,no,hw,ce,fe]=await Promise.all([u.role==="student"?api.list("students",["studentEmail","==",em]):api.list("students",["parentEmails","array-contains",em]),api.list("classes",["parentEmails","array-contains",em]),api.list("attendance",["parentEmails","array-contains",em]),api.list("notes",["parentEmails","array-contains",em]),api.list("homework",["parentEmails","array-contains",em]),api.list("certificates",["parentEmails","array-contains",em]),u.role==="student"?Promise.resolve([]):api.list("fees",["parentEmails","array-contains",em])]);
+  const TC={};for(const s0 of st)TC[s0.id]=await parentTrackerCards(s0.id,trs);
+  const isStu=u.role==="student";
+  return head(`${t("welcome")}, ${esc(u.name.split(" ")[0])}`,isStu?t("myLearning"):t("children"))+(st.map(s=>{const myc=cl.filter(c=>(c.studentIds||[]).includes(s.id));const recs=at.filter(a=>a.records&&a.records[s.id]).map(a=>a.records[s.id]);const rate=recs.length?Math.round(100*recs.filter(r=>r!=="A").length/recs.length):null;
+   return `<div class="sec"><h2>🧒 ${esc(s.name)} <span class="muted" style="font-size:14px;font-weight:400">· ${esc(s.programs||"")}</span></h2><div class="grid">
+   ${myc.map(c=>classCard(c)).join("")}
+   ${TC[s.id]?`<div class="card"><h3>📖 ${t("trackTitle")}</h3>${TC[s.id]}<button class="btn l s" style="margin-top:10px" data-v="tracker" data-trs="${esc(s.id)}">${t("open")}</button></div>`:""}
+   <div class="card"><h3>${t("attRate")}</h3><b style="font-size:34px;color:var(--ok)">${rate==null?"—":rate+"%"}</b><div class="muted">${recs.length} 🗓</div>
+   ${isStu?"":`<h3 style="margin-top:14px">${t("feesStatus")}</h3><div class="list">${fe.filter(f=>f.studentId===s.id).map(f=>`<div class="item"><span>${esc(f.month)} · ${esc(f.amount)}</span><span class="pill ${f.status==="paid"?"ok":"bad"}">${t(f.status)}</span></div>`).join("")||`<span class="muted">${t("none")}</span>`}</div>`}</div>
+   <div class="card"><h3>${t("lastNotes")}</h3><div class="list">${no.filter(n=>n.studentId===s.id).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4).map(n=>`<div class="item"><div><span class="muted">${esc(n.date)} · ${esc(n.teacherName)}</span><div>${esc([n.lesson,n.memo].filter(Boolean).join(" — "))}</div><div class="muted">${esc(n.note)}</div></div>${n.grade?`<span class="pill ok">${esc(n.grade)}</span>`:""}</div>`).join("")||`<span class="muted">${t("none")}</span>`}</div></div>
+   <div class="card"><h3>${t("homework")}</h3><div class="list">${hw.filter(h=>(h.studentIds||[]).includes(s.id)).map(h=>`<div class="item"><div>${esc(h.title)}<div class="muted">${t("dueDate")} ${esc(h.due)}</div></div>${safeUrl(h.link)?`<a class="btn l s" href="${esc(safeUrl(h.link))}" target="_blank" rel="noopener">${t("open")}</a>`:""}</div>`).join("")||`<span class="muted">${t("none")}</span>`}</div></div>
+   ${ce.filter(c=>c.studentId===s.id).map(c=>`<div class="card"><div class="cert"><span class="muted">🏅 Ridwan Online Academy</span><b>${esc(c.studentName)}</b><div>${esc(c.award)}</div><div class="muted" style="margin-top:8px">${esc(c.date)} · <span dir="ltr">${esc(c.code)}</span></div></div></div>`).join("")}
+   </div></div>`}).join("")||`<p class="empty">${t("none")}</p>`)}
+};
+
+// ============ actions ============
+async function teachers(){return (await api.list("users")).filter(x=>x.role==="teacher")}
+async function syncClassToStudents(cls){const st=await api.list("students");for(const s of st){const inC=(cls.studentIds||[]).includes(s.id);const ids=new Set(s.classIds||[]);inC?ids.add(cls.id):ids.delete(cls.id);const all=await api.list("classes");const tu=[...new Set(all.filter(c=>c.id===cls.id?inC:ids.has(c.id)).map(c=>c.id===cls.id?cls.teacherUid:c.teacherUid))];await api.update("students",s.id,{classIds:[...ids],teacherUids:tu})}}
+const viewers=s=>[...new Set([...(s.parentEmails||[]),...(s.studentEmail?[s.studentEmail]:[])])];
+const parentsOfStudents=async ids=>{const st=await api.list("students");return [...new Set(st.filter(s=>ids.includes(s.id)).flatMap(viewers))]};
+const ACT={
+ addStudent:()=>studentForm(),
+ editStudent:async id=>studentForm(await api.get("students",id)),
+ addClass:()=>classForm(),
+ editClass:async id=>classForm(await api.get("classes",id)),
+ invite:()=>{const me=auth.user();const roles=me.role==="admin"?[["student",t("student")],["parent",t("parent")],["teacher",t("teacher")],["principal",t("principal")],["admin",t("admin")]]:[["student",t("student")],["parent",t("parent")],["teacher",t("teacher")]];
+  const f=[{k:"name",l:t("name"),req:1},{k:"email",l:t("email"),type:"email",req:1},{k:"role",l:t("role"),type:"select",opts:roles}];if(me.role==="admin")f.push({k:"perms",l:t("access")+" — "+t("accessHelp"),type:"checks",opts:PERMS.map(p=>[p,t(p)]),v:DEF_PERMS});
+  form(t("invite"),f,async v=>{const e=v.email.toLowerCase();await api.set("invites",e,{name:v.name,email:e,role:v.role,perms:v.role==="principal"?(v.perms||[]):[]})})},
+ editAccess:async id=>{const x=await api.get("users",id);form(t("editAccess")+" · "+x.name,[{k:"perms",l:t("accessHelp"),type:"checks",opts:PERMS.map(p=>[p,t(p)])}],async v=>api.update("users",id,{perms:v.perms||[]}),{perms:x.perms||[]})},
+ addFee:async()=>{const st=await api.list("students");form(t("fees"),[{k:"sid",l:t("student"),type:"select",opts:st.map(s=>[s.id,s.name])},{k:"month",l:t("month"),type:"month",v:ym()},{k:"amount",l:t("amount")},{k:"status",l:t("status"),type:"select",opts:[["due",t("due")],["paid",t("paid")]]}],async v=>{const s=st.find(x=>x.id===v.sid);await api.add("fees",{studentId:s.id,studentName:s.name,month:v.month,amount:v.amount,status:v.status,parentEmails:s.parentEmails||[]})})},
+ issue:async()=>{const st=await api.list("students");const ce=await api.list("certificates");const yr=new Date().getFullYear();const n=ce.filter(c=>c.code.startsWith(`RA-${yr}-`)).length+1;const code=`RA-${yr}-${String(n).padStart(4,"0")}`;
+  form(`${t("issue")} · ${code}`,[{k:"sid",l:t("student"),type:"select",opts:st.map(s=>[s.id,s.name])},{k:"award",l:t("award"),req:1},{k:"date",l:t("date"),type:"date",v:isoDate()},{k:"pub",l:t("publicName")}],async v=>{const s=st.find(x=>x.id===v.sid);await api.set("certificates",code,{code,studentId:s.id,studentName:s.name,publicName:v.pub||s.name.split(" ")[0],award:v.award,date:v.date,parentEmails:viewers(s)})})},
+ newCur:()=>form(t("newCur"),[{k:"name",l:t("curName"),req:1},{k:"items",l:t("curItems"),type:"area"}],async v=>{await api.add("curricula",{name:v.name,items:v.items.split("\n").map(x=>x.trim()).filter(Boolean)})}),
+ addNews:()=>form(t("news"),[{k:"title",l:t("title"),req:1},{k:"body",l:t("message"),type:"area"},{k:"audience",l:t("audience"),type:"select",opts:[["all",t("all")],["teachers",t("forTeachers")],["parents",t("forParents")],["students",t("forStudents")]]}],async v=>api.add("announcements",{...v,date:isoDate()})),
+ addNote:async cid=>{const u=auth.user();const cl=await api.list("classes",["teacherUid","==",u.uid]);const st=await api.list("students",["teacherUids","array-contains",u.uid]);const pool=cid?st.filter(s=>(cl.find(c=>c.id===cid)?.studentIds||[]).includes(s.id)):st;
+  form(t("addNote"),[{k:"sid",l:t("student"),type:"select",opts:pool.map(s=>[s.id,s.name])},{k:"date",l:t("date"),type:"date",v:isoDate()},{k:"lesson",l:t("lesson")},{k:"memo",l:t("memo")},{k:"grade",l:t("grade"),type:"select",opts:[["Excellent","Excellent / ممتاز"],["Very good","Very good / جيد جدًا"],["Good","Good / جيد"],["Needs practice","Needs practice / يحتاج تدريبًا"]]},{k:"note",l:t("note"),type:"area"}],async v=>{const s=st.find(x=>x.id===v.sid);const c=cl.find(c=>(c.studentIds||[]).includes(s.id));await api.add("notes",{studentId:s.id,studentName:s.name,classId:c?.id||"",date:v.date,lesson:v.lesson,memo:v.memo,grade:v.grade,note:v.note,teacherUid:u.uid,teacherName:u.name,parentEmails:viewers(s)})})},
+ addHw:async cid=>{const u=auth.user();const cl=await api.list("classes",["teacherUid","==",u.uid]);
+  form(t("addHw"),[{k:"cid",l:t("cls"),type:"select",opts:cl.map(c=>[c.id,c.name]),v:cid},{k:"title",l:t("title"),req:1},{k:"link",l:"Link (QR lesson, video…)",type:"url"},{k:"due",l:t("dueDate"),type:"date",v:isoDate()}],async v=>{const c=cl.find(x=>x.id===v.cid);await api.add("homework",{classId:c.id,className:c.name,title:v.title,link:v.link,due:v.due,teacherUid:u.uid,studentIds:c.studentIds||[],parentEmails:await parentsOfStudents(c.studentIds||[])})})}
+};
+function studentForm(s){form(s?t("edit"):t("add"),[{k:"name",l:t("name"),req:1},{k:"age",l:t("age"),type:"number"},{k:"gender",l:t("gender"),type:"select",opts:[["boy",t("boy")],["girl",t("girl")]]},{k:"programs",l:t("programs")},{k:"studentEmail",l:t("studentEmail"),type:"email"},{k:"parents",l:t("parentEmails")}],async v=>{const o={name:v.name,age:v.age,gender:v.gender,programs:v.programs,studentEmail:(v.studentEmail||"").toLowerCase(),parentEmails:v.parents.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean)};s?await api.update("students",s.id,o):await api.add("students",{...o,classIds:[],teacherUids:[]});
+ if(can(auth.user(),"accounts")){const us=await api.list("users"),iv=await api.list("invites");const known=e=>us.some(x=>x.email===e)||iv.some(x=>x.id===e||x.email===e);let n=0;
+  if(o.studentEmail&&!known(o.studentEmail)){await api.set("invites",o.studentEmail,{name:o.name,email:o.studentEmail,role:"student",perms:[]});n++}
+  for(const pe of o.parentEmails)if(!known(pe)){await api.set("invites",pe,{name:(lang==="ar"?"ولي أمر ":"Parent of ")+o.name,email:pe,role:"parent",perms:[]});n++}
+  if(n)setTimeout(()=>toast(t("autoInv")),1900)}},s?{...s,parents:(s.parentEmails||[]).join(", ")}:{})}
+async function classForm(c){const [ts,st]=await Promise.all([teachers(),api.list("students")]);
+ form(c?t("edit"):t("add"),[{k:"name",l:t("className"),req:1},{k:"ctype",l:t("ctype"),type:"select",opts:[["group",t("group")],["one",t("one")]]},{k:"program",l:t("program")},{k:"teacherUid",l:t("teacherF"),type:"select",opts:ts.map(x=>[x.id,x.name])},{k:"days",l:t("days"),type:"checks",opts:DAYS.map(d=>[d,t(d)])},{k:"time",l:t("time"),type:"time"},{k:"tz",l:t("tz"),v:"Makkah (GMT+3)"},{k:"platform",l:t("platformF"),type:"select",opts:[["Google Meet","Google Meet"],["Zoom","Zoom"]]},{k:"link",l:t("link"),type:"url"},{k:"studentIds",l:t("inClass"),type:"checks",opts:st.map(s=>[s.id,s.name])}],
+ async v=>{if(v.ctype==="one"&&(v.studentIds||[]).length>1)throw new Error(t("oneErr"));const tch=ts.find(x=>x.id===v.teacherUid);const o={...v,teacherName:tch?.name||"",parentEmails:[...new Set(st.filter(s=>(v.studentIds||[]).includes(s.id)).flatMap(viewers))]};let id=c?.id;if(id)await api.update("classes",id,o);else id=await api.add("classes",o);await syncClassToStudents({...o,id})},c||{})}
+
+const SURAH_AR=["الفاتحة", "البقرة", "آل عمران", "النساء", "المائدة", "الأنعام", "الأعراف", "الأنفال", "التوبة", "يونس", "هود", "يوسف", "الرعد", "إبراهيم", "الحجر", "النحل", "الإسراء", "الكهف", "مريم", "طه", "الأنبياء", "الحج", "المؤمنون", "النور", "الفرقان", "الشعراء", "النمل", "القصص", "العنكبوت", "الروم", "لقمان", "السجدة", "الأحزاب", "سبأ", "فاطر", "يس", "الصافات", "ص", "الزمر", "غافر", "فصلت", "الشورى", "الزخرف", "الدخان", "الجاثية", "الأحقاف", "محمد", "الفتح", "الحجرات", "ق", "الذاريات", "الطور", "النجم", "القمر", "الرحمن", "الواقعة", "الحديد", "المجادلة", "الحشر", "الممتحنة", "الصف", "الجمعة", "المنافقون", "التغابن", "الطلاق", "التحريم", "الملك", "القلم", "الحاقة", "المعارج", "نوح", "الجن", "المزمل", "المدثر", "القيامة", "الإنسان", "المرسلات", "النبأ", "النازعات", "عبس", "التكوير", "الانفطار", "المطففين", "الانشقاق", "البروج", "الطارق", "الأعلى", "الغاشية", "الفجر", "البلد", "الشمس", "الليل", "الضحى", "الشرح", "التين", "العلق", "القدر", "البينة", "الزلزلة", "العاديات", "القارعة", "التكاثر", "العصر", "الهمزة", "الفيل", "قريش", "الماعون", "الكوثر", "الكافرون", "النصر", "المسد", "الإخلاص", "الفلق", "الناس"];const SURAH_LA=["Al-Fatihah", "Al-Baqarah", "Al-'Imran", "An-Nisa'", "Al-Ma'idah", "Al-An'am", "Al-A'raf", "Al-Anfal", "At-Tawbah", "Yunus", "Hud", "Yusuf", "Ar-Ra'd", "Ibrahim", "Al-Hijr", "An-Nahl", "Al-Isra'", "Al-Kahf", "Maryam", "Ta-Ha", "Al-Anbiya'", "Al-Hajj", "Al-Mu'minun", "An-Nur", "Al-Furqan", "Ash-Shu'ara'", "An-Naml", "Al-Qasas", "Al-'Ankabut", "Ar-Rum", "Luqman", "As-Sajdah", "Al-Ahzab", "Saba'", "Fatir", "Ya-Sin", "As-Saffat", "Sad", "Az-Zumar", "Ghafir", "Fussilat", "Ash-Shura", "Az-Zukhruf", "Ad-Dukhan", "Al-Jathiyah", "Al-Ahqaf", "Muhammad", "Al-Fath", "Al-Hujurat", "Qaf", "Adh-Dhariyat", "At-Tur", "An-Najm", "Al-Qamar", "Ar-Rahman", "Al-Waqi'ah", "Al-Hadid", "Al-Mujadilah", "Al-Hashr", "Al-Mumtahanah", "As-Saff", "Al-Jumu'ah", "Al-Munafiqun", "At-Taghabun", "At-Talaq", "At-Tahrim", "Al-Mulk", "Al-Qalam", "Al-Haqqah", "Al-Ma'arij", "Nuh", "Al-Jinn", "Al-Muzzammil", "Al-Muddaththir", "Al-Qiyamah", "Al-Insan", "Al-Mursalat", "An-Naba'", "An-Nazi'at", "'Abasa", "At-Takwir", "Al-Infitar", "Al-Mutaffifin", "Al-Inshiqaq", "Al-Buruj", "At-Tariq", "Al-A'la", "Al-Ghashiyah", "Al-Fajr", "Al-Balad", "Ash-Shams", "Al-Layl", "Ad-Duha", "Ash-Sharh", "At-Tin", "Al-'Alaq", "Al-Qadr", "Al-Bayyinah", "Az-Zalzalah", "Al-'Adiyat", "Al-Qari'ah", "At-Takathur", "Al-'Asr", "Al-Humazah", "Al-Fil", "Quraysh", "Al-Ma'un", "Al-Kawthar", "Al-Kafirun", "An-Nasr", "Al-Masad", "Al-Ikhlas", "Al-Falaq", "An-Nas"];const SURAH_AY=[7, 286, 200, 176, 120, 165, 206, 75, 129, 109, 123, 111, 43, 52, 99, 128, 111, 110, 98, 135, 112, 78, 118, 64, 77, 227, 93, 88, 69, 60, 34, 30, 73, 54, 45, 83, 182, 88, 75, 85, 54, 53, 89, 59, 37, 35, 38, 29, 18, 45, 60, 49, 62, 55, 78, 96, 29, 22, 24, 13, 14, 11, 11, 18, 12, 12, 30, 52, 52, 44, 28, 28, 20, 56, 40, 31, 50, 40, 46, 42, 29, 19, 36, 25, 22, 17, 19, 26, 30, 20, 15, 21, 11, 8, 8, 19, 5, 8, 8, 11, 11, 8, 3, 9, 5, 4, 7, 3, 6, 3, 5, 4, 5, 6];
+// ============ Lesson tracker ============
+const T3=(en,fr,ar)=>({en,fr,ar});
+const tx3=o=>o?(o[lang]||o.en):"";
+const PREP=[["الأصول الثلاثة","The Three Foundations","Les trois fondements",1],["الله ربي","Allah is my Lord","Allah est mon Seigneur",2],["الله الخالق","Allah the Creator","Allah le Créateur",2],["الله القادر","Allah the All-Powerful","Allah le Tout-Puissant",2],["الله الرزاق","Allah the Provider","Allah le Pourvoyeur",2],["الله المنعم","Allah the Giver of Blessings","Allah le Bienfaiteur",2],["أحب الله","I love Allah","J'aime Allah",2],["أعبد الله وحده","I worship Allah alone","J'adore Allah seul",2],["الله الرحيم الغفور","Allah the Merciful, the Forgiving","Allah le Miséricordieux, le Pardonneur",2],["ما دينك؟","What is your religion?","Quelle est ta religion ?",3],["الدين الحق","The true religion","La vraie religion",3],["أركان الإسلام الخمسة","The five pillars of Islam","Les cinq piliers de l'islam",3],["أركان الإيمان الستة","The six pillars of faith","Les six piliers de la foi",3],["الطهارة","Purification","La purification",3],["صفة الوضوء ونواقضه","Wudu and what breaks it","Les ablutions et ce qui les annule",3],["صفة الوضوء عمليًا","Wudu in practice","Les ablutions en pratique",3],["الصلوات الخمس وأوقاتها وركعاتها","The five prayers, times and rak'ahs","Les cinq prières, horaires et rak'as",3],["أفعال الصلاة وأقوالها","Actions and words of prayer","Gestes et paroles de la prière",3],["صفة الصلاة عمليًا","Prayer in practice","La prière en pratique",3],["أذكار الصلاة","Remembrances of prayer","Les invocations de la prière",3],["مبطلات الصلاة","What breaks the prayer","Ce qui annule la prière",3],["المسلم","The Muslim","Le musulman",3],["من نبيك؟","Who is your Prophet?","Qui est ton Prophète ?",4],["محمد ﷺ أفضل البشر وآخر الأنبياء","Muhammad ﷺ, best of people and last prophet","Muhammad ﷺ, meilleur des hommes et dernier prophète",4],["أحب رسول الله ﷺ وأطيعه","I love and obey the Messenger ﷺ","J'aime et j'obéis au Messager ﷺ",4],["أذكار النوم والاستيقاظ","Adhkar for sleeping and waking","Invocations du coucher et du réveil",5],["إفشاء السلام","Spreading salam","Répandre le salam",5],["بر الوالدين","Kindness to parents","La bonté envers les parents",5],["الصدق وحفظ اللسان","Honesty and guarding the tongue","La sincérité et la maîtrise de la langue",5],["آداب الصحبة والجوار","Manners with friends and neighbours","Bonnes manières avec amis et voisins",5]];
+const PREP_UNITS={1:T3("Unit 1 · What every Muslim must know","Unité 1 · Ce que tout musulman doit savoir","الوحدة 1 · ما يجب على المسلم معرفته"),2:T3("Unit 2 · Knowing Allah","Unité 2 · Connaître Allah","الوحدة 2 · معرفة الله عز وجل"),3:T3("Unit 3 · Islam and prayer","Unité 3 · L'islam et la prière","الوحدة 3 · معرفة دين الإسلام والصلاة"),4:T3("Unit 4 · The Prophet ﷺ","Unité 4 · Le Prophète ﷺ","الوحدة 4 · معرفة النبي محمد ﷺ"),5:T3("Unit 5 · Daily manners","Unité 5 · Les bonnes manières","الوحدة 5 · الآداب اليومية")};
+const QAIDAH=[T3("Single letters","Lettres isolées","الحروف المفردة"),T3("Letter shapes (beginning, middle, end)","Formes des lettres (début, milieu, fin)","أشكال الحروف (أول، وسط، آخر)"),T3("Fatha, kasra, damma","Fatha, kasra, damma","الفتحة والكسرة والضمة"),T3("Tanwin","Tanwin","التنوين"),T3("Madd letters (alif, waw, ya)","Lettres de prolongation (alif, waw, ya)","حروف المد (الألف والواو والياء)"),T3("Sukun","Soukoun","السكون"),T3("Shaddah","Chadda","الشدة"),T3("Shaddah with tanwin","Chadda avec tanwin","الشدة مع التنوين"),T3("Lam shamsiyyah & qamariyyah","Lam solaire et lunaire","اللام الشمسية والقمرية"),T3("Reading words","Lecture de mots","قراءة الكلمات"),T3("Reading verses","Lecture de versets","قراءة الآيات"),T3("Reading from the Mushaf","Lecture dans le Mushaf","القراءة من المصحف")];
+const BUILTIN=[{id:"quran",type:"quran",name:T3("Quran memorisation","Mémorisation du Coran","حفظ القرآن الكريم")},
+ {id:"prep",type:"list",name:T3("Prep book · Tawhid, Fiqh & Manners","Livre préparatoire · Tawhid, Fiqh et bonnes manières","كتاب التمهيدي · التوحيد والفقه والآداب"),items:PREP.map((p,i)=>({k:String(i+1),label:T3(`${i+1}. ${p[1]}`,`${i+1}. ${p[2]}`,`${i+1}. ${p[0]}`),group:PREP_UNITS[p[3]]}))},
+ {id:"qaidah",type:"list",name:T3("Al-Qa'idah (reading)","Al-Qa'ida (lecture)","القاعدة (القراءة)"),items:QAIDAH.map((q,i)=>({k:String(i+1),label:T3(`${i+1}. ${q.en}`,`${i+1}. ${q.fr}`,`${i+1}. ${q.ar}`)}))}];
+const QST=["","learning","memorised","strong"],LST=["","inprogress","done"];
+const STC={learning:"warn",memorised:"ok",strong:"strong",inprogress:"warn",done:"ok"};
+async function curricula(){let custom=[];try{custom=await api.list("curricula")}catch(e){}return [...BUILTIN,...custom.map(c=>({id:c.id,type:"list",name:T3(c.name,c.name,c.name),items:(c.items||[]).map((x,i)=>({k:String(i+1),label:T3(`${i+1}. ${x}`,`${i+1}. ${x}`,`${i+1}. ${x}`)}))}))]}
+function summary(cur,items){items=items||{};
+ if(cur.type==="quran"){let s=0,a=0,ja=0;for(let i=0;i<114;i++){const v=items[i+1];if(v==="memorised"||v==="strong"){s++;a+=SURAH_AY[i];if(i>=77)ja++}}return {pct:Math.round(100*a/6236),line:`${s}/114 ${t("surahs")} · ${a}/6236 ${t("ayahs")} · ${t("juzAmma")} ${ja}/37`}}
+ const n=cur.items.length,d=cur.items.filter(x=>items[x.k]==="done").length,p=cur.items.filter(x=>items[x.k]==="inprogress").length;return {pct:n?Math.round(100*d/n):0,line:`${d}/${n} ${t("done")}${p?` · ${p} ${t("inprogress")}`:""}`}}
+const bar=p=>`<div style="height:10px;background:var(--bg2);border-radius:99px;overflow:hidden;margin:6px 0"><i style="display:block;height:100%;width:${p}%;background:var(--ok);border-radius:99px"></i></div>`;
+let TR={sid:null,cid:"quran",items:{},student:null,edit:false,juz:"amma",timer:null};
+async function trackerView(u,readOnly){
+ const em=u.email.toLowerCase();
+ let st=can(u,"tracker")?await api.list("students"):u.role==="teacher"?await api.list("students",["teacherUids","array-contains",u.uid]):u.role==="student"?await api.list("students",["studentEmail","==",em]):await api.list("students",["parentEmails","array-contains",em]);
+ if(!st.length)return head(t("tracker"))+`<p class="empty">${t("none")}</p>`;
+ if(!st.some(s=>s.id===TR.sid))TR.sid=st[0].id;
+ const s=st.find(x=>x.id===TR.sid);TR.student=s;
+ const curs=await curricula();if(!curs.some(c=>c.id===TR.cid))TR.cid="quran";const cur=curs.find(c=>c.id===TR.cid);
+ const doc=await api.get("trackers",s.id+"_"+cur.id);TR.items=doc?.items||{};TR.edit=!readOnly;
+ const sm=summary(cur,TR.items);
+ let body="";
+ if(cur.type==="quran"){const idx=[...Array(114).keys()].filter(i=>TR.juz==="all"||i>=77).reverse();
+  body=`<div class="row" style="margin:6px 0 12px"><button class="btn ${TR.juz==="amma"?"p":"l"} s" data-juz="amma">${t("juzAmma")}</button><button class="btn ${TR.juz==="all"?"p":"l"} s" data-juz="all">${t("allQuran")}</button></div><div class="trk">${idx.map(i=>{const v=TR.items[i+1]||"";return `<button class="ti ${STC[v]||""}" ${TR.edit?`data-tk="${i+1}"`:"disabled"} title="${esc(SURAH_LA[i])}"><b>${i+1}</b><span lang="ar">${SURAH_AR[i]}</span><small>${lang==="ar"?SURAH_AY[i]+" آية":esc(SURAH_LA[i])}</small><em>${v?t(v):t("notStarted")}</em></button>`}).join("")}</div>`}
+ else{let g=null;body=`<div class="list" style="margin-top:8px">${cur.items.map(x=>{const v=TR.items[x.k]||"";const gh=x.group&&tx3(x.group)!==g?(g=tx3(x.group),`<div class="muted" style="margin-top:10px;font-weight:600">${esc(g)}</div>`):"";return gh+`<button class="li ${STC[v]||""}" ${TR.edit?`data-tk="${esc(x.k)}"`:"disabled"}><span>${esc(tx3(x.label))}</span><span class="pill ${v==="done"?"ok":v?"warn":""}">${v?t(v):t("notStarted")}</span></button>`}).join("")}</div>`}
+ return head(t("tracker"),TR.edit?t("tapHint"):"",can(u,"tracker")?`<button class="btn l" data-act="newCur">＋ ${t("newCur")}</button>`:"")+
+ `<div class="row" style="margin-bottom:10px"><select id="trs" style="max-width:260px">${st.map(x=>`<option value="${esc(x.id)}" ${x.id===s.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></div>
+ <div class="row" style="margin-bottom:12px">${curs.map(c=>`<button class="btn ${c.id===cur.id?"g":"l"} s" data-cur="${esc(c.id)}">${esc(tx3(c.name))}</button>`).join("")}</div>
+ <div class="card"><div class="between"><h3>${esc(s.name)} · ${esc(tx3(cur.name))}</h3><b style="color:var(--ok);font-size:22px">${sm.pct}%</b></div>${bar(sm.pct)}<div class="muted" id="trsum">${sm.line}</div>${body}</div>`;
+}
+async function saveTracker(){const s=TR.student;const u=auth.user();
+ await api.set("trackers",s.id+"_"+TR.cid,{studentId:s.id,studentName:s.name,curId:TR.cid,items:TR.items,updated:isoDate(),updatedBy:u.name,teacherUids:s.teacherUids||[],parentEmails:viewers(s)});toast(t("saved"))}
+async function parentTrackerCards(sid,trs){const curs=await curricula();return curs.map(c=>{const d=trs.find(x=>x.studentId===sid&&x.curId===c.id);if(!d)return "";const sm=summary(c,d.items);return `<div style="margin-top:10px"><div class="between"><span>${esc(tx3(c.name))}</span><b>${sm.pct}%</b></div>${bar(sm.pct)}<div class="muted">${sm.line}</div></div>`}).join("")}
+
+// ============ events ============
+document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.lang&&auth.user()){setLang(b.dataset.lang);return}
+ if(b.dataset.trs)TR.sid=b.dataset.trs;
+ if(b.dataset.v){view=b.dataset.v;render();window.scrollTo(0,0);return}
+ if(b.dataset.cur){TR.cid=b.dataset.cur;render();return}
+ if(b.dataset.juz){TR.juz=b.dataset.juz;render();return}
+ if(b.dataset.tk&&TR.edit){const k=b.dataset.tk;const cyc=TR.cid==="quran"?QST:LST;const nv=cyc[(cyc.indexOf(TR.items[k]||"")+1)%cyc.length];if(nv)TR.items[k]=nv;else delete TR.items[k];b.className=(b.classList.contains("ti")?"ti ":"li ")+(STC[nv]||"");const em=b.querySelector("em")||b.querySelector(".pill");if(em){em.textContent=nv?t(nv):t("notStarted");if(em.classList.contains("pill"))em.className="pill "+(nv==="done"?"ok":nv?"warn":"")}const cur=(await curricula()).find(c=>c.id===TR.cid);const sm=summary(cur,TR.items);const ss=document.getElementById("trsum");if(ss)ss.textContent=sm.line;clearTimeout(TR.timer);TR.timer=setTimeout(saveTracker,700);return}
+ if(b.hasAttribute("data-reset")){api.reset&&api.reset();return}
+ if(b.dataset.act){ACT[b.dataset.act]&&ACT[b.dataset.act](b.dataset.id);return}
+ if(b.dataset.del){if(pendingDel!==b.dataset.del){pendingDel=b.dataset.del;b.textContent=t("confirmDel");setTimeout(()=>{if(pendingDel===b.dataset.del){pendingDel=null;b.textContent=t("del")}},3000);return}const [c,id]=b.dataset.del.split("|");pendingDel=null;await api.del(c,id);if(c==="students"){for(const k of await api.list("classes"))if((k.studentIds||[]).includes(id))await api.update("classes",k.id,{studentIds:k.studentIds.filter(x=>x!==id)})}toast(t("saved"));render();return}
+ if(b.dataset.paid){await api.update("fees",b.dataset.paid,{status:"paid"});render();return}
+ if(b.dataset.att){window._attClass=b.dataset.att;view="attendance";render();return}
+ if(b.dataset.mark){const [sid,k]=b.dataset.mark.split("|");window._att[sid]=k;b.parentElement.querySelectorAll("button").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});return}
+ if(b.dataset.saveatt){const [cid,date]=b.dataset.saveatt.split("|");const u=auth.user();const c=await api.get("classes",cid);await api.set("attendance",cid+"_"+date,{classId:cid,className:c.name,date,records:window._att,studentIds:c.studentIds||[],parentEmails:await parentsOfStudents(c.studentIds||[]),teacherUid:u.uid});toast(t("saved"));return}
+});
+document.addEventListener("change",e=>{if(e.target.id==="trs"){TR.sid=e.target.value;render()}if(e.target.id==="attc"){window._attClass=e.target.value;render()}if(e.target.id==="attd"){window._attDate=e.target.value;render()}});
+
+// ============ start ============
+(async()=>{try{if(MODE==="firebase")await firebaseLayer();else demoLayer()}catch(x){app.innerHTML=`<div class="login"><div class="lbox"><h1>⚠️</h1><p>${esc(x.message)}</p></div></div>`;return}render()})();
+}
+</script>
+</body>
+</html>
