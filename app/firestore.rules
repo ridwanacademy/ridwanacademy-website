@@ -32,17 +32,31 @@ service cloud.firestore {
       allow create, update: if isAdmin();
     }
     match /teachers/{id} {          // teacher records exist before the teacher has a login
-      allow read: if isStaff() || (signedIn() && resource.data.get('email', '') == myEmail());
-      allow write: if can('classes');
+      allow read: if isStaff() || (signedIn() && resource.data.email == myEmail());
+      allow create, delete: if can('classes');
+      // a teacher may only stamp their own login onto their own record
+      allow update: if can('classes') || (isTeacher() && resource.data.get('email', '') == myEmail()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid);
     }
     match /students/{id} {
       allow read: if canSee('students') || (isTeacher() && request.auth.uid in resource.data.teacherUids) || isParentOf(resource.data)
         || (signedIn() && resource.data.get('studentEmail', '') == myEmail());
-      allow write: if can('students');
+      allow create, delete: if can('students');
+      // a new teacher adds themselves to students of a halaqa assigned to their email
+      allow update: if can('students') || (isTeacher()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['teacherUids', 'linkVia'])
+        && request.resource.data.linkVia in resource.data.get('classIds', [])
+        && get(/databases/$(db)/documents/classes/$(request.resource.data.linkVia)).data.get('teacherEmail', '') == myEmail()
+        && request.resource.data.teacherUids.hasAll(resource.data.get('teacherUids', []))
+        && request.resource.data.teacherUids.size() == resource.data.get('teacherUids', []).size() + 1
+        && request.auth.uid in request.resource.data.teacherUids);
     }
     match /classes/{id} {
-      allow read: if canSee('classes') || (isTeacher() && resource.data.teacherUid == request.auth.uid) || isParentOf(resource.data);
-      allow write: if can('classes');
+      allow read: if canSee('classes') || (isTeacher() && resource.data.teacherUid == request.auth.uid)
+        || (isTeacher() && resource.data.teacherEmail == myEmail()) || isParentOf(resource.data);
+      allow create, delete: if can('classes');
+      allow update: if can('classes') || (isTeacher() && resource.data.teacherEmail == myEmail()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['teacherUid']) && request.resource.data.teacherUid == request.auth.uid);
     }
     match /attendance/{id} {
       allow read: if canSee('students') || (isTeacher() && resource.data.teacherUid == request.auth.uid) || isParentOf(resource.data);
@@ -71,9 +85,11 @@ service cloud.firestore {
       allow write: if can('certs');
     }
     match /trackers/{id} {
-      allow read: if canSee('tracker') || (isTeacher() && request.auth.uid in resource.data.teacherUids) || isParentOf(resource.data);
-      allow create: if can('tracker') || (isTeacher() && request.auth.uid in request.resource.data.teacherUids);
-      allow update: if can('tracker') || (isTeacher() && request.auth.uid in resource.data.teacherUids && request.auth.uid in request.resource.data.teacherUids);
+      allow read: if canSee('tracker') || (isTeacher() && request.auth.uid in resource.data.teacherUids) || isParentOf(resource.data)
+        || (isTeacher() && request.auth.uid in get(/databases/$(db)/documents/students/$(resource.data.studentId)).data.get('teacherUids', []));
+      allow create: if can('tracker') || (isTeacher() && request.auth.uid in get(/databases/$(db)/documents/students/$(request.resource.data.studentId)).data.get('teacherUids', []));
+      allow update: if can('tracker') || (isTeacher() && request.resource.data.studentId == resource.data.studentId
+        && request.auth.uid in get(/databases/$(db)/documents/students/$(resource.data.studentId)).data.get('teacherUids', []));
       allow delete: if can('tracker');
     }
     match /curricula/{id} {
