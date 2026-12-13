@@ -20,6 +20,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 .ro [data-act]:not([data-act="addReport"]):not([data-act="editReport"]),.ro [data-del],.ro [data-paid],.ro [data-reset],.ro [data-saveatt]{display:none!important}
+.lcards{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}.lcard.abs{opacity:.7}.lcard.abs .lpart,.lcard.abs details.lrev{display:none}details.lrev>summary{cursor:pointer;font-weight:700;margin-top:8px;list-style:none}details.lrev>summary::-webkit-details-marker{display:none}details.lrev>summary::before{content:"＋ ";color:var(--soft)}details.lrev[open]>summary::before{content:"− "}details.lrev>summary+.lpart{margin-top:4px}.lpart{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:8px;display:grid;gap:6px}.lrng{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.lrng>span.lb{min-width:30px;font-size:13px;color:var(--soft)}.lrng select{flex:1 1 150px;min-width:0}.lrng input{width:76px}.lcmt{width:100%;margin-top:8px}.latt button{flex:1;min-width:0;font-size:13px}.latt button.on.P{background:var(--ok);color:#fff}.latt button.on.L{background:#d69e2e;color:#fff}.latt button.on.A{background:var(--bad);color:#fff}.latt button.on.E{background:#6b7280;color:#fff}.tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}.tbl th{font-size:13px;color:var(--soft)}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Readex Pro",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{margin:0;line-height:1.15}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -181,6 +182,9 @@ Object.assign(I.ar,{reports:"التقارير",addReport:"كتابة تقرير"
 Object.assign(I.en,{sendWa:"Send on WhatsApp",sendMail:"Send by email",shareInv:"Send the invitation",inviteMsg:"As-salāmu ʿalaykum {name}.\nYour Ridwan Academy account is ready.\n1. Open https://ridwanacademy.com/app\n2. Tap “Create my account”\n3. Use this email: {email}\n4. Choose your own password.\nJazākum Allāhu khayran.",invSubject:"Your Ridwan Academy account",resendInv:"Send invite",highlights:"Highlights · last 7 days",attTaken:"attendance taken",present2:"present",notesN:"notes",hwN:"homework",lastAct:"last activity",noAct:"No activity yet",notJoined:"Not joined yet",missingAtt:"Today's halaqat without attendance yet",allDone:"All of today's attendance is done ✅",tzF:"Time zone (where the teacher lives)",tzNone:"— not set —",yourTime:"Your time",backup:"Download backup",backupDone:"Backup downloaded — keep it somewhere safe.",newPw:"New password",newPwQ:"Create a new password for these students? Their old password stops working."});
 Object.assign(I.fr,{sendWa:"Envoyer sur WhatsApp",sendMail:"Envoyer par e-mail",shareInv:"Envoyer l'invitation",inviteMsg:"As-salāmu ʿalaykum {name}.\nTon compte Ridwan Academy est prêt.\n1. Ouvre https://ridwanacademy.com/app\n2. Touche « Créer mon compte »\n3. Utilise cet e-mail : {email}\n4. Choisis ton propre mot de passe.\nJazākum Allāhu khayran.",invSubject:"Ton compte Ridwan Academy",resendInv:"Envoyer l'invitation",highlights:"Points clés · 7 derniers jours",attTaken:"présences faites",present2:"présents",notesN:"notes",hwN:"devoirs",lastAct:"dernière activité",noAct:"Aucune activité",notJoined:"Pas encore inscrit",missingAtt:"Halaqat d'aujourd'hui sans présence",allDone:"Toutes les présences du jour sont faites ✅",tzF:"Fuseau horaire (où vit l'enseignant)",tzNone:"— non défini —",yourTime:"Ton heure",backup:"Télécharger une sauvegarde",backupDone:"Sauvegarde téléchargée — garde-la en lieu sûr.",newPw:"Nouveau mot de passe",newPwQ:"Créer un nouveau mot de passe pour ces élèves ? L'ancien ne marchera plus."});
 Object.assign(I.ar,{sendWa:"إرسال عبر واتساب",sendMail:"إرسال بالبريد",shareInv:"أرسل الدعوة",inviteMsg:"السلام عليكم {name}.\nحسابك في أكاديمية رضوان جاهز.\n1. افتح https://ridwanacademy.com/app\n2. اضغط «إنشاء حسابي»\n3. استخدم هذا البريد: {email}\n4. اختر كلمة المرور بنفسك.\nجزاكم الله خيرًا.",invSubject:"حسابك في أكاديمية رضوان",resendInv:"أرسل الدعوة",highlights:"أبرز النشاط · آخر 7 أيام",attTaken:"تحضير منجز",present2:"حضور",notesN:"ملاحظات",hwN:"واجبات",lastAct:"آخر نشاط",noAct:"لا نشاط بعد",notJoined:"لم ينضم بعد",missingAtt:"حلقات اليوم التي لم يُسجَّل حضورها بعد",allDone:"تم تسجيل حضور كل حلقات اليوم ✅",tzF:"المنطقة الزمنية (مكان إقامة المعلم)",tzNone:"— غير محددة —",yourTime:"بتوقيتك",backup:"تنزيل نسخة احتياطية",backupDone:"تم تنزيل النسخة — احفظها في مكان آمن.",newPw:"كلمة مرور جديدة",newPwQ:"إنشاء كلمة مرور جديدة لهؤلاء الطلاب؟ ستتوقف القديمة."});
+Object.assign(I.en,{lessonReg:"Lesson",lsum:"Summary",recLesson:"Record lesson",lx_attP:"Present",lx_attL:"Late",lx_attA:"Absent",lx_attE:"Excused",lx_sabaq:"New lesson (sabaq)",lx_rev:"Revision (muraja'a)",lx_qa:"Qa'idah",lx_from:"From",lx_to:"To",lx_ayah:"Ayah",lx_surah:"Surah…",lx_rating:"Rating",lx_r_ex:"Excellent",lx_r_vg:"Very good",lx_r_gd:"Good",lx_r_nr:"Needs repeat",lx_cont:"↪ Continue",lx_last:"Last",lx_cmt:"Comment (optional)",lx_allP:"Everyone present",lx_copy:"Copy for WhatsApp",lx_saved:"Saved ✓",lx_saving:"Saving…",lx_ayahs:"ayahs",lx_day:"Lesson day",lx_noDay:"Not a usual lesson day for this halaqa",lx_note:"Lesson note (optional)",lx_noEarlier:"No earlier lesson for this student yet.",lx_today:"Today",lx_week:"This week",lx_lweek:"Last week",lx_month:"This month",lx_lmonth:"Last month",lx_held:"Lessons held",lx_ayMem:"Ayahs memorised",lx_att:"Attendance",lx_avg:"Average rating",lx_reach:"Reached",lx_newN:"New lessons",lx_hist:"Lesson history",lx_recent:"Recent lessons",lx_period:"Period",lx_tap:"Tap a name to see every lesson.",lx_bank:["Excellent recitation, mā shāʾ Allāh.","Good memorisation; revise the last ayahs.","Needs to repeat this lesson.","Work on tajwīd (makhārij).","Revise daily at home for 10 minutes.","Memorised well but needs fluency.","Did not revise – please follow up at home.","Arrived late.","Very focused today."]});
+Object.assign(I.fr,{lessonReg:"Leçon",lsum:"Bilan",recLesson:"Noter la leçon",lx_attP:"Présent",lx_attL:"En retard",lx_attA:"Absent",lx_attE:"Excusé",lx_sabaq:"Nouvelle leçon (sabaq)",lx_rev:"Révision (muraja'a)",lx_qa:"Qa'ida",lx_from:"De",lx_to:"À",lx_ayah:"Verset",lx_surah:"Sourate…",lx_rating:"Appréciation",lx_r_ex:"Excellent",lx_r_vg:"Très bien",lx_r_gd:"Bien",lx_r_nr:"À refaire",lx_cont:"↪ Continuer",lx_last:"Dernier",lx_cmt:"Commentaire (facultatif)",lx_allP:"Tous présents",lx_copy:"Copier pour WhatsApp",lx_saved:"Enregistré ✓",lx_saving:"Enregistrement…",lx_ayahs:"versets",lx_day:"Jour de halaqa",lx_noDay:"Pas un jour habituel pour cette halaqa",lx_note:"Note de la leçon (facultatif)",lx_noEarlier:"Pas encore de leçon précédente pour cet élève.",lx_today:"Aujourd'hui",lx_week:"Cette semaine",lx_lweek:"Semaine dernière",lx_month:"Ce mois-ci",lx_lmonth:"Mois dernier",lx_held:"Leçons tenues",lx_ayMem:"Versets mémorisés",lx_att:"Présence",lx_avg:"Appréciation moyenne",lx_reach:"Arrivé à",lx_newN:"Nouvelles leçons",lx_hist:"Historique des leçons",lx_recent:"Dernières leçons",lx_period:"Période",lx_tap:"Touche un nom pour voir toutes ses leçons.",lx_bank:["Excellente récitation, mā shāʾ Allāh.","Bonne mémorisation ; réviser les derniers versets.","Doit refaire cette leçon.","Travailler le tajwīd (makhārij).","Réviser chaque jour 10 minutes à la maison.","Bien mémorisé mais manque de fluidité.","N'a pas révisé – merci de suivre à la maison.","Arrivé en retard.","Très concentré aujourd'hui."]});
+Object.assign(I.ar,{lessonReg:"الدرس",lsum:"الملخص",recLesson:"تسجيل الدرس",lx_attP:"حاضر",lx_attL:"متأخر",lx_attA:"غائب",lx_attE:"معذور",lx_sabaq:"الدرس الجديد (الحفظ)",lx_rev:"المراجعة",lx_qa:"القاعدة",lx_from:"من",lx_to:"إلى",lx_ayah:"آية",lx_surah:"السورة…",lx_rating:"التقدير",lx_r_ex:"ممتاز",lx_r_vg:"جيد جدًا",lx_r_gd:"جيد",lx_r_nr:"يُعاد",lx_cont:"↪ متابعة",lx_last:"آخر درس",lx_cmt:"ملاحظة (اختياري)",lx_allP:"الكل حاضر",lx_copy:"نسخ لواتساب",lx_saved:"تم الحفظ ✓",lx_saving:"جارٍ الحفظ…",lx_ayahs:"آية",lx_day:"يوم الحلقة",lx_noDay:"ليس يومًا معتادًا لهذه الحلقة",lx_note:"ملاحظة الدرس (اختياري)",lx_noEarlier:"لا يوجد درس سابق لهذا الطالب بعد.",lx_today:"اليوم",lx_week:"هذا الأسبوع",lx_lweek:"الأسبوع الماضي",lx_month:"هذا الشهر",lx_lmonth:"الشهر الماضي",lx_held:"الدروس المنعقدة",lx_ayMem:"الآيات المحفوظة",lx_att:"الحضور",lx_avg:"متوسط التقدير",lx_reach:"وصل إلى",lx_newN:"الدروس الجديدة",lx_hist:"سجل الدروس",lx_recent:"آخر الدروس",lx_period:"الفترة",lx_tap:"اضغط على الاسم لرؤية كل دروسه.",lx_bank:["تلاوة ممتازة، ما شاء الله.","حفظ جيد؛ راجع الآيات الأخيرة.","يحتاج إلى إعادة هذا الدرس.","اعمل على التجويد (المخارج).","راجع يوميًا في البيت 10 دقائق.","حفظ جيد لكن يحتاج إلى طلاقة.","لم يراجع – نرجو المتابعة في البيت.","تأخر عن الحلقة.","تركيز ممتاز اليوم."]});
 if(!I[lang])lang="en";
 const t=k=>I[lang][k]??I.en[k]??k;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -205,8 +209,8 @@ function schedHtml(c){const sl=slotsOf(c);const fmt=a=>a.map(([d,h])=>t(d)+" "+h
  if(myTz&&myTz!==c.tzId){const loc=sl.map(([d,x])=>convSlot(d,x,c.tzId,myTz)).filter(Boolean);const same=loc.every((v,i)=>v[0]===sl[i][0]&&v[1]===sl[i][1]);if(loc.length&&!same)h+=`<br>🕑 <b>${t("yourTime")}</b>: ${esc(fmt(loc))} <span class="chip">${esc(tzCity(myTz))}</span>`}
  return h}
 const todayKey=()=>DAYS[(new Date().getDay()+6)%7];
-const isoDate=()=>new Date().toISOString().slice(0,10);
-const ym=()=>new Date().toISOString().slice(0,7);
+const isoDate=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const ym=()=>isoDate().slice(0,7);
 
 // ============ data layer: demo (localStorage) or Firebase ============
 const CFG=window.RIDWAN_FIREBASE||null;
@@ -231,7 +235,7 @@ function demoLayer(){
  let S;try{S=JSON.parse(localStorage.getItem("ra-demo"));if(S&&!S.v7)S=null}catch(e){}
  if(!S){S=seed();S.v7=1}
  const persist=()=>{try{localStorage.setItem("ra-demo",JSON.stringify(S))}catch(e){}};persist();
- const match=(o,w)=>!w||(w[1]==="=="?o[w[0]]===w[2]:w[1]===">="?(o[w[0]]||"")>=w[2]:Array.isArray(o[w[0]])&&o[w[0]].includes(w[2]));
+ const match=(o,w)=>!w||(Array.isArray(w[0])?w.every(x=>match(o,x)):w[1]==="=="?o[w[0]]===w[2]:w[1]===">="?(o[w[0]]||"")>=w[2]:Array.isArray(o[w[0]])&&o[w[0]].includes(w[2]));
  api={list:async(c,w)=>(S[c]||[]).filter(o=>match(o,w)).map(o=>({...o})),get:async(c,id)=>{const o=(S[c]||[]).find(x=>x.id===id);return o?{...o}:null},
   add:async(c,o)=>{const id=o.id||c[0]+Math.random().toString(36).slice(2,8);(S[c]=S[c]||[]).push({...o,id});persist();return id},
   set:async(c,id,o)=>{S[c]=(S[c]||[]).filter(x=>x.id!==id);S[c].push({...o,id});persist()},
@@ -249,8 +253,8 @@ async function firebaseLayer(){
  const [{initializeApp,deleteApp},A,F]=await Promise.all([import(B+"firebase-app.js"),import(B+"firebase-auth.js"),import(B+"firebase-firestore.js")]);
  const app=initializeApp(CFG),au=A.getAuth(app),db=F.getFirestore(app);
  const snap=d=>({...d.data(),id:d.id});
- api={list:async(c,w)=>{const q=w?F.query(F.collection(db,c),F.where(w[0],w[1],w[2])):F.collection(db,c);return (await F.getDocs(q)).docs.map(snap)},
-  get:async(c,id)=>{try{const d=await F.getDoc(F.doc(db,c,id));return d.exists()?snap(d):null}catch(e){return null}},
+ api={list:async(c,w)=>{const ws=!w?[]:Array.isArray(w[0])?w:[w];const q=ws.length?F.query(F.collection(db,c),...ws.map(x=>F.where(x[0],x[1],x[2]))):F.collection(db,c);return (await F.getDocs(q)).docs.map(snap)},
+  get:async(c,id,strict)=>{try{const d=await F.getDoc(F.doc(db,c,id));return d.exists()?snap(d):null}catch(e){if(strict)throw e;return null}},
   add:async(c,o)=>{if(o.id){await F.setDoc(F.doc(db,c,o.id),o);return o.id}return (await F.addDoc(F.collection(db,c),o)).id},
   set:async(c,id,o)=>F.setDoc(F.doc(db,c,id),o),update:async(c,id,p)=>F.updateDoc(F.doc(db,c,id),p),del:async(c,id)=>F.deleteDoc(F.doc(db,c,id)),addToList:async(c,id,f,v,extra={})=>F.updateDoc(F.doc(db,c,id),{[f]:F.arrayUnion(v),...extra})};
  let cur=null;
@@ -268,12 +272,12 @@ async function firebaseLayer(){
 
 // ============ UI state ============
 const app=document.getElementById("app");
-let view="";const NAV={admin:[["dash","🏠"],["students","🧒"],["classes","📚"],["teachers","🧑‍🏫"],["tracker","📖"],["accounts","👥"],["fees","💳"],["certs","🏅"],["news","📣"]],teacher:[["myClasses","📚"],["tracker","📖"],["attendance","✅"],["progress","📈"],["homework","📝"],["news","📣"]],parent:[["children","👨‍👩‍👧"],["tracker","📖"],["news","📣"]],student:[["myLearning","🎒"],["tracker","📖"],["news","📣"]]};
+let view="";const NAV={admin:[["dash","🏠"],["students","🧒"],["classes","📚"],["teachers","🧑‍🏫"],["tracker","📖"],["lsum","📊"],["accounts","👥"],["fees","💳"],["certs","🏅"],["news","📣"]],teacher:[["myClasses","📚"],["lessonReg","🕌"],["lsum","📊"],["tracker","📖"],["progress","📈"],["homework","📝"],["news","📣"]],parent:[["children","👨‍👩‍👧"],["tracker","📖"],["news","📣"]],student:[["myLearning","🎒"],["tracker","📖"],["news","📣"]]};
 const PERMS=["dash","students","classes","tracker","accounts","fees","certs","news"];
 const DEF_PERMS=["dash","students","classes","tracker","accounts","certs","news"];
 const can=(u,k)=>u&&(u.role==="admin"||(u.role==="principal"&&(u.perms||[]).includes(k)));
-const permOf=k=>k==="teachers"?"classes":k;
-const TEACH_NAV=[["myClasses","🎓"],["attendance","✅"],["progress","📈"],["homework","📝"]];
+const permOf=k=>k==="teachers"?"classes":k==="lsum"?"students":k;
+const TEACH_NAV=[["myClasses","🎓"],["lessonReg","🕌"],["progress","📈"],["homework","📝"]];
 const navFor=u=>{let n=u.role==="principal"?NAV.admin.filter(([k])=>can(u,permOf(k))):(NAV[u.role]||[]);if(u.role==="admin"||u.role==="principal")n=[...n,["reports","🗒️"]];if(u.teaches&&(u.role==="admin"||u.role==="principal"))n=[n[0],...TEACH_NAV,...n.slice(1)];return n};
 const toast=m=>{const d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)};
 function setLang(l){lang=l;try{localStorage.setItem("ra-lang",l)}catch(e){}document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";render()}
@@ -397,7 +401,7 @@ const VIEWS={
   return head(t("news"),"",can(u,"news")?`<button class="btn p" data-act="addNews">＋ ${t("add")}</button>`:"")+`<div class="list">${an.sort((a,b)=>b.date.localeCompare(a.date)).map(a=>`<div class="card"><div class="between"><h3>${esc(a.title)}</h3><span class="muted">${esc(a.date)}</span></div><p style="margin:8px 0 0">${esc(a.body)}</p>${can(u,"news")?`<div class="row" style="margin-top:10px"><span class="chip">${esc(a.audience==="all"?t("all"):a.audience==="teachers"?t("forTeachers"):a.audience==="students"?t("forStudents"):t("forParents"))}</span>${delBtn("announcements",a.id)}</div>`:""}</div>`).join("")||`<p class="empty">${t("none")}</p>`}</div>`},
  // ---- teacher
  async myClasses(u){const cl=await api.list("classes",["teacherUid","==",u.uid]);const st=await api.list("students",["teacherUids","array-contains",u.uid]);const nm=id=>st.find(s=>s.id===id)?.name||"";
-  return head(`${t("welcome")}, ${esc(u.name.split(" ")[0])}`,t("myClasses"))+(cl.length?await myHighlights(u,cl):"")+`<div class="grid">${cl.map(c=>classCard(c,`<div class="sec" style="margin-top:12px"><div class="muted">${t("roster")}</div>${(c.studentIds||[]).map(id=>`<span class="chip">${esc(nm(id))}</span>`).join("")}</div><div class="row" style="margin-top:12px"><button class="btn l s" data-att="${esc(c.id)}">✅ ${t("takeAtt")}</button><button class="btn l s" data-act="addNote" data-id="${esc(c.id)}">📈 ${t("addNote")}</button><button class="btn l s" data-act="addHw" data-id="${esc(c.id)}">📝 ${t("addHw")}</button></div>`)).join("")||`<p class="empty">${u.role==="teacher"?t("waitLink"):t("none")}</p>`}</div>`},
+  return head(`${t("welcome")}, ${esc(u.name.split(" ")[0])}`,t("myClasses"))+(cl.length?await myHighlights(u,cl):"")+`<div class="grid">${cl.map(c=>classCard(c,`<div class="sec" style="margin-top:12px"><div class="muted">${t("roster")}</div>${(c.studentIds||[]).map(id=>`<span class="chip">${esc(nm(id))}</span>`).join("")}</div><div class="row" style="margin-top:12px"><button class="btn g s" data-att="${esc(c.id)}">🕌 ${t("recLesson")}</button><button class="btn l s" data-act="addNote" data-id="${esc(c.id)}">📈 ${t("addNote")}</button><button class="btn l s" data-act="addHw" data-id="${esc(c.id)}">📝 ${t("addHw")}</button></div>`)).join("")||`<p class="empty">${u.role==="teacher"?t("waitLink"):t("none")}</p>`}</div>`},
  async attendance(u){const cl=await api.list("classes",["teacherUid","==",u.uid]);const cid=window._attClass||cl[0]?.id;const c=cl.find(x=>x.id===cid);if(!c)return head(t("attendance"))+`<p class="empty">${t("none")}</p>`;
   const st=await api.list("students",["teacherUids","array-contains",u.uid]);const date=window._attDate||isoDate();const id=c.id+"_"+date;const ex=await api.get("attendance",id);window._att=ex?.records||Object.fromEntries((c.studentIds||[]).map(s=>[s,"P"]));
   return head(t("attendance"),"")+`<div class="row" style="margin-bottom:14px"><select id="attc" style="max-width:280px">${cl.map(x=>`<option value="${esc(x.id)}" ${x.id===cid?"selected":""}>${esc(x.name)}</option>`).join("")}</select><input id="attd" type="date" value="${esc(date)}" style="max-width:180px"></div>
@@ -407,10 +411,12 @@ const VIEWS={
   return head(t("progress"),"",`<button class="btn p" data-act="addNote">＋ ${t("addNote")}</button>`)+`<div class="card"><div class="list">${no.sort((a,b)=>b.date.localeCompare(a.date)).map(n=>`<div class="item"><div><b>${esc(n.studentName)}</b> <span class="muted">· ${esc(n.date)}</span><div class="muted">${esc([n.lesson,n.memo,n.note].filter(Boolean).join(" — "))}</div></div><div class="row">${n.grade?`<span class="pill ok">${esc(n.grade)}</span>`:""}${delBtn("notes",n.id)}</div></div>`).join("")||`<p class="empty">${t("none")}</p>`}</div></div>`},
  async homework(u){const hw=await api.list("homework",["teacherUid","==",u.uid]);
   return head(t("homework"),"",`<button class="btn p" data-act="addHw">＋ ${t("addHw")}</button>`)+`<div class="card"><div class="list">${hw.sort((a,b)=>(b.due||"").localeCompare(a.due||"")).map(h=>`<div class="item"><div><b>${esc(h.title)}</b><div class="muted">${esc(h.className)} · ${t("dueDate")} ${esc(h.due)}</div></div><div class="row">${safeUrl(h.link)?`<a class="btn l s" href="${esc(safeUrl(h.link))}" target="_blank" rel="noopener">${t("open")}</a>`:""}${delBtn("homework",h.id)}</div></div>`).join("")||`<p class="empty">${t("none")}</p>`}</div></div>`},
+ async lessonReg(u){return lessonView(u)},
+ async lsum(u){return lsumView(u)},
  async tracker(u){return trackerView(u,u.role==="parent"||u.role==="student"||u.role==="principal")},
  async myLearning(u){return VIEWS.children(u)},
  // ---- parent
- async children(u){const em=u.email.toLowerCase();const trs=await api.list("trackers",["parentEmails","array-contains",em]);const [st,cl,at,no,hw,ce,fe]=await Promise.all([u.role==="student"?api.list("students",["studentEmail","==",em]):api.list("students",["parentEmails","array-contains",em]),api.list("classes",["parentEmails","array-contains",em]),api.list("attendance",["parentEmails","array-contains",em]),api.list("notes",["parentEmails","array-contains",em]),api.list("homework",["parentEmails","array-contains",em]),api.list("certificates",["parentEmails","array-contains",em]),u.role==="student"?Promise.resolve([]):api.list("fees",["parentEmails","array-contains",em])]);
+ async children(u){const em=u.email.toLowerCase();const trs=await api.list("trackers",["parentEmails","array-contains",em]);const [st,cl,at,no,hw,ce,fe]=await Promise.all([u.role==="student"?api.list("students",["studentEmail","==",em]):api.list("students",["parentEmails","array-contains",em]),api.list("classes",["parentEmails","array-contains",em]),api.list("attendance",["parentEmails","array-contains",em]),api.list("notes",["parentEmails","array-contains",em]),api.list("homework",["parentEmails","array-contains",em]),api.list("certificates",["parentEmails","array-contains",em]),u.role==="student"?Promise.resolve([]):api.list("fees",["parentEmails","array-contains",em])]);let LSN=[];try{LSN=await api.list("lessons",["parentEmails","array-contains",em])}catch(e){}
   const TC={};for(const s0 of st)TC[s0.id]=await parentTrackerCards(s0.id,trs);
   const isStu=u.role==="student";
   return head(`${t("welcome")}, ${esc(u.name.split(" ")[0])}`,isStu?t("myLearning"):t("children"))+(st.map(s=>{const myc=cl.filter(c=>(c.studentIds||[]).includes(s.id));const recs=at.filter(a=>a.records&&a.records[s.id]).map(a=>a.records[s.id]);const rate=recs.length?Math.round(100*recs.filter(r=>r!=="A").length/recs.length):null;
@@ -419,6 +425,7 @@ const VIEWS={
    ${TC[s.id]?`<div class="card"><h3>📖 ${t("trackTitle")}</h3>${TC[s.id]}<button class="btn l s" style="margin-top:10px" data-v="tracker" data-trs="${esc(s.id)}">${t("open")}</button></div>`:""}
    <div class="card"><h3>${t("attRate")}</h3><b style="font-size:34px;color:var(--ok)">${rate==null?"—":rate+"%"}</b><div class="muted">${recs.length} 🗓</div>
    ${isStu?"":`<h3 style="margin-top:14px">${t("feesStatus")}</h3><div class="list">${fe.filter(f=>f.studentId===s.id).map(f=>`<div class="item"><span>${esc(f.month)} · ${esc(f.amount)}</span><span class="pill ${f.status==="paid"?"ok":"bad"}">${t(f.status)}</span></div>`).join("")||`<span class="muted">${t("none")}</span>`}</div>`}</div>
+   ${(()=>{const L=LSN.filter(x=>x.sid===s.id).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);return L.length?`<div class="card"><h3>🕌 ${t("lx_recent")}</h3><div class="list">${L.map(lsLine).join("")}</div></div>`:""})()}
    <div class="card"><h3>${t("lastNotes")}</h3><div class="list">${no.filter(n=>n.studentId===s.id).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4).map(n=>`<div class="item"><div><span class="muted">${esc(n.date)} · ${esc(n.teacherName)}</span><div>${esc([n.lesson,n.memo].filter(Boolean).join(" — "))}</div><div class="muted">${esc(n.note)}</div></div>${n.grade?`<span class="pill ok">${esc(n.grade)}</span>`:""}</div>`).join("")||`<span class="muted">${t("none")}</span>`}</div></div>
    <div class="card"><h3>${t("homework")}</h3><div class="list">${hw.filter(h=>(h.studentIds||[]).includes(s.id)).map(h=>`<div class="item"><div>${esc(h.title)}<div class="muted">${t("dueDate")} ${esc(h.due)}</div></div>${safeUrl(h.link)?`<a class="btn l s" href="${esc(safeUrl(h.link))}" target="_blank" rel="noopener">${t("open")}</a>`:""}</div>`).join("")||`<span class="muted">${t("none")}</span>`}</div></div>
    ${ce.filter(c=>c.studentId===s.id).map(c=>`<div class="card"><div class="cert"><span class="muted">🏅 Ridwan Online Academy</span><b>${esc(c.studentName)}</b><div>${esc(c.award)}</div><div class="muted" style="margin-top:8px">${esc(c.date)} · <span dir="ltr">${esc(c.code)}</span></div></div></div>`).join("")}
@@ -525,12 +532,115 @@ async function trackerView(u,readOnly){
  <div class="row" style="margin-bottom:12px">${curs.map(c=>`<button class="btn ${c.id===cur.id?"g":"l"} s" data-cur="${esc(c.id)}">${esc(tx3(c.name))}</button>`).join("")}</div>
  <div class="card"><div class="between"><h3>${esc(s.name)} · ${esc(tx3(cur.name))}</h3><b style="color:var(--ok);font-size:22px">${sm.pct}%</b></div>${bar(sm.pct)}<div class="muted" id="trsum">${sm.line}</div>${body}</div>`;
 }
+// ============ Lesson register: attendance + new lesson + revision in one card per student ============
+const RATES=[["ex",10],["vg",8],["gd",6],["nr",4]];
+const rateSc=k=>(RATES.find(x=>x[0]===k)||[])[1];
+const sNm=n=>n?(lang==="ar"?SURAH_AR[n-1]:SURAH_LA[n-1]):"";
+const ayCount=(s1,a1,s2,a2)=>{s1=+s1;a1=+a1;s2=+(s2||s1);a2=+(a2||a1);if(!s1||!a1)return 0;if(s1===s2)return Math.max(0,a2-a1+1);const lo=Math.min(s1,s2),hi=Math.max(s1,s2);let n=SURAH_AY[s1-1]-a1+1+a2;for(let x=lo+1;x<hi;x++)n+=SURAH_AY[x-1];return n};
+const rngTxt=p=>!p||!p.s1?"":(p.s2&&+p.s2!==+p.s1?`${sNm(p.s1)} ${p.a1||""} – ${sNm(p.s2)} ${p.a2||""}`:`${sNm(p.s1)} ${p.a1||""}${p.a2&&+p.a2!==+p.a1?"–"+p.a2:""}`);
+const hasQa=s=>/qa.?idah/i.test(s.programs||"");
+const hasQ=s=>!hasQa(s)||/quran/i.test(s.programs||"");
+const addDay=(d,n)=>{const x=new Date(d+"T12:00:00");x.setDate(x.getDate()+n);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
+const dayKey=d=>DAYS[(new Date(d+"T12:00:00").getDay()+6)%7];
+const LS={cid:null,date:null,recs:{},hist:[],stu:{},cls:null,dirty:new Set(),t:null,note:""};
+const LSS={cid:null,per:"month",sid:null};
+async function lsClasses(u){const cl=u.role==="teacher"?await api.list("classes",["teacherUid","==",u.uid]):await api.list("classes");return cl.sort((a,b)=>(b.teacherUid===u.uid)-(a.teacherUid===u.uid)||a.name.localeCompare(b.name,undefined,{numeric:true}))}
+async function lsHist(u,c){const w=u.role==="teacher"?[["classId","==",c.id],["teacherUid","==",u.uid]]:["classId","==",c.id];try{return (await api.list("lessons",w)).sort((a,b)=>a.date.localeCompare(b.date))}catch(e){return []}}
+async function lsStudents(u,c){const st=u.role==="teacher"?await api.list("students",["teacherUids","array-contains",u.uid]):await api.list("students");return Object.fromEntries(st.filter(s=>(c.studentIds||[]).includes(s.id)).map(s=>[s.id,s]))}
+const surOpts=v=>`<option value="">${t("lx_surah")}</option>`+SURAH_LA.map((n,i)=>`<option value="${i+1}" ${+v===i+1?"selected":""}>${i+1} · ${esc(lang==="ar"?SURAH_AR[i]:n)}</option>`).join("");
+const rateOpts=v=>`<option value="">${t("lx_rating")}…</option>`+RATES.map(([k])=>`<option value="${k}" ${v===k?"selected":""}>${t("lx_r_"+k)}</option>`).join("");
+function lsLast(sid,k){for(let i=LS.hist.length-1;i>=0;i--){const d=LS.hist[i];if(d.sid===sid&&d.date<LS.date&&d[k]&&(d[k].s1||d[k].st))return {...d[k],date:d.date}}return null}
+function lsPart(sid,k,p){const last=lsLast(sid,k);const n=p.s1&&p.a1?ayCount(p.s1,p.a1,p.s2,p.a2):0;const id=esc(sid);
+ return `<div class="lpart">${k==="n"?`<div class="between"><b>📖 ${t("lx_sabaq")}</b>`:`<div class="between">`}${k==="n"?`<button class="btn l s" data-lx="cont|${id}">${t("lx_cont")}</button>`:""}</div>${last?`<div class="muted" style="font-size:12px">${t("lx_last")} (${esc(last.date)}): ${esc(rngTxt(last))}${last.r?" · "+t("lx_r_"+last.r):""}</div>`:""}
+ <div class="lrng"><span class="lb">${t("lx_from")}</span><select data-lf="${id}|${k}|s1">${surOpts(p.s1)}</select><input type="number" inputmode="numeric" min="1" data-lf="${id}|${k}|a1" value="${esc(p.a1??"")}" placeholder="${t("lx_ayah")}"></div>
+ <div class="lrng"><span class="lb">${t("lx_to")}</span><select data-lf="${id}|${k}|s2">${surOpts(p.s2||p.s1)}</select><input type="number" inputmode="numeric" min="1" data-lf="${id}|${k}|a2" value="${esc(p.a2??"")}" placeholder="${t("lx_ayah")}"></div>
+ <div class="lrng"><select data-lf="${id}|${k}|r">${rateOpts(p.r)}</select><span class="muted" data-lcnt="${id}|${k}">${n?n+" "+t("lx_ayahs"):""}</span></div></div>`}
+function lsQa(sid,q){const last=lsLast(sid,"q");const id=esc(sid);return `<div class="lpart"><b>🔤 ${t("lx_qa")}</b>${last?`<div class="muted" style="font-size:12px">${t("lx_last")} (${esc(last.date)}): ${esc(tx3(QAIDAH[last.st-1]))}${last.r?" · "+t("lx_r_"+last.r):""}</div>`:""}
+ <div class="lrng"><select data-lf="${id}|q|st"><option value="">—</option>${QAIDAH.map((x,i)=>`<option value="${i+1}" ${+q.st===i+1?"selected":""}>${i+1}. ${esc(tx3(x))}</option>`).join("")}</select></div>
+ <div class="lrng"><select data-lf="${id}|q|r">${rateOpts(q.r)}</select></div></div>`}
+function lsCard(sid){const s=LS.stu[sid],r=LS.recs[sid]||{};const id=esc(sid);
+ return `<div class="card lcard${r.att==="A"||r.att==="E"?" abs":""}" data-sid="${id}"><div class="between"><h3>${esc(s.name)}</h3><span class="muted" lang="ar">${esc(s.nameAr||"")}</span></div><div class="muted" style="font-size:12px" dir="ltr">${esc([s.code,s.country].filter(Boolean).join(" · "))}</div>
+ <div class="seg latt" style="margin:8px 0" role="group">${["P","L","A","E"].map(k=>`<button class="${k} ${r.att===k?"on":""}" data-lx="att|${id}|${k}" aria-pressed="${r.att===k}">${t("lx_att"+k)}</button>`).join("")}</div>
+ ${hasQa(s)?lsQa(sid,r.q||{}):""}${hasQ(s)?lsPart(sid,"n",r.n||{})+`<details class="lrev" ${r.v&&r.v.s1?"open":""}><summary>🔁 ${t("lx_rev")}</summary>${lsPart(sid,"v",r.v||{})}</details>`:""}
+ <input class="lcmt" list="lbank" data-lf="${id}|c|c" value="${esc(r.c||"")}" placeholder="${t("lx_cmt")}"></div>`}
+async function lessonView(u){if(LS.dirty.size)await lsFlush();const cl=await lsClasses(u);
+ if(!cl.length)return head("🕌 "+t("lessonReg"))+`<p class="empty">${u.role==="teacher"?t("waitLink"):t("none")}</p>`;
+ if(!cl.some(c=>c.id===LS.cid))LS.cid=(cl.find(c=>(c.days||[]).includes(todayKey())&&c.teacherUid===u.uid)||cl[0]).id;
+ LS.date=LS.date||isoDate();const c=cl.find(x=>x.id===LS.cid);LS.cls=c;
+ const [stu,hist]=await Promise.all([lsStudents(u,c),lsHist(u,c)]);LS.stu=stu;LS.hist=hist;LS.recs={};LS.note="";
+ for(const d of hist.filter(d=>d.date===LS.date)){LS.recs[d.sid]={att:d.att||"",n:d.n||{},v:d.v||{},q:d.q||{},c:d.c||""};LS.note=d.note||LS.note}
+ const ids=(c.studentIds||[]).filter(id=>stu[id]);const dk=dayKey(LS.date);const sl=slotsOf(c).filter(x=>x[0]===dk);
+ const info=sl.length?`🟢 ${t("lx_day")} · ${esc(sl.map(x=>t(x[0])+" "+x[1]).join(", "))}${c.tzId?" ("+esc(tzCity(c.tzId))+")":""}`:((c.days||[]).length?`⚪ ${t("lx_noDay")}`:"");
+ return head("🕌 "+t("lessonReg"),"")+`<datalist id="lbank">${(I[lang].lx_bank||I.en.lx_bank).map(x=>`<option value="${esc(x)}">`).join("")}</datalist><div class="card" style="margin-bottom:14px"><div class="row" style="align-items:end;gap:10px">
+  <label style="flex:1;min-width:180px">${t("cls")}<select id="lcls">${cl.map(x=>`<option value="${esc(x.id)}" ${x.id===c.id?"selected":""}>${esc(x.name)}${u.role!=="teacher"&&x.teacherName?" · "+esc(x.teacherName):""}</option>`).join("")}</select></label>
+  <div class="row" style="gap:6px;align-items:end"><button class="btn l s" data-lx="day|-1" aria-label="−1">‹</button><label>${t("date")}<input type="date" id="ldate" value="${esc(LS.date)}"></label><button class="btn l s" data-lx="day|1" aria-label="+1">›</button><button class="btn l s" data-lx="today">${t("lx_today")}</button></div></div>
+  <div class="muted" style="margin-top:8px">${info}${safeUrl(c.link)?` · <a href="${esc(safeUrl(c.link))}" target="_blank" rel="noopener">🎥 ${t("join")}</a>`:""}</div>
+  <label style="display:block;margin-top:8px">${t("lx_note")}<input id="lnote" value="${esc(LS.note)}"></label>
+  <div class="row" style="margin-top:10px;gap:8px;align-items:center"><button class="btn l s" data-lx="allp">✅ ${t("lx_allP")}</button><button class="btn l s" data-lx="copy">📋 ${t("lx_copy")}</button><span class="muted" id="lsave" role="status"></span></div></div>
+  <div class="grid lcards">${ids.map(lsCard).join("")||`<p class="empty">${t("none")}</p>`}</div>`}
+const lsRec=sid=>LS.recs[sid]||(LS.recs[sid]={att:"",n:{},v:{},q:{},c:""});
+function lsMark(sid){LS.dirty.add(sid);const el=document.getElementById("lsave");if(el)el.textContent=t("lx_saving");clearTimeout(LS.t);LS.t=setTimeout(lsFlush,900)}
+function lsSetAtt(card,a){card.querySelectorAll(".latt button").forEach(x=>{const on=!!a&&x.dataset.lx.endsWith("|"+a);x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});card.classList.toggle("abs",a==="A"||a==="E")}
+async function lsTracker(s,r){const u=auth.user();
+ if(r.n&&r.n.s1&&r.n.a1){const id=s.id+"_quran";const d=await api.get("trackers",id,true);const items={...(d?.items||{})};const s1=+r.n.s1,s2=+(r.n.s2||r.n.s1),a2=+(r.n.a2||0);const keep=x=>["memorised","strong"].includes(items[x]);
+  for(let x=Math.min(s1,s2);x<=Math.max(s1,s2);x++)if(x!==s2&&!keep(x))items[x]="memorised";
+  if(a2&&a2>=SURAH_AY[s2-1]){if(!keep(s2))items[s2]="memorised"}else if(!keep(s2))items[s2]="learning";
+  await api.set("trackers",id,{studentId:s.id,studentName:s.name,curId:"quran",items,updated:isoDate(),updatedBy:u.name,teacherUids:s.teacherUids||[],parentEmails:viewers(s)})}
+ if(r.q&&r.q.st){const id=s.id+"_qaidah";const d=await api.get("trackers",id,true);const items={...(d?.items||{})};const k=+r.q.st;for(let j=1;j<k;j++)items[j]="done";if(items[k]!=="done")items[k]="inprogress";
+  await api.set("trackers",id,{studentId:s.id,studentName:s.name,curId:"qaidah",items,updated:isoDate(),updatedBy:u.name,teacherUids:s.teacherUids||[],parentEmails:viewers(s)})}}
+async function lsFlush(){clearTimeout(LS.t);const ids=[...LS.dirty];LS.dirty.clear();if(!ids.length||!LS.cls)return;const u=auth.user(),c=LS.cls,date=LS.date,tu=c.teacherUid||u.uid;const el=()=>document.getElementById("lsave");
+ try{for(const sid of ids){const s=LS.stu[sid],r=LS.recs[sid];if(!s||!r)continue;const id=`${c.id}_${date}_${sid}`;
+   const doc={classId:c.id,className:c.name,date,sid,studentName:s.name,teacherUid:tu,teacherName:c.teacherName||u.name,parentEmails:viewers(s),att:r.att||"",n:r.n||{},v:r.v||{},q:r.q||{},c:r.c||"",note:LS.note||"",by:u.name};
+   await api.set("lessons",id,doc);const i=LS.hist.findIndex(d=>d.id===id);if(i>=0)LS.hist[i]={...doc,id};else LS.hist.push({...doc,id});
+   try{await lsTracker(s,r)}catch(e){console.warn("tracker",e)}}
+  const rec={};for(const sid of c.studentIds||[]){const a=LS.recs[sid]?.att;if(a==="P"||a==="L"||a==="A")rec[sid]=a}
+  if(Object.keys(rec).length)await api.set("attendance",`${c.id}_${date}`,{classId:c.id,className:c.name,date,records:rec,studentIds:c.studentIds||[],parentEmails:c.parentEmails||[],teacherUid:tu});
+  if(el())el().textContent=t("lx_saved")}catch(x){ids.forEach(i=>LS.dirty.add(i));if(el())el().textContent="⚠️ "+(x.message||"error")}}
+function lsLine(d){const a={P:"✅",L:"🕑",A:"❌",E:"➖"}[d.att]||"";const parts=[d.n&&d.n.s1?"📖 "+rngTxt(d.n)+(d.n.r?" ("+t("lx_r_"+d.n.r)+")":""):"",d.v&&d.v.s1?"🔁 "+rngTxt(d.v)+(d.v.r?" ("+t("lx_r_"+d.v.r)+")":""):"",d.q&&d.q.st?"🔤 "+tx3(QAIDAH[d.q.st-1])+(d.q.r?" ("+t("lx_r_"+d.q.r)+")":""):""].filter(Boolean);
+ return `<div class="item"><div><span class="muted">${esc(d.date)}</span> ${a} ${d.att?esc(t("lx_att"+d.att)):""}<div>${esc(parts.join(" · "))}</div>${d.c?`<div class="muted">💬 ${esc(d.c)}</div>`:""}</div></div>`}
+async function lessonClick(b){const [a,x,k]=b.dataset.lx.split("|");
+ if(a==="att"){const r=lsRec(x);r.att=r.att===k?"":k;lsSetAtt(b.closest(".lcard"),r.att);lsMark(x);return}
+ if(a==="allp"){document.querySelectorAll(".lcard").forEach(card=>{const sid=card.dataset.sid,r=lsRec(sid);if(!r.att){r.att="P";lsSetAtt(card,"P");lsMark(sid)}});return}
+ if(a==="cont"){const last=lsLast(x,"n");if(!last){toast(t("lx_noEarlier"));return}let s1=+(last.s2||last.s1),ay=+(last.a2||last.a1)+1;if(ay>SURAH_AY[s1-1]){s1=(s1>=78||+last.s2<+last.s1)?s1-1:s1+1;ay=1}if(s1<1||s1>114)return;
+  const r=lsRec(x);r.n={...r.n,s1,a1:ay,s2:s1,a2:""};if(!r.att)r.att="P";lsMark(x);const card=b.closest(".lcard");card.outerHTML=lsCard(x);const inp=document.querySelector(`.lcard[data-sid="${x}"] [data-lf="${x}|n|a2"]`);if(inp)inp.focus();return}
+ if(a==="day"){await lsFlush();LS.date=addDay(LS.date,+x);render();return}
+ if(a==="today"){await lsFlush();LS.date=isoDate();render();return}
+ if(a==="copy"){const c=LS.cls;const lines=[`🕌 ${c.name} · ${LS.date}`,LS.note?`📝 ${LS.note}`:""].filter(Boolean);for(const sid of c.studentIds||[]){const s=LS.stu[sid],r=LS.recs[sid];if(!s||!r)continue;const d={...r,date:""};
+   lines.push(`• ${s.name}: ${r.att?t("lx_att"+r.att):"–"}${r.n&&r.n.s1?" · 📖 "+rngTxt(r.n)+(r.n.r?" ("+t("lx_r_"+r.n.r)+")":""):""}${r.v&&r.v.s1?" · 🔁 "+rngTxt(r.v)+(r.v.r?" ("+t("lx_r_"+r.v.r)+")":""):""}${r.q&&r.q.st?" · 🔤 "+tx3(QAIDAH[r.q.st-1]):""}${r.c?" · "+r.c:""}`)}
+  try{await navigator.clipboard.writeText(lines.join("\n"));toast(t("copied"))}catch(e){info(t("lx_copy"),`<textarea readonly style="width:100%;min-height:200px">${esc(lines.join("\n"))}</textarea>`)}return}
+ if(a==="sum"){LSS.sid=LSS.sid===x?null:x;render();return}}
+function lessonField(e){const el=e.target;const [sid,k,f]=el.dataset.lf.split("|");const r=lsRec(sid);
+ if(k==="c"){r.c=el.value;lsMark(sid);return}
+ const p=r[k]||(r[k]={});let v=el.value;if(["s1","s2","a1","a2","st"].includes(f))v=v===""?"":+v;
+ if((f==="a1"||f==="a2")&&v!==""){const sn=+(f==="a1"?p.s1:(p.s2||p.s1));if(sn&&v>SURAH_AY[sn-1]){v=SURAH_AY[sn-1];el.value=v}if(v<1){v=1;el.value=1}}
+ p[f]=v;const card=el.closest(".lcard");
+ if(f==="s1"){p.s2=v;const s2=card.querySelector(`[data-lf="${sid}|${k}|s2"]`);if(s2)s2.value=v;if(v&&!p.a1){p.a1=1;const a1=card.querySelector(`[data-lf="${sid}|${k}|a1"]`);if(a1)a1.value=1}}
+ if(!r.att&&(p.s1||p.r||p.st)){r.att="P";lsSetAtt(card,"P")}
+ const cnt=card.querySelector(`[data-lcnt="${sid}|${k}"]`);if(cnt){const n=p.s1&&p.a1?ayCount(p.s1,p.a1,p.s2,p.a2):0;cnt.textContent=n?n+" "+t("lx_ayahs"):""}
+ lsMark(sid)}
+function perRange(k){const d=new Date(),t0=isoDate(),dow=d.getDay();if(k==="week")return [addDay(t0,-dow),addDay(t0,6-dow)];if(k==="lweek")return [addDay(t0,-dow-7),addDay(t0,-dow-1)];
+ const m=k==="lmonth"?new Date(d.getFullYear(),d.getMonth()-1,1):new Date(d.getFullYear(),d.getMonth(),1);const e=new Date(m.getFullYear(),m.getMonth()+1,0);const f=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");return [f(m),f(e)]}
+async function lsumView(u){if(LS.dirty.size)await lsFlush();const cl=await lsClasses(u);if(!cl.length)return head("📊 "+t("lsum"))+`<p class="empty">${t("none")}</p>`;
+ if(!cl.some(c=>c.id===LSS.cid))LSS.cid=cl[0].id;const c=cl.find(x=>x.id===LSS.cid);const [from,to]=perRange(LSS.per);
+ const [stu,hist]=await Promise.all([lsStudents(u,c),lsHist(u,c)]);const H=hist.filter(d=>d.date>=from&&d.date<=to);const ids=(c.studentIds||[]).filter(id=>stu[id]);
+ const S={};ids.forEach(id=>S[id]={P:0,L:0,A:0,E:0,nN:0,ay:0,sc:[],reach:null});
+ H.forEach(d=>{const o=S[d.sid];if(!o)return;if(d.att)o[d.att]++;if(d.n&&d.n.s1){o.nN++;o.ay+=ayCount(d.n.s1,d.n.a1,d.n.s2,d.n.a2);o.reach=d.n}[d.n,d.v,d.q].forEach(p=>{if(p&&p.r)o.sc.push(rateSc(p.r)*10)})});
+ const pct=o=>{const n=o.P+o.L+o.A;return n?Math.round(100*(o.P+o.L*.5)/n):null};const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null;
+ const days=new Set(H.map(d=>d.date)).size,totAy=ids.reduce((x,id)=>x+S[id].ay,0),atts=ids.map(id=>pct(S[id])).filter(v=>v!==null);
+ const rows=ids.map(id=>{const o=S[id],s=stu[id],ap=pct(o),av=avg(o.sc);return `<tr class="lsrow" ><td><button class="btn l s" data-lx="sum|${esc(id)}" style="min-height:34px">${esc(s.name)}</button></td><td>${o.P}/${o.L}/${o.A}/${o.E}</td><td>${ap===null?"–":ap+"%"}</td><td>${o.nN}</td><td>${o.ay}</td><td>${av===null?"–":av+"%"}</td><td>${o.reach?esc(rngTxt(o.reach)):"–"}</td></tr>`}).join("");
+ const sel=LSS.sid&&stu[LSS.sid]?`<div class="sec"><h2>${t("lx_hist")} · ${esc(stu[LSS.sid].name)}</h2><div class="card"><div class="list">${hist.filter(d=>d.sid===LSS.sid).sort((a,b)=>b.date.localeCompare(a.date)).map(lsLine).join("")||`<p class="empty">${t("none")}</p>`}</div></div></div>`:"";
+ return head("📊 "+t("lsum"),`${esc(from)} → ${esc(to)}`)+`<div class="card" style="margin-bottom:14px"><div class="row" style="gap:10px;align-items:end"><label style="flex:1;min-width:180px">${t("cls")}<select id="lscls">${cl.map(x=>`<option value="${esc(x.id)}" ${x.id===c.id?"selected":""}>${esc(x.name)}${u.role!=="teacher"&&x.teacherName?" · "+esc(x.teacherName):""}</option>`).join("")}</select></label>
+  <label>${t("lx_period")}<select id="lsper">${["week","lweek","month","lmonth"].map(k=>`<option value="${k}" ${LSS.per===k?"selected":""}>${t("lx_"+k)}</option>`).join("")}</select></label></div></div>
+  <div class="stats"><div class="stat"><b>${days}</b><span>${t("lx_held")}</span></div><div class="stat"><b>${totAy}</b><span>${t("lx_ayMem")}</span></div><div class="stat"><b>${atts.length?Math.round(atts.reduce((a,b)=>a+b,0)/atts.length)+"%":"–"}</b><span>${t("lx_att")}</span></div></div>
+  <p class="muted">${t("lx_tap")}</p><div class="card" style="overflow-x:auto"><table class="tbl" style="width:100%;border-collapse:collapse"><thead><tr><th>${t("student")}</th><th>✅ P/L/A/E</th><th>${t("lx_att")}</th><th>📖 ${t("lx_newN")}</th><th>${t("lx_ayMem")}</th><th>⭐ ${t("lx_avg")}</th><th>📍 ${t("lx_reach")}</th></tr></thead><tbody>${rows||`<tr><td colspan="7">${t("none")}</td></tr>`}</tbody></table></div>${sel}`}
 async function saveTracker(){const s=TR.student;const u=auth.user();
  await api.set("trackers",s.id+"_"+TR.cid,{studentId:s.id,studentName:s.name,curId:TR.cid,items:TR.items,updated:isoDate(),updatedBy:u.name,teacherUids:s.teacherUids||[],parentEmails:viewers(s)});toast(t("saved"))}
 async function parentTrackerCards(sid,trs){const curs=await curricula();return curs.map(c=>{const d=trs.find(x=>x.studentId===sid&&x.curId===c.id);if(!d)return "";const sm=summary(c,d.items);return `<div style="margin-top:10px"><div class="between"><span>${esc(tx3(c.name))}</span><b>${sm.pct}%</b></div>${bar(sm.pct)}<div class="muted">${sm.line}</div></div>`}).join("")}
 
 // ============ events ============
 document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.lx){lessonClick(b);return}
+ if(b.dataset.v&&LS.dirty.size)await lsFlush();
  if(b.dataset.lang&&auth.user()){setLang(b.dataset.lang);return}
  if(b.dataset.trs)TR.sid=b.dataset.trs;
  if(b.dataset.v){view=b.dataset.v;render();window.scrollTo(0,0);return}
@@ -541,11 +651,13 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
  if(b.dataset.act){ACT[b.dataset.act]&&ACT[b.dataset.act](b.dataset.id);return}
  if(b.dataset.del){if(pendingDel!==b.dataset.del){pendingDel=b.dataset.del;b.textContent=t("confirmDel");setTimeout(()=>{if(pendingDel===b.dataset.del){pendingDel=null;b.textContent=t("del")}},3000);return}const [c,id]=b.dataset.del.split("|");pendingDel=null;await api.del(c,id);if(c==="students"){for(const k of await api.list("classes"))if((k.studentIds||[]).includes(id))await api.update("classes",k.id,{studentIds:k.studentIds.filter(x=>x!==id)})}toast(t("saved"));render();return}
  if(b.dataset.paid){await api.update("fees",b.dataset.paid,{status:"paid"});render();return}
- if(b.dataset.att){window._attClass=b.dataset.att;view="attendance";render();return}
+ if(b.dataset.att){LS.cid=b.dataset.att;LS.date=isoDate();view="lessonReg";render();window.scrollTo(0,0);return}
  if(b.dataset.mark){const [sid,k]=b.dataset.mark.split("|");window._att[sid]=k;b.parentElement.querySelectorAll("button").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});return}
  if(b.dataset.saveatt){const [cid,date]=b.dataset.saveatt.split("|");const u=auth.user();const c=await api.get("classes",cid);await api.set("attendance",cid+"_"+date,{classId:cid,className:c.name,date,records:window._att,studentIds:c.studentIds||[],parentEmails:await parentsOfStudents(c.studentIds||[]),teacherUid:u.uid});toast(t("saved"));return}
 });
-document.addEventListener("change",e=>{if(e.target.id==="trs"){TR.sid=e.target.value;render()}if(e.target.id==="attc"){window._attClass=e.target.value;render()}if(e.target.id==="attd"){window._attDate=e.target.value;render()}});
+document.addEventListener("input",e=>{if(e.target.dataset&&e.target.dataset.lf&&e.target.tagName!=="SELECT")lessonField(e);if(e.target.id==="lnote"){LS.note=e.target.value;Object.keys(LS.recs).forEach(lsMark)}});
+window.addEventListener("pagehide",()=>{if(LS.dirty.size)lsFlush()});
+document.addEventListener("change",async e=>{if(e.target.dataset&&e.target.dataset.lf&&e.target.tagName==="SELECT"){lessonField(e);return}if(e.target.id==="lcls"){await lsFlush();LS.cid=e.target.value;render();return}if(e.target.id==="ldate"&&e.target.value){await lsFlush();LS.date=e.target.value;render();return}if(e.target.id==="lscls"){LSS.cid=e.target.value;LSS.sid=null;render();return}if(e.target.id==="lsper"){LSS.per=e.target.value;render();return}if(e.target.id==="trs"){TR.sid=e.target.value;render()}if(e.target.id==="attc"){window._attClass=e.target.value;render()}if(e.target.id==="attd"){window._attDate=e.target.value;render()}});
 
 // ============ start ============
 (async()=>{try{if(MODE==="firebase")await firebaseLayer();else demoLayer()}catch(x){app.innerHTML=`<div class="login"><div class="lbox"><h1>⚠️</h1><p>${esc(x.message)}</p></div></div>`;return}render()})();
