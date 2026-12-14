@@ -132,7 +132,7 @@ textarea{min-height:90px;resize:vertical}
 </style>
 </head>
 <body>
-<div id="app"></div>
+<div id="app"><div style="min-height:100vh;display:grid;place-items:center;text-align:center;font-family:system-ui,sans-serif;color:#0f4d32"><div><img src="../assets/logo-192.png" width="88" height="88" alt="" style="border-radius:50%"><p style="margin:12px 0 0;font-weight:600">Ridwan Academy</p><p style="margin:4px 0 0;opacity:.6">…</p></div></div></div>
 <script src="config.js"></script>
 <script>
 {
@@ -290,12 +290,15 @@ async function firebaseLayer(){
    if(o.quota){const qr=F.doc(db,"quota",uid+"_"+day);const q=await F.getDoc(qr);if(q.exists()&&q.data().n>=o.max)throw new Error(t("msg_limit"));if(q.exists())b.update(qr,{n:F.increment(1)});else b.set(qr,{n:1,day,expireAt:exp})}
    if(o.dm)b.update(F.doc(db,"dms",o.dm),{last:m.text.slice(0,80),lastAt:F.serverTimestamp(),lastBy:m.byName,expireAt:exp});await b.commit()},del:async(c,id)=>F.deleteDoc(F.doc(db,c,id)),addToList:async(c,id,f,v,extra={})=>F.updateDoc(F.doc(db,c,id),{[f]:F.arrayUnion(v),...extra})};
  let cur=null;
- const load=async fu=>{if(!fu)return null;const p=await api.get("users",fu.uid);return p?{uid:fu.uid,email:fu.email,name:p.name,role:p.role,perms:p.perms||[],editPerms:p.editPerms,tSee:p.tSee,tEdit:p.tEdit}:null};
+ // the profile is remembered on this device so the app opens at once; the fresh copy replaces it a moment later
+ const load=async fu=>{if(!fu)return null;const ck="ra-prof-"+fu.uid;let mem=null,memS="";try{memS=localStorage.getItem(ck)||"";mem=memS?JSON.parse(memS):null}catch(e){}
+  const fresh=api.get("users",fu.uid).then(p=>{const o=p?{uid:fu.uid,email:fu.email,name:p.name,role:p.role,perms:p.perms||[],editPerms:p.editPerms,tSee:p.tSee,tEdit:p.tEdit}:null;try{o?localStorage.setItem(ck,JSON.stringify(o)):localStorage.removeItem(ck)}catch(e){}return o});
+  if(mem&&mem.uid===fu.uid){fresh.then(o=>{if(JSON.stringify(o)!==memS){cur=o;render()}}).catch(()=>{});return mem}return await fresh};
  await new Promise(r=>{const un=A.onAuthStateChanged(au,async fu=>{cur=await load(fu);un();r()})});
  auth={user:()=>cur,
   signIn:async(e,p)=>{try{const c=await A.signInWithEmailAndPassword(au,e,p);cur=await load(c.user);if(!cur)throw 0;return cur}catch(x){throw new Error(t("badLogin"))}},
   signUp:async(e,p,name)=>{if(p.length<8)throw new Error(t("weak"));e=e.toLowerCase();let c;try{c=await A.createUserWithEmailAndPassword(au,e,p)}catch(x){throw new Error(x.code==="auth/email-already-in-use"?t("badLogin"):x.message)}const inv=await api.get("invites",e);if(!inv){try{await c.user.delete()}catch(x){}throw new Error(t("noInvite"))}await F.setDoc(F.doc(db,"users",c.user.uid),{name:name||inv.name,email:e,role:inv.role,perms:inv.perms||[]});try{await F.deleteDoc(F.doc(db,"invites",e))}catch(x){}cur=await load(c.user);return cur},
-  signOut:async()=>{await A.signOut(au);cur=null},
+  signOut:async()=>{try{if(cur)localStorage.removeItem("ra-prof-"+cur.uid)}catch(e){}await A.signOut(au);cur=null},
   createLogin:async(email,pw,name,role)=>{email=email.toLowerCase();await api.set("invites",email,{name,email,role,perms:[]});const sec=initializeApp(CFG,"sec"+Date.now()+Math.random().toString(36).slice(2,6));const sa=A.getAuth(sec),sd=F.getFirestore(sec);
    try{let c;try{c=await A.createUserWithEmailAndPassword(sa,email,pw)}catch(x){throw new Error(x.code==="auth/email-already-in-use"?email.split("@")[0]+": "+t("loginExists"):x.message)}
     await F.setDoc(F.doc(sd,"users",c.user.uid),{name,email,role,perms:[]});try{await F.deleteDoc(F.doc(sd,"invites",email))}catch(x){}await A.signOut(sa)}
