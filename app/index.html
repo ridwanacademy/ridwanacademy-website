@@ -228,8 +228,8 @@ Object.assign(I.en,{privacyL:"Privacy policy"});Object.assign(I.fr,{privacyL:"Po
 if(!I[lang])lang="en";
 const t=k=>I[lang][k]??I.en[k]??k;
 // ---- new-version check: an old saved copy offers a one-tap update ----
-const BUILD="202612142328";
-let UPD_AT=0;function checkUpdate(){if(Date.now()-UPD_AT<6e5)return;UPD_AT=Date.now();fetch("/app/?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(h=>{const m=h.match(/const BUILD="202612142328"]+)"/);if(m&&m[1]!==BUILD&&!document.getElementById("updBar")){const b=document.createElement("button");b.id="updBar";b.className="updbar";b.textContent="🔄 "+t("upd_ready");b.onclick=async()=>{b.textContent="⏳";try{if(window.caches)for(const k of await caches.keys())await caches.delete(k);const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch(e){}location.reload()};document.body.appendChild(b)}}).catch(()=>{})}
+const BUILD="202612142329";
+let UPD_AT=0;function checkUpdate(){if(Date.now()-UPD_AT<6e5)return;UPD_AT=Date.now();fetch("/app/?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(h=>{const m=h.match(/const BUILD="202612142329"]+)"/);if(m&&m[1]!==BUILD&&!document.getElementById("updBar")){const b=document.createElement("button");b.id="updBar";b.className="updbar";b.textContent="🔄 "+t("upd_ready");b.onclick=async()=>{b.textContent="⏳";try{if(window.caches)for(const k of await caches.keys())await caches.delete(k);const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch(e){}location.reload()};document.body.appendChild(b)}}).catch(()=>{})}
 setTimeout(checkUpdate,4000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkUpdate()});
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl=u=>/^https:\/\//i.test(u||"")?u:"";
