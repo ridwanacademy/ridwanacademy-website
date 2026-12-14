@@ -12,7 +12,7 @@ service cloud.firestore {
     function canSee(p) { return hasUser() && (me().role == 'admin' || (me().role == 'principal' && p in me().perms)); }
     function can(p) { return isAdmin(); }   // only the proprietor changes data (p kept for readability)
     function isStaff() { return hasUser() && me().role in ['admin','principal']; }
-    function isTeacher() { return signedIn() && exists(/databases/$(db)/documents/users/$(request.auth.uid)) && me().role == 'teacher'; }
+    function isTeacher() { return signedIn() && exists(/databases/$(db)/documents/users/$(request.auth.uid)) && me().role in ['teacher','principal']; }   // a principal who teaches works on his own halaqat like a teacher
     function myEmail() { return request.auth.token.email.lower(); }
     function isParentOf(d) { return signedIn() && d.parentEmails is list && myEmail() in d.parentEmails; }
 
