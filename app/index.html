@@ -125,6 +125,8 @@ textarea{min-height:90px;resize:vertical}
  :root[data-theme=dark] .tabs button[aria-current=page]{color:#e2bb5c}
  .tabs .ic{font-size:20px}main{padding-bottom:90px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.top small{display:none}}
 @media print{.top,nav,.tabs,.btn{display:none!important}}
+/* older browsers (e.g. older Samsung Internet) without light-dark(): use the light colours */
+@supports not (color:light-dark(#000,#fff)){:root{--bg:#faf6ec;--bg2:#f2ebd9;--card:#fff;--ink:#16261d;--soft:#5a6a60;--line:#e6dcc3;--gold2:#9c7520}}
 </style>
 </head>
 <body>

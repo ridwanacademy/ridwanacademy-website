@@ -271,6 +271,8 @@ body{padding-bottom:72px}.fab{display:none}.menu{display:none!important}.nav{gap
 @media(max-width:1120px){.links{display:none;position:absolute;top:70px;inset-inline:0;background:var(--bg);flex-direction:column;padding:10px 16px;border-bottom:1px solid var(--line)}.links.open{display:flex}.menu{display:block;margin-inline-start:auto}.nav .btn.gold{display:none}}
 @media(max-width:760px){.hgrid,.two,.book,.honour,.reg{grid-template-columns:minmax(0,1fr)}.tgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.tgrid div:nth-child(3){border-inline-start:0}.tgrid div{border-top:1px solid var(--line)}.gate{max-width:360px}form.f{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.flow,.tgrid2,.join,.perks,.fgrid{grid-template-columns:minmax(0,1fr)}.frames{grid-template-columns:repeat(3,minmax(0,1fr))}.chip{font-size:12px;max-width:150px;padding:8px 10px}.c1{inset-inline-start:0}.c2{inset-inline-end:0}.brand small{display:none}}
+/* older browsers (e.g. older Samsung Internet) without light-dark(): use the light colours */
+@supports not (color:light-dark(#000,#fff)){:root{--bg:#faf6ec;--bg2:#f3ecdb;--card:#ffffff;--ink:#16261d;--soft:#5a6a60;--line:#e6dcc3;--gold2:#9c7520}}
 </style>
 </head>
 <body>
