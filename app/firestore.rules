@@ -133,6 +133,38 @@ service cloud.firestore {
       allow read: if signedIn();
       allow write: if can('news');
     }
+    // ---------- website enquiries: anyone may create one (strictly checked); only staff read and manage them ----------
+    function shortStr(d, k, n) { return !(k in d) || (d[k] is string && d[k].size() <= n); }
+    match /applicants/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['name', 'age', 'gender', 'programs', 'ctype', 'language', 'country', 'phone', 'note', 'lang', 'status', 'created', 'source', 'staffNote'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 120
+        && shortStr(request.resource.data, 'age', 10) && shortStr(request.resource.data, 'gender', 40) && shortStr(request.resource.data, 'programs', 200)
+        && shortStr(request.resource.data, 'ctype', 60) && shortStr(request.resource.data, 'language', 60) && shortStr(request.resource.data, 'country', 80)
+        && shortStr(request.resource.data, 'phone', 40) && shortStr(request.resource.data, 'note', 600) && shortStr(request.resource.data, 'lang', 5)
+        && shortStr(request.resource.data, 'source', 20) && shortStr(request.resource.data, 'staffNote', 600)
+        && request.resource.data.status == 'new'
+        && request.resource.data.created is timestamp && request.resource.data.created > request.time - duration.value(10, 'm') && request.resource.data.created < request.time + duration.value(10, 'm');
+      allow read: if canSee('students');
+      allow update: if can('students') && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'staffNote'])
+        && request.resource.data.status in ['new', 'contacted', 'trial', 'enrolled', 'declined'] && shortStr(request.resource.data, 'staffNote', 600);
+      allow delete: if can('students');
+    }
+    // ---------- holidays & cancelled classes: everyone signed in sees them ----------
+    match /holidays/{id} {
+      allow read: if signedIn();
+      allow create: if (can('classes') || (isTeacher() && tEdit('halaqa') && request.resource.data.classId != ''
+          && get(/databases/$(db)/documents/classes/$(request.resource.data.classId)).data.teacherUid == request.auth.uid))
+        && request.resource.data.by == request.auth.uid && request.resource.data.title is string && request.resource.data.title.size() <= 80
+        && request.resource.data.from is string && request.resource.data.to is string;
+      allow delete: if can('classes') || (signedIn() && resource.data.by == request.auth.uid);
+    }
+    // ---------- term exams: the halaqa's teacher writes, families read their own ----------
+    match /exams/{id} {
+      allow read: if canSee('students') || (isTeacher() && resource.data.teacherUid == request.auth.uid) || isParentOf(resource.data);
+      allow create, update: if can('students') || (isTeacher() && tEdit('notes') && request.resource.data.teacherUid == request.auth.uid
+        && get(/databases/$(db)/documents/classes/$(request.resource.data.classId)).data.teacherUid == request.auth.uid);
+      allow delete: if can('students') || (isTeacher() && resource.data.teacherUid == request.auth.uid);
+    }
     // ---------- messages: halaqa chats + private parent <-> staff; deleted after 30 days by the proprietor's app (purgeOld) ----------
     function dayLimit() { return me().role in ['teacher', 'principal'] ? 100 : 30; }
     function msgOk() {
