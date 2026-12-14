@@ -14,6 +14,8 @@
 <meta name="apple-mobile-web-app-title" content="Ridwan">
 <link rel="apple-touch-icon" href="../assets/logo-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, efficient school office — clear and trustworthy.
@@ -428,8 +430,7 @@ const VIEWS={
  async dash(u){const safe=p=>p.catch(()=>[]);const [st,cl,us,fe,no]=await Promise.all([safe(api.list("students")),safe(api.list("classes")),teachers(),can(u,"fees")?safe(api.list("fees")):Promise.resolve([]),safe(api.list("notes"))]);
   const today=cl.filter(c=>(c.days||[]).includes(todayKey()));
   return head(`${t("welcome")}, ${esc(u.name.split(" ")[0])}`,t(u.role),u.role==="admin"?`<button class="btn l" data-act="backup">⬇️ ${t("backup")}</button>`:"")+`<div class="stats"><div class="stat"><b>${st.length}</b><span>${t("nStudents")}</span></div><div class="stat"><b>${us.length}</b><span>${t("nTeachers")}</span></div><div class="stat"><b>${cl.length}</b><span>${t("nClasses")}</span></div>${can(u,"fees")?`<div class="stat"><b>${fe.filter(f=>f.status==="due").length}</b><span>${t("nDue")}</span></div>`:""}</div>
-  ${u.role==="admin"||can(u,"students")?await alertsHtml(u):""}
-  ${await highlightsHtml(us,cl)}
+  <div id="dAl"></div><div id="dHl"><p class="muted">…</p></div>${(setTimeout(async()=>{const a=document.getElementById("dAl");if(a&&(u.role==="admin"||can(u,"students")))try{a.innerHTML=await alertsHtml(u)}catch(e){}const h=document.getElementById("dHl");if(h)try{h.innerHTML=await highlightsHtml(us,cl)}catch(e){h.innerHTML=""}},0),"")}
   <div class="sec"><h2>${t("today")}</h2><div class="grid">${today.map(c=>classCard(c)).join("")||`<p class="empty">${t("noClassesToday")}</p>`}</div></div>
   <div class="sec"><h2>${t("recent")}</h2><div class="card"><div class="list">${no.sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6).map(n=>`<div class="item"><div><b>${esc(n.studentName)}</b> <span class="muted">· ${esc(n.teacherName)} · ${esc(n.date)}</span><div class="muted">${esc([n.lesson,n.memo,n.note].filter(Boolean).join(" — "))}</div></div>${n.grade?`<span class="pill ok">${esc(n.grade)}</span>`:""}</div>`).join("")||`<p class="empty">${t("none")}</p>`}</div></div></div>`},
  async students(){const [st,CL]=await Promise.all([api.list("students"),api.list("classes").catch(()=>[])]);const cn=id=>(CL.find(c=>c.id===id)||{}).name||"";const hq=s=>CL.filter(c=>(c.studentIds||[]).includes(s.id)).map(c=>c.name).join(", ")||"~";const nmc=(a,b)=>a.name.localeCompare(b.name);
@@ -922,6 +923,12 @@ ACT.hours=async()=>{if(!HRS_M)HRS_M=ym();const [y,mo]=HRS_M.split("-").map(Numbe
   <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn l" data-x>${t("cancel")}</button></div></div>`;
  if(!m.isConnected){document.body.appendChild(m);m.addEventListener("click",e=>{if(e.target===m||e.target.hasAttribute("data-x"))m.remove()})}};
 ACT.hrsNav=d=>{const [y,mo]=HRS_M.split("-").map(Number);const x=new Date(y,mo-1+(+d),1);HRS_M=x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0");ACT.hours()};
+// ============ speed: remember what was just loaded for 45 s; any change by you clears it ============
+function cacheApi(){const raw=api,C=new Map(),TTL=45e3,K=(...a)=>JSON.stringify(a),clr=()=>C.clear();
+ const memo=(k,f)=>{const h=C.get(k);if(h&&Date.now()-h.t<TTL)return h.p;const p=f();C.set(k,{t:Date.now(),p});p.catch(()=>C.delete(k));return p};
+ const cp=x=>Array.isArray(x)?x.map(o=>o&&typeof o==="object"?{...o}:o):x&&typeof x==="object"?{...x}:x;
+ api={...raw,list:(c,w)=>memo(K("l",c,w),()=>raw.list(c,w)).then(cp),get:(c,id,strict)=>memo(K("g",c,id,!!strict),()=>raw.get(c,id,strict)).then(cp)};
+ for(const m of ["add","set","update","del","addToList","post"])if(raw[m])api[m]=(...a)=>{clr();return Promise.resolve(raw[m](...a)).finally(clr)}}
 // ============ today / next class / unread / install ============
 let SEEN_HOME=0,UNREAD=0,UNR_T=0,UNR_UID="";const UNR_SET=new Set();
 const isoOf=ms=>{const d=new Date(ms);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
@@ -946,7 +953,7 @@ function paintUnread(){const u=auth.user();if(!u)return;
  const main=document.getElementById("main");if(!main)return;const old=document.getElementById("newbox");if(old)old.remove();
  if(UNREAD&&view===navFor(u)[0][0]){const h=main.querySelector(".head");if(h)h.insertAdjacentHTML("afterend",`<button class="newbox" id="newbox" data-v="messages">💬 ${t("newMsgs").replace("{n}",UNREAD)} <span>›</span></button>`)}
  if(view==="messages"&&!MS.th)document.querySelectorAll("[data-act=openChat]").forEach(b=>{if(UNR_SET.has(b.dataset.id)&&!b.querySelector(".nb")){const x=document.createElement("span");x.className="nb";x.textContent="•";b.querySelector("b")?.prepend(x)}})}
-setInterval(()=>{if(document.visibilityState==="visible")refreshUnread()},9e4);
+setInterval(()=>{if(document.visibilityState==="visible")refreshUnread()},18e4);
 let DEFER=null;const isStandalone=()=>{try{return matchMedia("(display-mode: standalone)").matches||navigator.standalone}catch(e){return false}};const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent);
 const installBtn=()=>!isStandalone()&&(DEFER||isIOS())?`<button class="btn l s" data-act="install" title="${esc(t("install"))}">📲 <span class="hide-sm">${t("install")}</span></button>`:"";
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();DEFER=e;const sl=document.getElementById("instSlot");if(sl)sl.innerHTML=installBtn()});
@@ -1050,7 +1057,7 @@ window.addEventListener("pagehide",()=>{if(LS.dirty.size)lsFlush()});
 document.addEventListener("change",async e=>{if(e.target.dataset&&e.target.dataset.lf&&e.target.tagName==="SELECT"){lessonField(e);return}if(e.target.id==="lcls"){await lsFlush();LS.cid=e.target.value;render();return}if(e.target.id==="ldate"&&e.target.value){await lsFlush();LS.date=e.target.value;render();return}if(e.target.id==="lscls"){LSS.cid=e.target.value;LSS.sid=null;render();return}if(e.target.id==="lsper"){LSS.per=e.target.value;render();return}if(e.target.id==="fcls"){FEES.cid=e.target.value;render();return}if(e.target.id==="trs"){TR.sid=e.target.value;render()}if(e.target.id==="attc"){window._attClass=e.target.value;render()}if(e.target.id==="attd"){window._attDate=e.target.value;render()}});
 
 // ============ start ============
-(async()=>{try{if(MODE==="firebase")await firebaseLayer();else demoLayer()}catch(x){app.innerHTML=`<div class="login"><div class="lbox"><h1>⚠️</h1><p>${esc(x.message)}</p></div></div>`;return}render()})();
+(async()=>{try{if(MODE==="firebase")await firebaseLayer();else demoLayer();cacheApi()}catch(x){app.innerHTML=`<div class="login"><div class="lbox"><h1>⚠️</h1><p>${esc(x.message)}</p></div></div>`;return}render()})();
 }
 </script>
 </body>
