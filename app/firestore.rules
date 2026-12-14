@@ -13,8 +13,8 @@ service cloud.firestore {
     // the proprietor changes everything; the principal only the sections ticked "can edit" (editPerms; fees by default)
     function can(p) { return isAdmin() || (hasUser() && me().role == 'principal' && p in me().get('editPerms', ['fees'])); }
     // teachers: what they may see / change in their OWN halaqat (tSee / tEdit; everything when not set). A principal who teaches keeps full teacher powers.
-    function tSee(p) { return me().role == 'principal' || p in me().get('tSee', ['lessons','tracker','notes','homework','halaqa','fees','news']); }
-    function tEdit(p) { return me().role == 'principal' || p in me().get('tEdit', ['lessons','tracker','notes','homework','halaqa']); }
+    function tSee(p) { return me().role == 'principal' || p in me().get('tSee', ['lessons','tracker','notes','homework','halaqa','scores','fees','news']); }
+    function tEdit(p) { return me().role == 'principal' || p in me().get('tEdit', ['lessons','tracker','notes','homework','halaqa','scores']); }
     function unchanged(keys) { return !request.resource.data.diff(resource.data).affectedKeys().hasAny(keys); }
     function isStaff() { return hasUser() && me().role in ['admin','principal']; }
     function isTeacher() { return signedIn() && exists(/databases/$(db)/documents/users/$(request.auth.uid)) && me().role in ['teacher','principal']; }   // a principal who teaches works on his own halaqat like a teacher
@@ -164,6 +164,49 @@ service cloud.firestore {
       allow create, update: if can('students') || (isTeacher() && tEdit('notes') && request.resource.data.teacherUid == request.auth.uid
         && get(/databases/$(db)/documents/classes/$(request.resource.data.classId)).data.teacherUid == request.auth.uid);
       allow delete: if can('students') || (isTeacher() && resource.data.teacherUid == request.auth.uid);
+    }
+    // ---------- mark book: score sheets, marks, reward points (teacher of the halaqa, or staff with edit) ----------
+    function ownClass(d) { return get(/databases/$(db)/documents/classes/$(d.classId)).data.teacherUid == request.auth.uid; }
+    function scoreW(d) { return can('students') || (isTeacher() && tEdit('scores') && d.teacherUid == request.auth.uid && ownClass(d)); }
+    function scoreDel() { return can('students') || (isTeacher() && resource.data.teacherUid == request.auth.uid); }
+    function mkRead() { return canSee('students') || (isTeacher() && resource.data.teacherUid == request.auth.uid); }
+    match /assess/{id} {
+      allow read: if mkRead();
+      allow create, update: if scoreW(request.resource.data) && request.resource.data.outOf is number && request.resource.data.outOf > 0 && shortStr(request.resource.data, 'title', 120);
+      allow delete: if scoreDel();
+    }
+    match /scores/{id} {
+      allow read: if mkRead() || isParentOf(resource.data);
+      allow create, update: if scoreW(request.resource.data) && (request.resource.data.score is number || request.resource.data.score == null)
+        && request.resource.data.parentEmails is list && shortStr(request.resource.data, 'comment', 200);
+      allow delete: if scoreDel();
+    }
+    match /rewards/{id} {
+      allow read: if mkRead() || isParentOf(resource.data);
+      allow create: if scoreW(request.resource.data) && request.resource.data.points is int && request.resource.data.points >= -20 && request.resource.data.points <= 50
+        && request.resource.data.parentEmails is list && shortStr(request.resource.data, 'reason', 120);
+      allow update: if false;
+      allow delete: if scoreDel();
+    }
+    match /settings/{id} {
+      allow read: if hasUser();
+      allow write: if isAdmin();
+    }
+    // ---------- nominations: teacher → Principal → Proprietor; approval issues a certificate + Hall of Fame entry ----------
+    match /noms/{id} {
+      allow read: if isStaff() || (isTeacher() && resource.data.teacherUid == request.auth.uid);
+      allow create: if hasUser() && request.resource.data.status == 'pending' && request.resource.data.by == request.auth.uid
+        && (isStaff() || (isTeacher() && request.resource.data.teacherUid == request.auth.uid && ownClass(request.resource.data)))
+        && shortStr(request.resource.data, 'title', 120) && shortStr(request.resource.data, 'note', 300);
+      allow update: if isAdmin() || (hasUser() && me().role == 'principal' && resource.data.status == 'pending'
+        && request.resource.data.status in ['p_ok', 'rejected'] && request.resource.data.pBy == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'pBy', 'pName', 'pAt', 'pNote'])
+        && shortStr(request.resource.data, 'pNote', 200));
+      allow delete: if isAdmin() || (signedIn() && resource.data.by == request.auth.uid && resource.data.status == 'pending');
+    }
+    match /hof/{id} {
+      allow read: if hasUser();          // platform only — never public
+      allow write: if isAdmin();
     }
     // ---------- messages: halaqa chats + private parent <-> staff; deleted after 30 days by the proprietor's app (purgeOld) ----------
     function dayLimit() { return me().role in ['teacher', 'principal'] ? 100 : 30; }
