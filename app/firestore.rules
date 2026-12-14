@@ -172,20 +172,22 @@ service cloud.firestore {
     function mkRead() { return canSee('students') || (isTeacher() && resource.data.teacherUid == request.auth.uid); }
     match /assess/{id} {
       allow read: if mkRead();
-      allow create, update: if scoreW(request.resource.data) && request.resource.data.outOf is number && request.resource.data.outOf > 0 && shortStr(request.resource.data, 'title', 120);
+      allow create, update: if scoreW(request.resource.data) && request.resource.data.outOf is number && request.resource.data.outOf > 0 && shortStr(request.resource.data, 'title', 120)
+        && (!('cols' in request.resource.data) || request.resource.data.cols.size() <= 12) && (!('rows' in request.resource.data) || request.resource.data.rows.size() <= 30);
       allow delete: if scoreDel();
     }
     match /scores/{id} {
       allow read: if mkRead() || isParentOf(resource.data);
       allow create, update: if scoreW(request.resource.data) && (request.resource.data.score is number || request.resource.data.score == null)
+        && (!('count' in request.resource.data) || request.resource.data.count is number || request.resource.data.count == null)
+        && (!('vals' in request.resource.data) || request.resource.data.vals is map)
         && request.resource.data.parentEmails is list && shortStr(request.resource.data, 'comment', 200);
       allow delete: if scoreDel();
     }
     match /rewards/{id} {
       allow read: if mkRead() || isParentOf(resource.data);
-      allow create: if scoreW(request.resource.data) && request.resource.data.points is int && request.resource.data.points >= -20 && request.resource.data.points <= 50
+      allow create, update: if scoreW(request.resource.data) && request.resource.data.points is int && request.resource.data.points >= -20 && request.resource.data.points <= 50
         && request.resource.data.parentEmails is list && shortStr(request.resource.data, 'reason', 120);
-      allow update: if false;
       allow delete: if scoreDel();
     }
     match /settings/{id} {
