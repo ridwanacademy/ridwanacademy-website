@@ -133,7 +133,7 @@ service cloud.firestore {
       allow read: if signedIn();
       allow write: if can('news');
     }
-    // ---------- messages: halaqa chats + private parent <-> staff; auto-deleted after 30 days (TTL on expireAt) ----------
+    // ---------- messages: halaqa chats + private parent <-> staff; deleted after 30 days by the proprietor's app (purgeOld) ----------
     function dayLimit() { return me().role in ['teacher', 'principal'] ? 100 : 30; }
     function msgOk() {
       let d = request.resource.data;
@@ -147,8 +147,9 @@ service cloud.firestore {
         && d.expireAt is timestamp && d.expireAt > request.time + duration.value(29, 'd') && d.expireAt < request.time + duration.value(31, 'd')
         && (isAdmin() || (getAfter(qp).data.n == (exists(qp) ? get(qp).data.n : 0) + 1 && getAfter(qp).data.n <= dayLimit()));
     }
-    match /quota/{id} {             // one counter per person per day, only ever +1
-      allow read: if signedIn() && id.matches(request.auth.uid + '_[0-9]+');
+    match /quota/{id} {             // one counter per person per day, only ever +1; the proprietor clears old ones
+      allow read: if isAdmin() || (signedIn() && id.matches(request.auth.uid + '_[0-9]+'));
+      allow delete: if isAdmin();
       allow create: if signedIn() && id == request.auth.uid + '_' + string(request.resource.data.day)
         && request.resource.data.keys().hasOnly(['n', 'day', 'expireAt']) && request.resource.data.n == 1;
       allow update: if signedIn() && id.matches(request.auth.uid + '_[0-9]+')

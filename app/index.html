@@ -243,7 +243,7 @@ function demoLayer(){
  let S;try{S=JSON.parse(localStorage.getItem("ra-demo"));if(S&&!S.v7)S=null}catch(e){}
  if(!S){S=seed();S.v7=1}
  const persist=()=>{try{localStorage.setItem("ra-demo",JSON.stringify(S))}catch(e){}};persist();const W={};
- const match=(o,w)=>!w||(Array.isArray(w[0])?w.every(x=>match(o,x)):w[1]==="=="?o[w[0]]===w[2]:w[1]===">="?(o[w[0]]||"")>=w[2]:Array.isArray(o[w[0]])&&o[w[0]].includes(w[2]));
+ const match=(o,w)=>!w||(Array.isArray(w[0])?w.every(x=>match(o,x)):w[1]==="=="?o[w[0]]===w[2]:w[1]===">="?(o[w[0]]||"")>=w[2]:w[1]==="<"?(+o[w[0]]||0)<+w[2]:Array.isArray(o[w[0]])&&o[w[0]].includes(w[2]));
  api={list:async(c,w)=>(S[c]||[]).filter(o=>match(o,w)).map(o=>({...o})),get:async(c,id)=>{const o=(S[c]||[]).find(x=>x.id===id);return o?{...o}:null},
   add:async(c,o)=>{const id=o.id||c[0]+Math.random().toString(36).slice(2,8);(S[c]=S[c]||[]).push({...o,id});persist();return id},
   set:async(c,id,o)=>{S[c]=(S[c]||[]).filter(x=>x.id!==id);S[c].push({...o,id});persist()},
@@ -384,7 +384,7 @@ function loginView(signup=false){
 async function render(){
  document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
  stopChat();const u=auth.user();document.body.classList.toggle("ro",isRO(u,view));if(!u){loginView();return}
- if(u.role==="admin"&&!u._linked){u._linked=1;try{await rebuildLinks()}catch(e){console.warn(e)}}
+ if(u.role==="admin"&&!u._linked){u._linked=1;try{await rebuildLinks()}catch(e){console.warn(e)}purgeOld().catch(e=>console.warn("purge",e))}
  if((u.role==="teacher"||u.role==="principal")&&!u._selfLinked){u._selfLinked=1;try{await selfLink(u)}catch(e){console.warn(e)}}
  if((u.role==="admin"||u.role==="principal")&&u.teaches===undefined){try{u.teaches=(await api.list("classes",["teacherUid","==",u.uid])).length>0}catch(e){u.teaches=false}}
  const nav=navFor(u);if(!view||!nav.some(n=>n[0]===view))view=nav[0][0];
@@ -816,6 +816,13 @@ Object.assign(ACT,{
   else{const st=(u.role==="admin"||can(u,"students"))?await api.list("students"):await api.list("students",["teacherUids","array-contains",u.uid]);st.sort((a,b)=>a.name.localeCompare(b.name));
    form(t("msg_new"),[{k:"sid",l:t("msg_student"),type:"select",opts:st.map(s=>[s.id,s.name+((s.parentEmails||[]).length?"":" — "+t("msg_noParents"))])}],async v=>{const k=st.find(x=>x.id===v.sid);if(!(k.parentEmails||[]).length)throw new Error(t("msg_noParents"));await startDm(k,u.uid,u.name,u.role)})}}
 });
+// free plan has no automatic expiry, so the Proprietor's app clears messages older than 30 days (at most once a day)
+async function purgeOld(){let last=0;try{last=+(localStorage.getItem("ra-purge")||0)}catch(e){}if(Date.now()-last<DAYMS)return;
+ const cut=new Date(Date.now()-30*DAYMS),today=Math.floor(Date.now()/DAYMS);let n=0;
+ for(const c of await api.list("classes"))for(const m of await api.list(`classChats/${c.id}/msgs`,["at","<",cut]).catch(()=>[])){await api.del(`classChats/${c.id}/msgs`,m.id).catch(()=>{});n++}
+ for(const d of await api.list("dms").catch(()=>[])){const old=tsMs(d.lastAt)<+cut;for(const m of await api.list(`dms/${d.id}/msgs`,old?undefined:["at","<",cut]).catch(()=>[])){await api.del(`dms/${d.id}/msgs`,m.id).catch(()=>{});n++}if(old)await api.del("dms",d.id).catch(()=>{})}
+ for(const q of await api.list("quota",["day","<",today-1]).catch(()=>[]))await api.del("quota",q.id).catch(()=>{});
+ try{localStorage.setItem("ra-purge",Date.now())}catch(e){}if(n)console.info("purged",n)}
 async function startDm(k,staffUid,staffName,staffRole){const id=k.id+"_"+staffUid;let d=await api.get("dms",id);
  if(!d)await api.set("dms",id,{sid:k.id,studentName:k.name,parentEmails:k.parentEmails||[],staffUid,staffName,staffRole,last:"",lastAt:Date.now(),lastBy:"",expireAt:new Date(Date.now()+30*DAYMS)});
  setTimeout(()=>openDm(id),50)}
