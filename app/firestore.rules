@@ -107,9 +107,19 @@ service cloud.firestore {
       allow write: if canFees();
     }
     match /certificates/{code} {
-      allow get: if true;               // public "Verify a certificate" by exact code
-      allow list: if canSee('certs') || isParentOf(resource.data);
+      allow read: if canSee('certs') || isParentOf(resource.data);
       allow write: if can('certs');
+    }
+    // public "Verify a certificate" (website + QR code): first name, award and date only — no emails
+    match /certpub/{code} {
+      allow get: if true;
+      allow list: if canSee('certs');
+      allow write: if can('certs') && request.resource.data.keys().hasOnly(['code','name','award','kind','date']);
+    }
+    // signature pictures printed on certificates (uploaded by the admin)
+    match /sigs/{uid} {
+      allow read: if hasUser();
+      allow write: if isAdmin() && request.resource.data.img is string && request.resource.data.img.size() < 450000;
     }
     match /trackers/{id} {
       allow read: if canSee('tracker') || (isTeacher() && request.auth.uid in resource.data.teacherUids) || isParentOf(resource.data)
