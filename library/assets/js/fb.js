@@ -391,10 +391,52 @@ window.RA = window.RA || {};
     if (!d) throw err('load');
     return (content[key] = { book: JSON.parse(d.j), quiz: JSON.parse(d.q), rows: d.s ? JSON.parse(d.s) : [] });
   }
+  // ───────── importing the books from the library zip (admin) ─────────
+  async function unzip(file, want) {
+    const buf = new Uint8Array(await file.arrayBuffer()); const dv = new DataView(buf.buffer);
+    let e = buf.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) throw err('bad_zip');
+    let n = dv.getUint16(e + 10, true), off = dv.getUint32(e + 16, true); const out = {};
+    for (let i = 0; i < n; i++) {
+      if (dv.getUint32(off, true) !== 0x02014b50) throw err('bad_zip');
+      const method = dv.getUint16(off + 10, true), csize = dv.getUint32(off + 20, true), nlen = dv.getUint16(off + 28, true), xlen = dv.getUint16(off + 30, true), clen = dv.getUint16(off + 32, true), loc = dv.getUint32(off + 42, true);
+      const name = new TextDecoder().decode(buf.subarray(off + 46, off + 46 + nlen)); off += 46 + nlen + xlen + clen;
+      const key = want(name); if (!key) continue;
+      const start = loc + 30 + dv.getUint16(loc + 26, true) + dv.getUint16(loc + 28, true); const data = buf.subarray(start, start + csize);
+      let raw = data;
+      if (method === 8) raw = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+      else if (method !== 0) throw err('bad_zip');
+      out[key] = new TextDecoder().decode(raw);
+    }
+    return out;
+  }
+  async function importZip(file, free, log) {
+    if (!P || !['admin'].includes(P.role)) throw err('forbidden');
+    const files = await unzip(file, name => { let m = name.match(/api\/content\/(books|quiz)\/([a-z0-9]+)\.json$/); if (m) return m[1] + ':' + m[2]; if (/api\/content\/search\.json$/.test(name)) return 'search'; if (/data\/fr\.json$/.test(name)) return 'fr'; return null; });
+    const keys = Object.keys(files).filter(k => k.startsWith('books:')).map(k => k.slice(6)).sort();
+    if (!keys.length) throw err('bad_zip');
+    const search = files.search ? JSON.parse(files.search) : [];
+    const J = o => JSON.stringify(o);
+    for (const key of keys) {
+      const b = JSON.parse(files['books:' + key]), q = files['quiz:' + key] ? JSON.parse(files['quiz:' + key]) : { key, titles: [], q: {} };
+      const rows = search.filter(r => r[0] === key);
+      const fb = JSON.parse(J(b)); for (const [n, l] of Object.entries(fb.lessons)) if (+n > free) fb.lessons[n] = { t: l.t || null, title: l.title || '', locked: true }; fb.locked = true;
+      const fq = JSON.parse(J(q)); fq.q = Object.fromEntries(Object.entries(fq.q).filter(([n]) => +n <= free)); fq.locked = true;
+      await DB.set('libfull', key, { key, j: J(b), q: J(q), s: J(rows), at: NOW() });
+      await DB.set('libfree', key, { key, j: J(fb), q: J(fq), s: J(rows.filter(r => r[1] <= free)), free, at: NOW() });
+      log('✓ ' + (b.title || key));
+    }
+    if (files.fr) { await DB.set('libmeta', 'fr', { j: files.fr, at: NOW() }); log('✓ Français'); }
+    await DB.set('libmeta', 'info', { books: keys, free, at: NOW(), by: P.uid });
+    for (const k of Object.keys(content)) delete content[k];
+    return keys.length;
+  }
+
   RA.FB = {
     ready,
     call: async (action, data) => { await ready; const f = A[action]; if (!f) throw err('unknown_action'); if (action !== 'me' && !P) { await resolve(); if (!P) throw err('login_required'); } try { return Object.assign({ ok: true }, await f(data || {})); } catch (e) { if (e && e.code === 'permission-denied') throw err('forbidden'); if (e && e.code === 'unavailable') throw err('offline'); throw e; } },
     content: async (kind, key) => (await bookDoc(key))[kind === 'book' ? 'book' : 'quiz'],
+    importZip: (f, free, log) => importZip(f, free, log),
     fr: async () => { await ready; const d = await DB.get('libmeta', 'fr'); return d && d.j ? JSON.parse(d.j) : {}; },
     search: async () => { const out = []; for (const k of KEYS) { try { out.push(...(await bookDoc(k)).rows); } catch (e) {} } return { rows: out }; },
     clear: () => { for (const k of Object.keys(content)) delete content[k]; cache = {}; },

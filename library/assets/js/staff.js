@@ -175,10 +175,25 @@
     RA.page('لوحة الإدارة', `<h1 class="h1">لوحة إدارة المكتبة</h1>
       <div class="grid g4" style="margin-top:14px">${stat(o.students, 'طالبًا')}${stat(o.teachers, 'معلّمًا')}${stat(o.parents, 'وليّ أمر')}${stat(o.active_week, 'نشطون هذا الأسبوع')}${stat(o.codes_used + ' / ' + o.codes_total, 'رموز مستخدمة')}${stat(o.quizzes_week, 'اختبارات هذا الأسبوع')}${stat(o.lessons_done, 'دروس أُكملت')}</div>
       <div class="grid g2" style="margin-top:16px"><section class="card col"><h2 class="h2">إدارة</h2>
-        <a class="btn primary" href="#/t/codes">${icon('key', 18)} كل رموز الوصول</a>
+        <a class="btn primary" href="#/t/codes">${icon('key', 18)} كل رموز الوصول</a><a class="btn" href="#/a/import">${icon('books', 18)} استيراد الكتب أو تحديثها</a>
         <a class="btn" href="#/t/classes">${icon('class', 18)} كل الحلقات وتقدّم الطلاب</a><a class="btn" href="/app/">${icon('shield', 18)} المعلّمون والطلاب وأولياء الأمور (المنصة)</a></section>
         <section class="card"><h2 class="h2">الاشتراكات حسب الكتاب</h2><div class="tablewrap"><table class="t"><tbody>${o.by_book.length ? o.by_book.map(x => `<tr><td>${esc(x.book_key === 'ALL' ? 'كل الكتب' : (RA.bookInfo(x.book_key) || {}).title || x.book_key)}</td><td>${num(x.n)}</td></tr>`).join('') : '<tr><td class="sub">لا اشتراكات بعد.</td></tr>'}</tbody></table></div></section></div>`);
   };
+
+  RA.route('/a/import', async () => {
+    const w = RA.page('استيراد الكتب', `<h1 class="h1">استيراد الكتب</h1>
+      <p class="sub">اختر ملف المكتبة المضغوط (ridwan-library.zip). تُقرأ الكتب على جهازك وتُحفظ في قاعدة بيانات المنصة، ولا تُنشر في أي مكان آخر. استخدم هذه الصفحة أيضًا عند تحديث الكتب لاحقًا.</p>
+      <form class="card col" data-imp style="margin-top:12px"><label class="f" for="zf">ملف المكتبة (zip)</label><input class="input" id="zf" type="file" accept=".zip,application/zip" required>
+        <label class="f" for="fl">عدد الدروس المجانية في كل كتاب</label><input class="input" id="fl" type="number" min="0" max="5" value="1" style="width:100px">
+        <button class="btn primary" style="margin-top:12px">${icon('books', 18)} استورد الكتب</button></form>
+      <div class="card" style="margin-top:12px"><div data-log class="sub">—</div></div>`);
+    const f = $('[data-imp]', w), log = $('[data-log]', w);
+    f.onsubmit = async e => { e.preventDefault(); const file = $('#zf', w).files[0]; if (!file) return; const btn = $('button', f); btn.disabled = true; log.innerHTML = '';
+      const add = t => { log.innerHTML += `<div>${esc(t)}</div>`; };
+      try { const n = await RA.FB.importZip(file, Math.max(0, Math.min(5, +$('#fl', w).value || 0)), add); add('🎉 تمّ استيراد ' + n + ' كتابًا.'); RA.clearContent(); RA.toast('تمّ'); }
+      catch (x) { add('⚠️ ' + (x.code === 'bad_zip' ? 'هذا ليس ملف المكتبة الصحيح.' : RA.errText(x))); }
+      btn.disabled = false; };
+  }, { roles: ['admin'] });
 
   RA.route('/a/users', async (query) => {
     const role = query.role || 'teacher';
