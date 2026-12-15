@@ -220,6 +220,92 @@ service cloud.firestore {
       allow read: if hasUser();          // platform only — never public
       allow write: if isAdmin();
     }
+    // ---------- library (/library): books, codes, progress — same accounts as the platform ----------
+    function libLearner(sid) {          // the student themself, one of their parents, or staff reading as themselves ("u_<uid>")
+      return signedIn() && (sid == 'u_' + request.auth.uid
+        || (exists(/databases/$(db)/documents/students/$(sid))
+            && (get(/databases/$(db)/documents/students/$(sid)).data.get('studentEmail', '').lower() == myEmail()
+                || myEmail() in get(/databases/$(db)/documents/students/$(sid)).data.get('parentEmails', []))));
+    }
+    function libReader() { return hasUser() && me().role in ['admin', 'principal', 'teacher']; }
+    // full books: staff, or an account holding a key for that book (or for all books)
+    match /libfull/{key} {
+      allow read: if libReader() || exists(/databases/$(db)/documents/libunlock/$(request.auth.uid + '_' + key))
+        || exists(/databases/$(db)/documents/libunlock/$(request.auth.uid + '_ALL'));
+      allow write: if isAdmin();
+    }
+    match /libmeta/{id} {              // French translations of the library
+      allow read: if hasUser();
+      allow write: if isAdmin();
+    }
+    match /libfree/{key} {             // first lesson of each book, for everyone signed in
+      allow read: if hasUser();
+      allow write: if isAdmin();
+    }
+    // access codes RDW-XXXX-XXXX: knowing the exact code is what lets you use it
+    match /libcodes/{code} {
+      allow get: if hasUser();
+      allow list: if isStaff() || (libReader() && resource.data.created_by == request.auth.uid);
+      allow create: if libReader() && request.resource.data.code == code && request.resource.data.created_by == request.auth.uid
+        && request.resource.data.used_by == null && request.resource.data.revoked == false && request.resource.data.book_key is string;
+      allow update: if (
+          (isStaff() || (libReader() && resource.data.created_by == request.auth.uid))
+          && resource.data.used_by == null && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['revoked'])
+        ) || (
+          hasUser() && resource.data.used_by == null && resource.data.revoked == false
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used_by', 'used_sid', 'used_name', 'used_at'])
+          && request.resource.data.used_by == request.auth.uid && libLearner(request.resource.data.used_sid)
+          && shortStr(request.resource.data, 'used_name', 120)
+        );
+      allow delete: if isAdmin();
+    }
+    // books a learner may read; grows only by redeeming an unused code (or by the admin)
+    match /libaccess/{sid} {
+      allow read: if libLearner(sid) || libReader();
+      allow write: if isStaff() || (libLearner(sid)
+        && get(/databases/$(db)/documents/libcodes/$(request.resource.data.lastCode)).data.used_by == null
+        && getAfter(/databases/$(db)/documents/libcodes/$(request.resource.data.lastCode)).data.used_by == request.auth.uid
+        && getAfter(/databases/$(db)/documents/libcodes/$(request.resource.data.lastCode)).data.used_sid == sid
+        && request.resource.data.books.toSet().difference(resource == null ? [].toSet() : resource.data.books.toSet())
+             .hasOnly([getAfter(/databases/$(db)/documents/libcodes/$(request.resource.data.lastCode)).data.book_key])
+        && (resource == null || request.resource.data.books.toSet().hasAll(resource.data.books.toSet())));
+    }
+    // a key on this account for one book, copied from a learner it reads for
+    match /libunlock/{id} {
+      allow get: if signedIn() && id.matches('^' + request.auth.uid + '_.+');
+      allow create, update: if signedIn() && id == request.auth.uid + '_' + request.resource.data.book && request.resource.data.uid == request.auth.uid
+        && (isStaff() || (libLearner(request.resource.data.sid)
+          && request.resource.data.book in getAfter(/databases/$(db)/documents/libaccess/$(request.resource.data.sid)).data.books));
+      allow delete: if isStaff();
+    }
+    // progress of one learner: the family and the halaqa teachers can see it
+    match /libprog/{sid} {
+      allow read: if libLearner(sid) || isStaff() || canSee('students')
+        || (signedIn() && request.auth.uid in resource.data.get('teacherUids', [])) || isParentOf(resource.data);
+      allow create, update: if libLearner(sid) && request.resource.data.sid == sid;
+      allow delete: if isAdmin();
+    }
+    match /libnotes/{id} {
+      allow read, update, delete: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid && shortStr(request.resource.data, 'body', 20000);
+    }
+    match /libdraw/{id} {
+      allow read, delete: if signedIn() && id.matches('^' + request.auth.uid + '_.+');
+      allow create, update: if signedIn() && id.matches('^' + request.auth.uid + '_.+') && request.resource.data.uid == request.auth.uid
+        && request.resource.data.j is string && request.resource.data.j.size() < 900000;
+    }
+    match /libassign/{id} {
+      allow read: if isStaff() || (signedIn() && resource.data.teacherUid == request.auth.uid)
+        || (signedIn() && myEmail() in resource.data.get('emails', []));
+      allow create: if isStaff() || (libReader() && request.resource.data.teacherUid == request.auth.uid
+        && get(/databases/$(db)/documents/classes/$(request.resource.data.classId)).data.teacherUid == request.auth.uid);
+      allow delete: if isStaff() || (signedIn() && resource.data.teacherUid == request.auth.uid);
+    }
+    match /libsig/{id} {
+      allow read: if isStaff() || (signedIn() && request.auth.uid in resource.data.get('teacherUids', [])) || isParentOf(resource.data);
+      allow create: if signedIn() && request.resource.data.signer == request.auth.uid
+        && (libLearner(request.resource.data.sid) || libReader()) && shortStr(request.resource.data, 'signer_name', 120);
+    }
     // ---------- messages: halaqa chats + private parent <-> staff; deleted after 30 days by the proprietor's app (purgeOld) ----------
     function dayLimit() { return me().role in ['teacher', 'principal'] ? 100 : 30; }
     function msgOk() {
