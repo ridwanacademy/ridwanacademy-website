@@ -196,7 +196,7 @@ service cloud.firestore {
     }
     match /rewards/{id} {
       allow read: if mkRead() || isParentOf(resource.data);
-      allow create, update: if scoreW(request.resource.data) && request.resource.data.points is int && request.resource.data.points >= -20 && request.resource.data.points <= 50
+      allow create, update: if scoreW(request.resource.data) && request.resource.data.points is number && request.resource.data.points >= -20 && request.resource.data.points <= 50
         && request.resource.data.parentEmails is list && shortStr(request.resource.data, 'reason', 120);
       allow delete: if scoreDel();
     }
