@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 Disallow: /app/
+Disallow: /library/
 Sitemap: https://ridwanacademy.com/sitemap.xml
