@@ -140,7 +140,7 @@ service cloud.firestore {
       allow delete: if isAdmin() || ((isStaff() || isTeacher()) && resource.data.authorUid == request.auth.uid);
     }
     match /announcements/{id} {
-      allow read: if signedIn();
+      allow read: if signedIn() || resource.data.audience == 'web';   // "Website (public)" news is readable by everyone
       allow write: if can('news');
     }
     // ---------- website enquiries: anyone may create one (strictly checked); only staff read and manage them ----------

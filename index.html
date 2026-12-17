@@ -327,6 +327,12 @@ body{padding-bottom:72px}.fab{display:none}.menu{display:none!important}.nav{gap
  </div>
 </section>
 
+<section class="band" id="news" style="background:var(--bg2)" hidden>
+ <div class="wrap">
+  <div class="reveal"><span class="eyebrow" id="nwEye">News</span><h2 class="h2" id="nwH">Latest from the academy</h2></div>
+  <div class="perks" id="nwList"></div>
+ </div>
+</section>
 <section class="band stars" id="about">
  <div class="wrap two">
   <div class="reveal">
@@ -606,7 +612,7 @@ function waLink(){
 }
 function setLang(l){lang=L[l]||l==="en"?l:"en";document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
  document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===lang));
- applyText();renderPrograms();renderUnits();renderTeachers();renderFaq();waLink();
+ applyText();renderPrograms();try{renderNews()}catch(e){}renderUnits();renderTeachers();renderFaq();waLink();
  document.title=lang==="ar"?"أكاديمية رضوان أونلاين | تعليم القرآن والعلوم الشرعية للأطفال والكبار عن بُعد":lang==="fr"?"Ridwan Online Academy | Coran et études islamiques en ligne pour enfants et adultes":"Ridwan Online Academy | Online Quran & Islamic Studies for Children and Adults";
  try{localStorage.setItem("ra-lang",lang)}catch(e){}}
 document.addEventListener("click",e=>{
@@ -630,6 +636,13 @@ $("#vform").addEventListener("submit",async e=>{e.preventDefault();const c=$("#v
  if(!f&&/^[A-Z0-9-]{4,30}$/.test(c)){r.textContent="…";try{const x=await fetch("https://firestore.googleapis.com/v1/projects/ridwan-academy/databases/(default)/documents/certpub/"+encodeURIComponent(c)+"?key=AIzaSyABwVSEZ4dhnWaewFGKt-BccT1KmhfCaR4");if(x.ok){const F=(await x.json()).fields||{};const g=k=>F[k]?.stringValue||"";f={name:g("name"),award:g("award"),date:g("date")}}}catch(err){}}
  r.textContent=f?(lang==="ar"?`✅ شهادة صحيحة: ${f.name} — ${f.award} — ${f.date}`:lang==="fr"?`✅ Certificat authentique : ${f.name} — ${f.award} — ${f.date}`:`✅ Genuine certificate: ${f.name} — ${f.award} — ${f.date}`):(lang==="ar"?"لم نجد شهادة بهذا الرمز. تأكد من الرمز أو تواصل معنا.":lang==="fr"?"Aucun certificat trouvé avec ce code. Vérifie le code ou contacte-nous.":"No certificate found with this code. Check the code or contact us.")});
 document.documentElement.classList.add("js");
+// ---- public news: announcements the academy marks "Website (public)"
+let NEWS=[];const nwT=()=>{const e=document.getElementById("nwEye"),h=document.getElementById("nwH");if(e)e.textContent=lang==="ar"?"الأخبار":lang==="fr"?"Actualités":"News";if(h)h.textContent=lang==="ar"?"آخر أخبار الأكاديمية":lang==="fr"?"Les dernières nouvelles de l’académie":"Latest from the academy"};
+function renderNews(){const s=document.getElementById("news"),L=document.getElementById("nwList");if(!s||!L)return;nwT();if(!NEWS.length){s.hidden=true;return}s.hidden=false;
+ const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ L.innerHTML=NEWS.slice(0,6).map(n=>`<article class="perk" dir="auto"><div class="ic">📣</div><h3>${esc(n.title)}</h3><p style="white-space:pre-wrap">${esc(n.body)}</p><span class="muted" style="font-size:13px;opacity:.7">${esc(n.date)}</span></article>`).join("")}
+fetch("https://firestore.googleapis.com/v1/projects/ridwan-academy/databases/(default)/documents:runQuery?key=AIzaSyABwVSEZ4dhnWaewFGKt-BccT1KmhfCaR4",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({structuredQuery:{from:[{collectionId:"announcements"}],where:{fieldFilter:{field:{fieldPath:"audience"},op:"EQUAL",value:{stringValue:"web"}}},limit:30}})})
+ .then(r=>r.ok?r.json():[]).then(rows=>{NEWS=(rows||[]).filter(x=>x.document).map(x=>{const F=x.document.fields||{};const g=k=>F[k]?.stringValue||"";return {title:g("title"),body:g("body"),date:g("date")}}).filter(n=>n.title).sort((a,b)=>b.date.localeCompare(a.date));renderNews()}).catch(()=>{});
 try{const vq=new URLSearchParams(location.search).get("verify");if(vq){$("#vcode").value=vq;setTimeout(()=>{$("#honour")?.scrollIntoView({behavior:"smooth"});$("#vform").requestSubmit()},400)}}catch(e){}
 const io="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}}),{threshold:.12}):null;
 document.querySelectorAll(".reveal").forEach(el=>io?io.observe(el):el.classList.add("in"));
