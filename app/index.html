@@ -148,6 +148,17 @@ textarea{min-height:90px;resize:vertical}
 @media print{.top,nav,.tabs,.btn{display:none!important}}
 /* older browsers (e.g. older Samsung Internet) without light-dark(): use the light colours */
 @supports not (color:light-dark(#000,#fff)){:root{--bg:#faf6ec;--bg2:#f2ebd9;--card:#fff;--ink:#16261d;--soft:#5a6a60;--line:#e6dcc3;--gold2:#9c7520}}
+.lessonCount,.familyJump,.familySummary,.familyStats{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lessonCount{margin-top:16px}.lessonCount progress{flex:1;min-width:100px;accent-color:#15815f;height:12px}
+#lsave:not(:empty){margin-top:10px;font-weight:700;padding:10px 12px;border-inline-start:4px solid var(--gold);background:var(--bg)}
+.familyJump{padding:12px 0}.familySection h2{scroll-margin-top:105px}
+.familySummary{grid-column:1/-1;justify-content:space-between;gap:18px;line-height:1.65}
+.familyStats{font-size:14px;gap:8px}.familyStats span{padding:4px 10px;background:var(--bg);border-radius:9px}
+.card.nextcard{border:1px solid var(--line);border-inline-start:5px solid var(--gold);background:linear-gradient(115deg,#0e956511,transparent),var(--card)}
+.card.nextcard,.familySummary,.lcard{box-shadow:0 4px 14px #0b443508}
+.latt button{min-height:44px;white-space:normal;overflow-wrap:anywhere}.latt button.on.L{background:#895409}.latt button.on.P{background:#087348}.latt button.on.A{background:#af3232}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media(max-width:600px){.lcard .latt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.lcard :is(input,select,textarea),.login input{font-size:16px}.familyJump button{min-height:44px}.familySummary{padding:14px}}
 </style>
 </head>
 <body>
@@ -431,6 +442,7 @@ function loginView(signup=false){
 let NEXT=(()=>{try{return new URLSearchParams(location.search).get("next")||""}catch(e){return ""}})();
 // ============ shell ============
 async function render(){
+ if(auth.user()&&(LS.dirty.size||lessonSaving)&&!await lsFlush())return;
  document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
  stopChat();const u=auth.user();document.body.classList.toggle("ro",isRO(u,view));if(!u){loginView();return}
  if(NEXT==="library"){NEXT="";history.replaceState(null,"",location.pathname);location.replace("/library/");return}
@@ -444,7 +456,7 @@ async function render(){
  <main id="main"><div class="empty">…</div></main></div>
  <nav class="tabs">${(([pri,rest])=>pri.map(([k,i])=>`<button data-v="${k}" ${k===view?'aria-current="page"':""}><span class="ic">${i}</span>${t(k)}</button>`).join("")+(rest.length?`<button id="moreBtn" ${rest.some(n=>n[0]===view)?'aria-current="page"':""}><span class="ic">${(rest.find(n=>n[0]===view)||[])[1]||"☰"}</span>${rest.some(n=>n[0]===view)?t(view):t("more")}</button>`:""))(splitNav(nav))}</nav>`;
  document.getElementById("moreBtn")?.addEventListener("click",()=>{const o=document.querySelector(".msheet");if(o)o.remove();else moreSheet()});
- document.getElementById("out").onclick=async()=>{await auth.signOut();render()};
+ document.getElementById("out").onclick=async()=>{if((LS.dirty.size||lessonSaving)&&!await lsFlush()){if(!confirm(t("pendingSave")+"\n"+t("logout")+"?"))return;LS.dirty.clear();clearTimeout(LS.t)}await auth.signOut();render()};
  const main=document.getElementById("main");
  try{main.innerHTML=(isRO(u,view)?`<div class="banner">👁️ ${t("viewOnly")}</div>`:"")+(MODE==="demo"?`<div class="banner">${t("demoBanner")} <button class="btn l s" data-reset>${t("resetDemo")}</button></div>`:"")+await VIEWS[view](u)}catch(x){main.innerHTML=`<div class="err">${esc(x.message)}</div>`}
  refreshUnread();
@@ -516,9 +528,10 @@ const VIEWS={
   const TC={};for(const s0 of st)TC[s0.id]=await parentTrackerCards(s0.id,trs);
   const FM={};for(const s0 of st){try{const f=await famMonthly(u,s0.id,LSN);const cur=f.per.find(x=>x.r.tot!=null||x.r.pts);if(cur)FM[s0.id]=cur}catch(e){}}
   const isStu=u.role==="student";
-  return head(`${t("welcome")}, ${esc(u.name.split(" ")[0])}`,isStu?t("myLearning"):t("children"))+(st.map(s=>{const myc=cl.filter(p=>p.kind==="class"&&p.sid===s.id).map(p=>({id:p.classId,...p.data}));const recs=LSN.filter(x=>x.sid===s.id&&["P","L","A"].includes(x.att)).map(x=>x.att);const rate=recs.length?Math.round(100*recs.filter(r=>r!=="A").length/recs.length):null;
-   return `<div class="sec"><h2>🧒 ${esc(s.name)} <span class="muted" style="font-size:14px;font-weight:400">· ${esc(s.programs||"")}</span></h2><div class="grid">
+  return head(`${t("welcome")}, ${esc(u.name.split(" ")[0])}`,isStu?t("myLearning"):t("children"))+(!isStu&&st.length>1?'<div class="familyJump"><b>'+t("jumpChild")+'</b>'+st.map((s,i)=>'<button class="btn l" data-child-index="'+i+'">'+esc(s.name)+'</button>').join("")+'</div>':"")+(st.map((s,i)=>{const myc=cl.filter(p=>p.kind==="class"&&p.sid===s.id).map(p=>({id:p.classId,...p.data}));const recs=LSN.filter(x=>x.sid===s.id&&["P","L","A"].includes(x.att)).map(x=>x.att);const rate=recs.length?Math.round(100*recs.filter(r=>r!=="A").length/recs.length):null;
+   return `<div class="sec familySection" id="family-${i}"><h2 tabindex="-1">🧒 ${esc(s.name)} <span class="muted" style="font-size:14px;font-weight:400">· ${esc(s.programs||"")}</span></h2><div class="grid">
    ${nextCard(myc,LSN.filter(x=>x.sid===s.id))}
+   ${familySnapshot(LSN.filter(x=>x.sid===s.id),rate)}
    ${myc.map(c=>classCard(c)).join("")}
    ${holBanner(myc.map(c=>c.id))}
    ${FM[s.id]?`<div class="card"><h3>📊 ${t("mk_monthRep")} · ${esc(monLabel(FM[s.id].m))}</h3><b style="font-size:30px;color:var(--ok)">${pc(FM[s.id].r.tot)}</b> <span class="muted">${FM[s.id].r.tot!=null?mkGrade(FM[s.id].r.tot)+" · "+esc(mkWord(FM[s.id].r.tot)):""}</span><div>⭐ ${FM[s.id].r.pts} ${t("mk_points")}</div><button class="btn l s" style="margin-top:8px" data-act="famRep" data-id="${esc(s.id)}">${t("open")}</button></div>`:""}
@@ -713,10 +726,10 @@ async function lessonView(u){if(LS.dirty.size)await lsFlush();await loadHol();co
   <div class="row" style="gap:6px;align-items:end"><button class="btn l s" data-lx="day|-1" aria-label="−1">‹</button><label>${t("date")}<input type="date" id="ldate" value="${esc(LS.date)}"></label><button class="btn l s" data-lx="day|1" aria-label="+1">›</button><button class="btn l s" data-lx="today">${t("lx_today")}</button></div></div>
   <div class="muted" style="margin-top:8px">${info}${safeUrl(c.link)?` · <a href="${esc(safeUrl(c.link))}" target="_blank" rel="noopener">🎥 ${t("join")}</a>`:""}</div>
   <label style="display:block;margin-top:8px">${t("lx_note")}<input id="lnote" value="${esc(LS.note)}"></label>
-  <div class="row" style="margin-top:10px;gap:8px;align-items:center"><button class="btn l s" data-lx="allp">✅ ${t("lx_allP")}</button><button class="btn l s" data-lx="copy">📋 ${t("lx_copy")}</button><span class="muted" id="lsave" role="status"></span></div></div>
+  <div class="row" style="margin-top:10px;gap:8px;align-items:center"><button class="btn l s" data-lx="allp">✅ ${t("lx_allP")}</button><button class="btn l s" data-lx="copy">📋 ${t("lx_copy")}</button></div><div id="lessonCount" class="lessonCount">${lessonCount()}</div><div id="lsave" role="status" aria-live="polite"></div></div>
   <div class="grid lcards">${ids.map(lsCard).join("")||`<p class="empty">${t("none")}</p>`}</div>`}
 const lsRec=sid=>LS.recs[sid]||(LS.recs[sid]={att:"",n:{},v:{},q:{},c:""});
-function lsMark(sid){LS.dirty.add(sid);const el=document.getElementById("lsave");if(el)el.textContent=t("lx_saving");clearTimeout(LS.t);LS.t=setTimeout(lsFlush,900)}
+function lsMark(sid){const count=document.getElementById("lessonCount");if(count)count.innerHTML=lessonCount();LS.dirty.add(sid);const el=document.getElementById("lsave");if(el)el.textContent=t("lx_saving");clearTimeout(LS.t);LS.t=setTimeout(lsFlush,900)}
 function lsSetAtt(card,a){card.querySelectorAll(".latt button").forEach(x=>{const on=!!a&&x.dataset.lx.endsWith("|"+a);x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});card.classList.toggle("abs",a==="A"||a==="E")}
 async function lsTracker(s,r){const u=auth.user();
  if(r.n&&r.n.s1&&r.n.a1){const id=s.id+"_quran";const d=await api.get("trackers",id,true);const items={...(d?.items||{})};const s1=+r.n.s1,s2=+(r.n.s2||r.n.s1),a2=+(r.n.a2||0);const keep=x=>["memorised","strong"].includes(items[x]);
@@ -728,14 +741,29 @@ async function lsTracker(s,r){const u=auth.user();
  else if(r.v&&r.v.s1&&r.v.r){const id=s.id+"_quran";const d=await api.get("trackers",id,true);if(d){const grades={...(d.grades||{})};const v1=+r.v.s1,v2=+(r.v.s2||r.v.s1);for(let x=Math.min(v1,v2);x<=Math.max(v1,v2);x++)grades[x]={g:r.v.r,d:isoDate()};const {id:_i,...rest}=d;await api.set("trackers",id,{...rest,grades,updated:isoDate(),updatedBy:u.name})}}
  if(r.q&&r.q.st){const id=s.id+"_qaidah";const d=await api.get("trackers",id,true);const items={...(d?.items||{})};const k=+r.q.st;for(let j=1;j<k;j++)items[j]="done";if(items[k]!=="done")items[k]="inprogress";
   await api.set("trackers",id,{studentId:s.id,studentName:s.name,curId:"qaidah",items,updated:isoDate(),updatedBy:u.name,teacherUids:s.teacherUids||[],parentEmails:viewers(s)})}}
-async function lsFlush(){clearTimeout(LS.t);const ids=[...LS.dirty];LS.dirty.clear();if(!ids.length||!LS.cls)return;const u=auth.user(),c=LS.cls,date=LS.date,tu=c.teacherUid||u.uid;const el=()=>document.getElementById("lsave");
+Object.assign(I.en,{pendingSave:"Save unconfirmed. Stay here and press Save to retry.",syncIssue:"Tracker update incomplete. Press Save to retry.",markedCount:"Attendance marked",recentLesson:"Latest lesson",jumpChild:"Go to child"});
+Object.assign(I.fr,{pendingSave:"Enregistrement non confirmé. Restez ici et réessayez avec Enregistrer.",syncIssue:"Suivi incomplet. Appuyez sur Enregistrer pour réessayer.",markedCount:"Présences renseignées",recentLesson:"Dernière leçon",jumpChild:"Accéder à la fiche"});
+Object.assign(I.ar,{pendingSave:"لم يتأكد الحفظ. ابقَ هنا واضغط على حفظ للمحاولة مجددًا.",syncIssue:"لم يكتمل تحديث المتابعة. اضغط على حفظ للمحاولة مجددًا.",markedCount:"تم تسجيل الحضور",recentLesson:"آخر درس",jumpChild:"الانتقال إلى ملف الطالب"});
+function lessonCount(){
+ const ids=(LS.cls?.studentIds||[]).filter(id=>LS.stu[id]);
+ const n=ids.filter(id=>LS.recs[id]?.att).length;
+ return '<span>'+t("markedCount")+' <b dir="ltr">'+n+' / '+ids.length+'</b></span><progress aria-label="'+t("markedCount")+'" value="'+n+'" max="'+(ids.length||1)+'"></progress>';
+}
+let lessonSaving=null;
+function lsFlush(){
+ if(!lessonSaving)lessonSaving=(async()=>{while(LS.dirty.size){if(!await writeLessons())return false}return true})().finally(()=>{lessonSaving=null});
+ return lessonSaving;
+}
+window.addEventListener("beforeunload",e=>{if(LS.dirty.size||lessonSaving){e.preventDefault();e.returnValue=""}});
+window.addEventListener("online",()=>{if(LS.dirty.size&&auth.user()&&document.getElementById("lsave"))lsFlush()});
+async function writeLessons(){clearTimeout(LS.t);const ids=[...LS.dirty];LS.dirty.clear();if(!ids.length)return true;if(!LS.cls){ids.forEach(i=>LS.dirty.add(i));return false}let trackerFailed=false;const u=auth.user(),c=LS.cls,date=LS.date,tu=c.teacherUid||u.uid;const el=()=>document.getElementById("lsave");
  try{for(const sid of ids){const s=LS.stu[sid],r=LS.recs[sid];if(!s||!r)continue;const id=`${c.id}_${date}_${sid}`;
    const doc={classId:c.id,className:c.name,date,sid,studentName:s.name,teacherUid:tu,teacherName:c.teacherName||u.name,parentEmails:viewers(s),att:r.att||"",n:r.n||{},v:r.v||{},q:r.q||{},c:r.c||"",note:LS.note||"",by:u.name};
    await api.set("lessons",id,doc);const i=LS.hist.findIndex(d=>d.id===id);if(i>=0)LS.hist[i]={...doc,id};else LS.hist.push({...doc,id});
-   try{await lsTracker(s,r)}catch(e){console.warn("tracker",e)}}
-  const rec={};for(const sid of c.studentIds||[]){const a=LS.recs[sid]?.att;if(a==="P"||a==="L"||a==="A")rec[sid]=a}
-  if(Object.keys(rec).length)await api.set("attendance",`${c.id}_${date}`,{classId:c.id,className:c.name,date,records:rec,studentIds:c.studentIds||[],parentEmails:[],teacherUid:tu});
-  if(el())el().textContent=t("lx_saved")}catch(x){ids.forEach(i=>LS.dirty.add(i));if(el())el().textContent="⚠️ "+(x.message||"error")}}
+   try{await lsTracker(s,r)}catch(e){trackerFailed=true;console.warn("tracker",e)}}
+  const rec={};for(const sid of c.studentIds||[]){const a=LS.recs[sid]?.att;if(a==="P"||a==="L"||a==="A"||a==="E")rec[sid]=a}
+  await api.set("attendance",`${c.id}_${date}`,{classId:c.id,className:c.name,date,records:rec,studentIds:c.studentIds||[],parentEmails:[],teacherUid:tu});
+  if(trackerFailed)throw Error(t("syncIssue"));if(el()&&!LS.dirty.size)el().textContent=t("lx_saved");return true}catch(x){ids.forEach(i=>LS.dirty.add(i));const msg="⚠ "+(trackerFailed?t("syncIssue"):t("pendingSave"));if(el())el().textContent=msg;toast(msg);return false}}
 function lsLine(d){const a={P:"✅",L:"🕑",A:"❌",E:"➖"}[d.att]||"";const parts=[d.n&&d.n.s1?"📖 "+rngTxt(d.n)+(d.n.r?" ("+t("lx_r_"+d.n.r)+")":""):"",d.v&&d.v.s1?"🔁 "+rngTxt(d.v)+(d.v.r?" ("+t("lx_r_"+d.v.r)+")":""):"",d.q&&d.q.st?"🔤 "+tx3(QAIDAH[d.q.st-1])+(d.q.r?" ("+t("lx_r_"+d.q.r)+")":""):""].filter(Boolean);
  return `<div class="item"><div><span class="muted">${esc(d.date)}</span> ${a} ${d.att?esc(t("lx_att"+d.att)):""}<div>${esc(parts.join(" · "))}</div>${d.c?`<div class="muted">💬 ${esc(d.c)}</div>`:""}</div></div>`}
 async function lessonClick(b){const [a,x,k]=b.dataset.lx.split("|");
@@ -748,8 +776,8 @@ async function lessonClick(b){const [a,x,k]=b.dataset.lx.split("|");
    if(L.length){s1=Math.max(...L);ay=1}else{const M=Object.keys(it).filter(k=>it[k]==="memorised"||it[k]==="strong").map(Number);if(M.length){s1=Math.min(...M)-1;ay=1}}}
   if(!s1){toast(t("lx_noEarlier"));return}if(s1<1||s1>114)return;
   const r=lsRec(x);r.n={...r.n,s1,a1:ay,s2:s1,a2:""};if(!r.att)r.att="P";lsMark(x);const card=b.closest(".lcard");card.outerHTML=lsCard(x);const inp=document.querySelector(`.lcard[data-sid="${x}"] [data-lf="${x}|n|a2"]`);if(inp)inp.focus();return}
- if(a==="day"){await lsFlush();LS.date=addDay(LS.date,+x);render();return}
- if(a==="today"){await lsFlush();LS.date=isoDate();render();return}
+ if(a==="day"){if(!await lsFlush())return;LS.date=addDay(LS.date,+x);render();return}
+ if(a==="today"){if(!await lsFlush())return;LS.date=isoDate();render();return}
  if(a==="copy"){const c=LS.cls;const lines=[`🕌 ${c.name} · ${LS.date}`,LS.note?`📝 ${LS.note}`:""].filter(Boolean);for(const sid of c.studentIds||[]){const s=LS.stu[sid],r=LS.recs[sid];if(!s||!r)continue;const d={...r,date:""};
    lines.push(`• ${s.name}: ${r.att?t("lx_att"+r.att):"–"}${r.n&&r.n.s1?" · 📖 "+rngTxt(r.n)+(r.n.r?" ("+t("lx_r_"+r.n.r)+")":""):""}${r.v&&r.v.s1?" · 🔁 "+rngTxt(r.v)+(r.v.r?" ("+t("lx_r_"+r.v.r)+")":""):""}${r.q&&r.q.st?" · 🔤 "+tx3(QAIDAH[r.q.st-1]):""}${r.c?" · "+r.c:""}`)}
   try{await navigator.clipboard.writeText(lines.join("\n"));toast(t("copied"))}catch(e){info(t("lx_copy"),`<textarea readonly style="width:100%;min-height:200px">${esc(lines.join("\n"))}</textarea>`)}return}
@@ -1256,6 +1284,12 @@ function untilTxt(ms){const m=Math.round((ms-Date.now())/6e4);if(m<=0)return `<s
 const clock=ms=>new Date(ms).toLocaleTimeString(lang==="ar"?"ar":lang,{hour:"2-digit",minute:"2-digit"});
 function todayBlock(u,cl){const tdy=isoDate();const items=cl.map(c=>({c,o:nextOcc(c)})).filter(x=>x.o&&isoOf(x.o)===tdy).sort((a,b)=>a.o-b.o);
  return `<div class="sec"><h2>☀️ ${t("todayH")}</h2>${items.length?`<div class="grid">${items.map(({c,o})=>`<div class="card nextcard"><div class="between"><div><h3>${esc(c.name)}</h3><div class="muted">🕑 ${esc(clock(o))} · ${untilTxt(o)}</div></div><span class="chip">${(c.studentIds||[]).length} 🧒</span></div><div class="row" style="margin-top:12px;gap:8px">${tEdit(u,"lessons")?`<button class="btn g big" data-att="${esc(c.id)}">🕌 ${t("startLesson")}</button>`:""}${joinBtn(c)}</div></div>`).join("")}</div>`:`<p class="empty">${t("noToday")}</p>`}</div>`}
+function familySnapshot(rows,rate){
+ const last=rows.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];if(!last)return "";
+ const counts=["P","L","A","E"].map(k=>'<span>'+t("lx_att"+k)+' <b>'+rows.filter(r=>r.att===k).length+'</b></span>').join("");
+ const parts=[last.n?.s1?t("lx_sabaq")+" · "+rngTxt(last.n):"",last.v?.s1?t("lx_rev")+" · "+rngTxt(last.v):""].filter(Boolean);
+ return '<div class="card familySummary"><div><b>'+t("recentLesson")+' · '+esc(last.date)+'</b><div>'+(["P","A","E","L"].includes(last.att)?t("lx_att"+last.att):"")+'</div>'+parts.map(p=>'<div>'+esc(p)+'</div>').join("")+'</div><div><b>'+t("attRate")+' · '+(rate==null?"—":rate+"%")+'</b><div class="familyStats">'+counts+'</div></div></div>';
+}
 function nextCard(myc,L){const nx=myc.map(c=>({c,o:nextOcc(c)})).filter(x=>x.o).sort((a,b)=>a.o-b.o)[0];const lc=L.filter(x=>x.c).sort((a,b)=>b.date.localeCompare(a.date))[0];if(!nx&&!lc)return "";
  return `<div class="card nextcard">${nx?`<div class="muted">⏰ ${t("nextClass")}</div><h3 style="margin:4px 0">${esc(nx.c.name)} · ${esc(new Date(nx.o).toLocaleString(lang==="ar"?"ar":lang,{weekday:"long",hour:"2-digit",minute:"2-digit"}))}</h3><div>${untilTxt(nx.o)}</div><div class="row" style="margin-top:10px">${joinBtn(nx.c).replace('class="btn join"','class="btn join big"')}</div>`:""}
  ${lc?`<div style="margin-top:12px"><div class="muted">💬 ${t("teacherSays")} · ${esc(lc.date)}</div><div style="font-size:16px">“${esc(lc.c)}”</div></div>`:""}</div>`}
@@ -1281,7 +1315,7 @@ ACT.install=async()=>{if(DEFER){DEFER.prompt();try{await DEFER.userChoice}catch(
 document.addEventListener("input",e=>{if(e.target.id!=="trq")return;const q=fold(e.target.value).trim();const sel=document.getElementById("trs");if(!sel)return;let first=null;[...sel.options].forEach(o=>{const ok=!q||fold(o.textContent).includes(q);o.hidden=!ok;if(ok&&!first)first=o});if(q&&first&&first.value!==TR.sid){clearTimeout(TR.qt);TR.qt=setTimeout(()=>{TR.sid=first.value;const v=e.target.value;render().then(()=>{const x=document.getElementById("trq");if(x){x.value=v;x.focus()}})},450)}});
 Object.assign(ACT,{
  grMode:()=>{TR.gm=!TR.gm;render()},
- lsSave:async(id,b)=>{if(b)b.disabled=true;try{await lsFlush();toast("✓ "+t("saved"))}catch(e){toast(e.message)}finally{if(b)b.disabled=false}},
+ lsSave:async(id,b)=>{if(b)b.disabled=true;try{if(await lsFlush())toast("✓ "+t("saved"))}catch(e){toast(e.message)}finally{if(b)b.disabled=false}},
  editCur:async id=>{const c=await api.get("curricula",id);if(!c)return;form("✏️ "+c.name,[{k:"name",l:t("curName"),req:1},{k:"items",l:t("curItems")+" — "+t("cur_help"),type:"area"}],async v=>{await api.update("curricula",id,{name:v.name,items:v.items.split("\n").map(x=>x.trim()).filter(Boolean)})},{name:c.name,items:(c.items||[]).join("\n")})}});
 // ============ messages ============
 const MS={th:null,unsub:null,list:[],tags:[],T:null};const DAYMS=864e5;
@@ -1356,8 +1390,9 @@ async function startDm(k,staffUid,staffName,staffRole){const id=k.id+"_"+staffUi
  setTimeout(()=>openDm(id),50)}
 // ============ events ============
 document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.childIndex!==undefined){const h=document.querySelector("#family-"+Number(b.dataset.childIndex)+" h2");if(h){h.focus({preventScroll:true});h.scrollIntoView({block:"start"})}return}
  if(b.dataset.lx){lessonClick(b);return}
- if(b.dataset.v&&LS.dirty.size)await lsFlush();
+ if((b.dataset.v||b.dataset.lang||b.dataset.att)&&(LS.dirty.size||lessonSaving)&&!await lsFlush())return;
  if(b.dataset.lang&&auth.user()){setLang(b.dataset.lang);return}
  if(b.dataset.trs)TR.sid=b.dataset.trs;
  if(b.dataset.mkc)MK.cid=b.dataset.mkc;
@@ -1378,7 +1413,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
 });
 document.addEventListener("input",e=>{if(e.target.dataset&&e.target.dataset.lf&&e.target.tagName!=="SELECT")lessonField(e);if(e.target.id==="lnote"){LS.note=e.target.value;Object.keys(LS.recs).forEach(lsMark)}});
 window.addEventListener("pagehide",()=>{if(LS.dirty.size)lsFlush()});
-document.addEventListener("change",async e=>{if(e.target.dataset&&e.target.dataset.lf&&e.target.tagName==="SELECT"){lessonField(e);return}if(e.target.id==="lcls"){await lsFlush();LS.cid=e.target.value;render();return}if(e.target.id==="ldate"&&e.target.value){await lsFlush();LS.date=e.target.value;render();return}if(e.target.id==="lscls"){LSS.cid=e.target.value;LSS.sid=null;render();return}if(e.target.id==="lsper"){LSS.per=e.target.value;render();return}if(e.target.id==="fcls"){FEES.cid=e.target.value;render();return}if(e.target.id==="trs"){TR.sid=e.target.value;render()}if(e.target.id==="attc"){window._attClass=e.target.value;render()}if(e.target.id==="attd"){window._attDate=e.target.value;render()}});
+document.addEventListener("change",async e=>{if(e.target.dataset&&e.target.dataset.lf&&e.target.tagName==="SELECT"){lessonField(e);return}if(e.target.id==="lcls"){if(!await lsFlush()){e.target.value=LS.cid;return}LS.cid=e.target.value;render();return}if(e.target.id==="ldate"&&e.target.value){if(!await lsFlush()){e.target.value=LS.date;return}LS.date=e.target.value;render();return}if(e.target.id==="lscls"){LSS.cid=e.target.value;LSS.sid=null;render();return}if(e.target.id==="lsper"){LSS.per=e.target.value;render();return}if(e.target.id==="fcls"){FEES.cid=e.target.value;render();return}if(e.target.id==="trs"){TR.sid=e.target.value;render()}if(e.target.id==="attc"){window._attClass=e.target.value;render()}if(e.target.id==="attd"){window._attDate=e.target.value;render()}});
 
 // ============ start ============
 (async()=>{try{if(MODE==="firebase")await firebaseLayer();else demoLayer();cacheApi()}catch(x){app.innerHTML=`<div class="login"><div class="lbox"><h1>⚠️</h1><p>${esc(x.message)}</p></div></div>`;return}render()})();
