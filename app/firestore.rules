@@ -134,10 +134,10 @@ service cloud.firestore {
       allow write: if can('tracker');
     }
     match /reports/{id} {           // general reports written by the principal (and proprietor)
-      allow read: if isStaff();
-      allow create: if isStaff() && request.resource.data.authorUid == request.auth.uid;
-      allow update: if isStaff() && resource.data.authorUid == request.auth.uid && request.resource.data.authorUid == request.auth.uid;
-      allow delete: if isAdmin() || (isStaff() && resource.data.authorUid == request.auth.uid);
+      allow read: if isStaff() || (isTeacher() && resource.data.authorUid == request.auth.uid);
+      allow create: if (isStaff() || isTeacher()) && request.resource.data.authorUid == request.auth.uid && shortStr(request.resource.data, 'title', 200) && request.resource.data.body is string && request.resource.data.body.size() < 20000;
+      allow update: if (isStaff() || isTeacher()) && resource.data.authorUid == request.auth.uid && request.resource.data.authorUid == request.auth.uid && request.resource.data.body is string && request.resource.data.body.size() < 20000;
+      allow delete: if isAdmin() || ((isStaff() || isTeacher()) && resource.data.authorUid == request.auth.uid);
     }
     match /announcements/{id} {
       allow read: if signedIn();
