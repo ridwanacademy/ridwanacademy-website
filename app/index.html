@@ -238,7 +238,7 @@ Object.assign(I.en,{privacyL:"Privacy policy"});Object.assign(I.fr,{privacyL:"Po
 if(!I[lang])lang="en";
 const t=k=>I[lang][k]??I.en[k]??k;
 // ---- new-version check: an old saved copy offers a one-tap update ----
-const BUILD="202612170543";
+const BUILD="202612170624";
 let UPD_AT=0;function checkUpdate(){if(Date.now()-UPD_AT<12e4)return;UPD_AT=Date.now();fetch("/app/?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(h=>{const m=h.match(/BUILD\s*=\s*"([^"]+)"/);if(m&&m[1]!==BUILD&&!document.getElementById("updBar")){const b=document.createElement("button");b.id="updBar";b.className="updbar";b.textContent="🔄 "+t("upd_ready");b.onclick=async()=>{b.textContent="⏳";try{if(window.caches)for(const k of await caches.keys())await caches.delete(k);const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch(e){}location.reload()};document.body.appendChild(b)}}).catch(()=>{})}
 setTimeout(checkUpdate,4000);setInterval(()=>{if(document.visibilityState==="visible")checkUpdate()},18e4);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkUpdate()});
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -364,7 +364,8 @@ const splitNav=nav=>{if(nav.length<=5)return [nav,[]];const pri=nav.filter(n=>NA
 function moreSheet(){const u=auth.user();if(!u)return;const [,rest]=splitNav(navFor(u));document.querySelectorAll(".msheet").forEach(x=>x.remove());const m=document.createElement("div");m.className="msheet";
  m.innerHTML=`<div class="mpanel" role="dialog" aria-label="${esc(t("more"))}"><div class="mgrip"></div><div class="mgrid">${rest.map(([k,i])=>`<button data-v="${k}" ${k===view?'aria-current="page"':""}><span class="ic">${i}</span>${t(k)}</button>`).join("")}${isIdEmail(u.email)?"":`<button data-pw="1"><span class="ic">🔑</span>${t("pw_change")}</button>`}</div></div>`;
  m.addEventListener("click",e=>{if(e.target===m)m.remove();if(e.target.closest("[data-pw]")){m.remove();document.getElementById("pwBtn")?.click()}});document.body.appendChild(m);paintUnread()}
-const navFor=u=>{let n=u.role==="principal"?NAV.admin.filter(([k])=>can(u,permOf(k))):(NAV[u.role]||[]);if(u.role==="teacher")n=n.filter(([k])=>!T_NAV[k]||T_NAV[k](u));if(u.role==="principal")n=[n[0],["messages","💬"],...n.slice(1).filter(([k])=>k!=="noms"&&k!=="hof"),["noms","🏅"],["hof","🏆"]];if(u.role==="admin"||u.role==="principal")n=[...n,["reports","🗒️"]];if(u.teaches&&(u.role==="admin"||u.role==="principal"))n=[n[0],...TEACH_NAV,...n.slice(1)];return n};
+const P_OPEN=["library"];   // pages every Principal has, whatever is ticked
+const navFor=u=>{let n=u.role==="principal"?NAV.admin.filter(([k])=>P_OPEN.includes(k)||can(u,permOf(k))):(NAV[u.role]||[]);if(u.role==="teacher")n=n.filter(([k])=>!T_NAV[k]||T_NAV[k](u));if(u.role==="principal")n=[n[0],["messages","💬"],...n.slice(1).filter(([k])=>k!=="noms"&&k!=="hof"),["noms","🏅"],["hof","🏆"]];if(u.role==="admin"||u.role==="principal")n=[...n,["reports","🗒️"]];if(u.teaches&&(u.role==="admin"||u.role==="principal"))n=[n[0],...TEACH_NAV,...n.slice(1)];return n};
 const toast=m=>{const d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)};
 function setLang(l){lang=l;try{localStorage.setItem("ra-lang",l)}catch(e){}document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";render()}
 const langBtns=()=>`<div class="langs" role="group" aria-label="Language">${["en","fr","ar"].map(l=>`<button data-lang="${l}" aria-pressed="${l===lang}">${l==="ar"?"ع":l.toUpperCase()}</button>`).join("")}</div>`;
