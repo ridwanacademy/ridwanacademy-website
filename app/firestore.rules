@@ -200,6 +200,11 @@ service cloud.firestore {
         && request.resource.data.parentEmails is list && shortStr(request.resource.data, 'reason', 120);
       allow delete: if scoreDel();
     }
+    match /attpts/{cid} {             // attendance points per halaqa, with the date each setting starts
+      allow read: if hasUser();
+      allow write: if can('students') || (isTeacher() && tEdit('scores') && get(/databases/$(db)/documents/classes/$(cid)).data.teacherUid == request.auth.uid
+        && request.resource.data.hist is list && request.resource.data.hist.size() <= 40);
+    }
     match /settings/{id} {
       allow read: if hasUser();
       allow write: if isAdmin();
