@@ -137,6 +137,6 @@ function doc(list,opt){opt=opt||{};const ar=list.some(d=>(d.langs||"").includes(
  <style>${CSS}</style></head><body>${list.map(page).join("")}
  <script>(async()=>{try{await document.fonts.ready}catch(e){}await Promise.all([...document.images].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));${opt.print?"setTimeout(()=>print(),250)":""}})()<\/script></body></html>`}
 
-window.RCert={page,doc,seal,open(list,opt){window.__RCP={html:doc(Array.isArray(list)?list:[list],opt)};const w=window.open("/app/print.html?t="+Date.now(),"_blank");return !!w},
+window.RCert={page,doc,seal,open(list,opt){const h=doc(Array.isArray(list)?list:[list],opt);const w=window.open("","_blank");if(!w)return false;try{w.document.open();w.document.write(h);w.document.close();return true}catch(e){window.__RCP={html:h};return !!window.open("/app/print.html?t="+Date.now(),"_blank")}},
  GR,TITLE,country,dates};
 })();
