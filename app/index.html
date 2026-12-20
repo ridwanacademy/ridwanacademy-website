@@ -251,7 +251,7 @@ Object.assign(I.en,{"ap_edit": "Attendance points", "ap_P": "Present (on time)",
 Object.assign(I.en,{"an_web": "Everyone + public website", "an_webOk": "Also shown on ridwanacademy.com"});Object.assign(I.fr,{"an_web": "Tout le monde + site public", "an_webOk": "Aussi affiché sur ridwanacademy.com"});Object.assign(I.ar,{"an_web": "الجميع + الموقع العام", "an_webOk": "يظهر أيضًا على ridwanacademy.com"});
 const t=k=>I[lang][k]??I.en[k]??k;
 // ---- new-version check: an old saved copy offers a one-tap update ----
-const BUILD="202612200315";
+const BUILD="202612200342";
 let UPD_AT=0;function checkUpdate(){if(Date.now()-UPD_AT<12e4)return;UPD_AT=Date.now();fetch("/app/?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(h=>{const m=h.match(/BUILD\s*=\s*"([^"]+)"/);if(m&&m[1]!==BUILD){let tried="";try{tried=sessionStorage.getItem("ra-upd")||""}catch(e){}
   if(tried!==m[1]&&!updBusy()){try{sessionStorage.setItem("ra-upd",m[1])}catch(e){}updNow();return}   // nobody is typing: update by itself
   if(!document.getElementById("updBar")){const b=document.createElement("button");b.id="updBar";b.className="updbar";b.textContent="🔄 "+t("upd_ready");b.onclick=()=>{b.textContent="⏳";updNow()};document.body.appendChild(b)}}}).catch(()=>{})}
@@ -329,7 +329,10 @@ async function firebaseLayer(){
  const [{initializeApp,deleteApp},A,F]=await Promise.all([import(B+"firebase-app.js"),import(B+"firebase-auth.js"),import(B+"firebase-firestore.js")]);
  const app=initializeApp(CFG),au=A.getAuth(app),db=F.getFirestore(app);
  const snap=d=>({...d.data(),id:d.id});
- api={observe:(q,cb,err)=>F.onSnapshot(q,{includeMetadataChanges:true},snapshots=>{if(!snapshots.metadata.fromCache&&!snapshots.metadata.hasPendingWrites)cb(snapshots.docs.map(snap))},err),list:async(c,w)=>{const ws=!w?[]:Array.isArray(w[0])?w:[w];const q=ws.length?F.query(F.collection(db,c),...ws.map(x=>F.where(x[0],x[1],x[2]))):F.collection(db,c);const ss=screenSync;const rows=(await F.getDocs(q)).docs.map(snap);
+ api={
+ serverStudent:async id=>{const d=await F.getDocFromServer(F.doc(db,"students",id));if(!d.exists())throw Error("missing");return snap(d)},
+ serverRows:async(c,k,v)=>(await F.getDocsFromServer(F.query(F.collection(db,c),F.where(k,"==",v)))).docs.map(snap),
+ observe:(q,cb,err)=>F.onSnapshot(q,{includeMetadataChanges:true},snapshots=>{if(!snapshots.metadata.fromCache&&!snapshots.metadata.hasPendingWrites)cb(snapshots.docs.map(snap))},err),list:async(c,w)=>{const ws=!w?[]:Array.isArray(w[0])?w:[w];const q=ws.length?F.query(F.collection(db,c),...ws.map(x=>F.where(x[0],x[1],x[2]))):F.collection(db,c);const ss=screenSync;const rows=(await (c==="lessons"?F.getDocsFromServer(q):F.getDocs(q))).docs.map(snap);
  if(ss&&ss===screenSync&&["children","myLearning","dash","myClasses","lsum","students","classes","progress"].includes(view)&&["lessons","students","trackers","pub","notes","scores","classes","fees","homework"].includes(c))watchRows(q,JSON.stringify([c,w]),rows);
  return rows},
   get:async(c,id,strict)=>{try{const d=await F.getDoc(F.doc(db,c,id));return d.exists()?snap(d):null}catch(e){if(strict)throw e;return null}},
@@ -543,7 +546,7 @@ const VIEWS={
   </div></div>`},
  async students(){const [st,CL]=await Promise.all([api.list("students"),api.list("classes").catch(()=>[])]);const cn=id=>(CL.find(c=>c.id===id)||{}).name||"";const hq=s=>CL.filter(c=>(c.studentIds||[]).includes(s.id)).map(c=>c.name).join(", ")||"~";const nmc=(a,b)=>a.name.localeCompare(b.name);
   st.sort(STU_SORT==="name"?nmc:STU_SORT==="halaqa"?(a,b)=>hq(a).localeCompare(hq(b),undefined,{numeric:true})||nmc(a,b):STU_SORT==="age"?(a,b)=>(+a.age||99)-(+b.age||99)||nmc(a,b):STU_SORT==="country"?(a,b)=>(a.country||"~").localeCompare(b.country||"~")||nmc(a,b):(a,b)=>(a.code||"~").localeCompare(b.code||"~")||nmc(a,b));const me=auth.user();const pend=st.filter(x=>x.code&&!x.login).length;
-  return head(t("students"),st.length+" "+t("nStudents"),`<div class="row">${me.role==="admin"?`<button class="btn l" data-act="importData">⬆️ ${t("importBtn")}</button>`:""}${me.role==="admin"&&pend?`<button class="btn g" data-act="createLogins">🔑 ${t("createLogins")} (${pend})</button>`:""}<button class="btn p" data-act="addStudent">＋ ${t("add")}</button></div>`)+searchBar(`<label class="row" style="gap:6px;margin:0;align-items:center;white-space:nowrap">${t("sortBy")}<select id="stuSort" style="margin:0;width:auto">${[["id","so_id"],["name","so_name"],["halaqa","so_halaqa"],["age","so_age"],["country","so_country"]].map(([k,l])=>[k,t(l)]).map(([k,l])=>`<option value="${k}" ${STU_SORT===k?"selected":""}>${esc(l)}</option>`).join("")}</select></label>`)+`<div class="grid">${st.map(s=>`<div class="card"><div class="between"><div><h3>${esc(s.name)}</h3>${s.nameAr?`<div class="muted" lang="ar">${esc(s.nameAr)}</div>`:""}<div class="muted">${[s.age,s.gender?t(s.gender==="girl"?"girl":"boy"):"",s.country].filter(Boolean).map(esc).join(" · ")}</div></div>${s.code?`<span class="chip" dir="ltr">🪪 ${esc(s.code)}</span>`:""}</div><p class="muted" style="margin:8px 0 4px">${esc(s.programs||"")}</p>${CL.length?`<div style="margin-bottom:4px">${CL.filter(c=>(c.studentIds||[]).includes(s.id)).map(c=>`<span class="chip">🕌 ${esc(c.name)}</span>`).join("")||`<span class="chip">⚠️ ${t("mv_none")}</span>`}</div>`:""}${(s.parentEmails||[]).length?`<div class="muted">✉️ ${esc(s.parentEmails.join(", "))}</div>`:""}<div class="row" style="margin-top:10px">${s.code?(s.login?`<span class="pill ok">${t("loginOn")}</span>${me.role==="admin"?`<button class="btn l s" data-act="resetLogin" data-id="${esc(s.id)}">🔑 ${t("newPw")}</button>`:""}`:me.role==="admin"?`<button class="btn g s" data-act="createLogin" data-id="${esc(s.id)}">🔑 ${t("createLogin")}</button>`:`<span class="pill">${t("noLogin")}</span>`):""}<button class="btn l s" data-act="weekReport" data-id="${esc(s.id)}">📄 ${t("wr_short")}</button><button class="btn l s" data-act="reportCard" data-id="${esc(s.id)}">🎓</button><button class="btn l s" data-act="editStudent" data-id="${esc(s.id)}">${t("edit")}</button>${me.role==="admin"?`<button class="btn l s" data-act="moveStudent" data-id="${esc(s.id)}">🔀 ${t("mv_btn")}</button>`:""}${delBtn("students",s.id)}</div></div>`).join("")||`<p class="empty">${t("none")}</p>`}</div>`},
+  return head(t("students"),st.length+" "+t("nStudents"),`<div class="row">${me.role==="admin"?`<button class="btn l" data-act="importData">⬆️ ${t("importBtn")}</button>`:""}${me.role==="admin"&&pend?`<button class="btn g" data-act="createLogins">🔑 ${t("createLogins")} (${pend})</button>`:""}<button class="btn p" data-act="addStudent">＋ ${t("add")}</button></div>`)+searchBar(`<label class="row" style="gap:6px;margin:0;align-items:center;white-space:nowrap">${t("sortBy")}<select id="stuSort" style="margin:0;width:auto">${[["id","so_id"],["name","so_name"],["halaqa","so_halaqa"],["age","so_age"],["country","so_country"]].map(([k,l])=>[k,t(l)]).map(([k,l])=>`<option value="${k}" ${STU_SORT===k?"selected":""}>${esc(l)}</option>`).join("")}</select></label>`)+`<div class="grid">${st.map(s=>`<div class="card"><div class="between"><div><h3>${esc(s.name)}</h3>${s.nameAr?`<div class="muted" lang="ar">${esc(s.nameAr)}</div>`:""}<div class="muted">${[s.age,s.gender?t(s.gender==="girl"?"girl":"boy"):"",s.country].filter(Boolean).map(esc).join(" · ")}</div></div>${s.code?`<span class="chip" dir="ltr">🪪 ${esc(s.code)}</span>`:""}</div><p class="muted" style="margin:8px 0 4px">${esc(s.programs||"")}</p>${CL.length?`<div style="margin-bottom:4px">${CL.filter(c=>(c.studentIds||[]).includes(s.id)).map(c=>`<span class="chip">🕌 ${esc(c.name)}</span>`).join("")||`<span class="chip">⚠️ ${t("mv_none")}</span>`}</div>`:""}${(s.parentEmails||[]).length?`<div class="muted">✉️ ${esc(s.parentEmails.join(", "))}</div>`:""}<div class="row" style="margin-top:10px">${s.code?(s.login?`<span class="pill ok">${t("loginOn")}</span>${me.role==="admin"?`<button class="btn l s" data-act="resetLogin" data-id="${esc(s.id)}">🔑 ${t("newPw")}</button>`:""}`:me.role==="admin"?`<button class="btn g s" data-act="createLogin" data-id="${esc(s.id)}">🔑 ${t("createLogin")}</button>`:`<span class="pill">${t("noLogin")}</span>`):""}<button class="btn l s" data-act="weekReport" data-id="${esc(s.id)}">📄 ${t("wr_short")}</button><button class="btn l s" data-act="reportCard" data-id="${esc(s.id)}">🎓</button><button class="btn l s" data-act="editStudent" data-id="${esc(s.id)}">${t("edit")}</button>${me.role==="admin"?`${api.serverRows?`<button class="btn l s" data-act="checkLessonLinks" data-id="${esc(s.id)}">${syncText("Lesson check","Vérifier les cours","التحقق من الدروس")}</button>`:""}<button class="btn l s" data-act="moveStudent" data-id="${esc(s.id)}">🔀 ${t("mv_btn")}</button>`:""}${delBtn("students",s.id)}</div></div>`).join("")||`<p class="empty">${t("none")}</p>`}</div>`},
  async classes(){const [cl,ST]=await Promise.all([api.list("classes"),api.list("students").catch(()=>[])]);const nm=id=>ST.find(x=>x.id===id)?.name||"";
   return head(t("classes"),"",`<div class="row"><button class="btn l" data-act="holidays">🏖 ${t("ho_h")}</button><button class="btn p" data-act="addClass">＋ ${t("add")}</button></div>`)+searchBar()+`<div class="grid">${cl.map(c=>classCard(c,`<div class="sec" style="margin-top:12px"><div class="muted">${t("roster")}</div>${(c.studentIds||[]).map(id=>nm(id)).filter(Boolean).map(n=>`<span class="chip">${esc(n)}</span>`).join("")||`<span class="muted">${t("none")}</span>`}</div><div class="row" style="margin-top:10px"><button class="btn l s" data-act="editClass" data-id="${esc(c.id)}">${t("edit")}</button>${delBtn("classes",c.id)}</div>`)).join("")||`<p class="empty">${t("none")}</p>`}</div>`},
  async teachers(){const [ts,iv,cl]=await Promise.all([teachers(),api.list("invites").catch(()=>[]),api.list("classes")]);const me=auth.user();
@@ -590,6 +593,7 @@ const VIEWS={
    return `<div class="sec"><h2>🧒 ${esc(s.name)} <span class="muted" style="font-size:14px;font-weight:400">· ${esc(s.programs||"")}</span></h2><div class="grid">
    ${famLights(LSN.filter(x=>x.sid===s.id),FM[s.id])}
    ${nextCard(myc,LSN.filter(x=>x.sid===s.id))}
+   ${(()=>{const L=LSN.filter(x=>x.sid===s.id).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);return L.length?`<div class="card"><h3>🕌 ${t("lx_recent")}</h3><div class="list">${L.map(d=>(SEEN_HOME&&d.date>isoOf(SEEN_HOME)?`<div class="newdot">🆕</div>`:"")+lsLine(d)).join("")}</div></div>`:""})()}
    ${myc.map(c=>classCard(c)).join("")}
    ${holBanner(myc.map(c=>c.id))}
    ${FM[s.id]?`<div class="card"><h3>📊 ${t("mk_monthRep")} · ${esc(monLabel(FM[s.id].m))}</h3><b style="font-size:30px;color:var(--ok)">${pc(FM[s.id].r.tot)}</b> <span class="muted">${FM[s.id].r.tot!=null?mkGrade(FM[s.id].r.tot)+" · "+esc(mkWord(FM[s.id].r.tot)):""}</span><div>⭐ ${FM[s.id].r.pts} ${t("mk_points")}</div><button class="btn l s" style="margin-top:8px" data-act="famRep" data-id="${esc(s.id)}">${t("open")}</button></div>`:""}
@@ -597,7 +601,7 @@ const VIEWS={
    ${TC[s.id]?`<div class="card"><h3>📖 ${t("trackTitle")}</h3>${TC[s.id]}<button class="btn l s" style="margin-top:10px" data-v="tracker" data-trs="${esc(s.id)}">${t("open")}</button></div>`:""}
    <div class="card"><h3>${t("attRate")}</h3><b style="font-size:34px;color:var(--ok)">${rate==null?"—":rate+"%"}</b><div class="muted">${recs.length} 🗓</div>${streakHtml(LSN.filter(x=>x.sid===s.id))}
    ${isStu?"":`<h3 style="margin-top:14px">${t("feesStatus")}</h3><div class="list">${fe.filter(f=>f.studentId===s.id).map(f=>`<div class="item"><span>${esc(monLabel(f.month))} · ${esc(f.amount)} ${esc(f.cur||"")}</span><span class="row" style="gap:6px"><span class="pill ${f.status==="paid"?"ok":"bad"}">${t(f.status)}</span>${f.status==="paid"&&f.receiptNo?`<button class="btn l s" data-rcpt="${esc(f.receiptNo)}">🧾</button>`:""}</span></div>`).join("")||`<span class="muted">${t("none")}</span>`}</div>`}</div>
-   ${(()=>{const L=LSN.filter(x=>x.sid===s.id).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);return L.length?`<div class="card"><h3>🕌 ${t("lx_recent")}</h3><div class="list">${L.map(d=>(SEEN_HOME&&d.date>isoOf(SEEN_HOME)?`<div class="newdot">🆕</div>`:"")+lsLine(d)).join("")}</div></div>`:""})()}
+
    <div class="card"><h3>${t("lastNotes")}</h3><div class="list">${no.filter(n=>n.studentId===s.id).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4).map(n=>`<div class="item"><div><span class="muted">${esc(n.date)} · ${esc(n.teacherName)}</span><div>${esc([n.lesson,n.memo].filter(Boolean).join(" — "))}</div><div class="muted">${esc(n.note)}</div></div>${n.grade?`<span class="pill ok">${esc(n.grade)}</span>`:""}</div>`).join("")||`<span class="muted">${t("none")}</span>`}</div></div>
    <div class="card"><h3>${t("homework")}</h3><div class="list">${cl.filter(p=>p.kind==="hw"&&p.sid===s.id).map(p=>p.data).map(h=>`<div class="item"><div>${esc(h.title)}<div class="muted">${t("dueDate")} ${esc(h.due)}</div></div>${safeUrl(h.link)?`<a class="btn l s" href="${esc(safeUrl(h.link))}" target="_blank" rel="noopener">${t("open")}</a>`:""}</div>`).join("")||`<span class="muted">${t("none")}</span>`}</div></div>
    ${ce.filter(c=>c.studentId===s.id).map(c=>`<div class="card"><div class="cert"><span class="muted">🏅 Ridwan Online Academy</span><b>${esc(c.studentName)}</b><div>${esc(c.award)}</div><div class="muted" style="margin-top:8px">${esc(c.date)} · <span dir="ltr">${esc(c.code)}</span></div></div><button class="btn g s" style="margin-top:10px" data-act="certPrint" data-id="${esc(c.code)}">🖨 ${t("ct_open")}</button></div>`).join("")}
@@ -628,9 +632,44 @@ async function rebuildLinks(){const api=SAFE_API;const [ts,us,cl,st]=await Promi
   for(const x of pubs)if(!want[x.id])await api.del("pub",x.id)}catch(e){console.warn("pub",e)}
  for(const r of tr){const s=st.find(x=>x.id===r.studentId);if(!s)continue;const tu=s.teacherUids||[],pe=viewers(s);if(!same(tu,r.teacherUids)||!same(pe,r.parentEmails))await api.update("trackers",r.id,{teacherUids:tu,parentEmails:pe})}}
 async function syncClassToStudents(){await rebuildLinks()}
-const viewers=s=>[...new Set([...(s.parentEmails||[]),...(s.studentEmail?[s.studentEmail]:[])])];
+const viewers=s=>[...new Set([...(s.parentEmails||[]),s.studentEmail].filter(Boolean).map(x=>x.trim().toLowerCase()).filter(Boolean))];
 const parentsOfStudents=async ids=>{const st=await api.list("students");return [...new Set(st.filter(s=>ids.includes(s.id)).flatMap(viewers))]};
+function profileLogin(s,input,code){
+ const email=(input||"").trim().toLowerCase();
+ if(email&&!isIdEmail(email))return email;
+ if(s?.login&&isIdEmail(s.studentEmail))return s.studentEmail.toLowerCase();
+ return code?code+ID_DOMAIN:"";
+}
+function linkState(student,accounts,lesson){
+ const em=(student.studentEmail||"").toLowerCase();
+ if(!em)return "missing";
+ if(student.login&&student.loginRev&&isIdEmail(em)&&em!==student.code+".r"+student.loginRev+ID_DOMAIN)return "reset";
+ if(accounts.filter(x=>x.role==="student"&&x.email?.toLowerCase()===em).length!==1)return "account";
+ if(!lesson)return "empty";
+ return (lesson.parentEmails||[]).includes(em)?"linked":"unlinked";
+}
+async function checkLessonLinks(id){
+ const u=auth.user();if(u?.role!=="admin"||!api.serverRows)return;
+ const title=syncText("Lesson check","Vérifier les cours","التحقق من الدروس");
+ const m=info(title,'<div data-result role="status">…</div>'),box=m.querySelector("[data-result]");
+ try{
+ const [s,lessons]=await Promise.all([api.serverStudent(id),api.serverRows("lessons","sid",id)]);
+ const accounts=s.studentEmail?await api.serverRows("users","email",s.studentEmail.toLowerCase()):[];
+ if(!m.isConnected||auth.user()?.uid!==u.uid)return;
+ const label={
+ missing:syncText("No student login linked","Aucun identifiant lié","لا يوجد حساب طالب مرتبط"),
+ reset:syncText("Profile differs from the reset login","Le profil ne correspond pas au compte réinitialisé","الحساب لا يطابق بيانات الدخول بعد إعادة التعيين"),
+ account:syncText("No unique matching student account","Aucun compte élève unique correspondant","تعذر تحديد حساب طالب مطابق"),
+ empty:syncText("No lessons for this student ID","Aucun cours pour cet identifiant","لا توجد دروس لهذا المعرّف"),
+ linked:syncText("Student login listed","Identifiant inclus","حساب الطالب مدرج"),
+ unlinked:syncText("Student login missing from lesson","Identifiant absent du cours","حساب الطالب غير مدرج في الدرس")};
+ lessons.sort((a,b)=>b.date.localeCompare(a.date));
+ box.innerHTML='<h3>'+esc(s.name)+' · '+esc(s.code||"")+'</h3><p>'+syncText("Server records across all classes and dates","Données du serveur, tous cours et dates confondus","سجلات الخادم لجميع الحلقات والتواريخ")+' · '+lessons.length+'</p>'+
+ (lessons.length?lessons.map(d=>'<div class="card" style="margin:8px 0"><b>'+esc(d.className||"")+'</b> · '+esc(d.by||d.teacherName||"")+lsLine(d)+'<strong>'+label[linkState(s,accounts,d)]+'</strong></div>').join(""):'<b>'+label[linkState(s,accounts,null)]+'</b>');
+ }catch(e){box.textContent=syncText("Server check failed","Échec de la vérification","تعذر التحقق من الخادم")+" · "+(e.code||"sync")}
+}
 const ACT={
+ checkLessonLinks,
  addStudent:()=>studentForm(),
  editStudent:async id=>studentForm(await api.get("students",id)),
  moveStudent:async id=>{if(auth.user().role!=="admin")return;const [s,cl]=await Promise.all([api.get("students",id),api.list("classes")]);const cur=cl.filter(c=>(c.studentIds||[]).includes(id));
@@ -689,7 +728,7 @@ async function importData(d,prog){const strip=o=>{const {id,...r}=o;return r};le
  await rebuildLinks()}
 function reportForm(r){const u=auth.user();form(r?t("editReport"):t("addReport"),[{k:"title",l:t("title"),req:1},{k:"period",l:t("period")},{k:"body",l:t("reportBody"),type:"area"}],async v=>{const o={title:v.title,period:v.period,body:v.body};r?await api.update("reports",r.id,o):await api.add("reports",{...o,date:isoDate(),created:new Date().toISOString(),authorUid:u.uid,authorName:u.name})},r||{})}
 function teacherForm(x){form(x?t("edit"):t("add"),[{k:"name",l:t("name"),req:1},{k:"nameAr",l:t("nameAr")},{k:"email",l:t("email"),type:"email"},{k:"whatsapp",l:t("whatsapp"),type:"tel"},{k:"tz",l:t("tzF"),type:"select",opts:[["",t("tzNone")],...[...new Set([...TZS,...(x?.tz?[x.tz]:[])])].map(z=>[z,z.replace(/_/g," ")])]}],async v=>{const o={name:v.name,nameAr:v.nameAr,email:(v.email||"").toLowerCase(),whatsapp:v.whatsapp,tz:v.tz};x?await api.update("teachers",x.id,o):await api.add("teachers",{...o,uid:""});await rebuildLinks()},x||{})}
-function studentForm(s){form(s?t("edit"):t("add"),[{k:"name",l:t("name"),req:1},{k:"age",l:t("age"),type:"number"},{k:"gender",l:t("gender"),type:"select",opts:[["boy",t("boy")],["girl",t("girl")]]},{k:"programs",l:t("programs")},{k:"code",l:t("studentId")},{k:"studentEmail",l:t("studentEmail"),type:"email"},{k:"parents",l:t("parentEmails")},{k:"parentWa",l:t("fx_parentWa"),type:"tel"},{k:"fee",l:t("fx_fee"),type:"number"},{k:"cur",l:t("fx_cur")}],async v=>{const code=/^\d{2}-\d{2}-\d{3}$/.test(normId(v.code))?normId(v.code):"";const o={name:v.name,age:v.age,gender:v.gender,programs:v.programs,code,studentEmail:((v.studentEmail&&!isIdEmail(v.studentEmail))?v.studentEmail:code?code+ID_DOMAIN:"").toLowerCase(),parentEmails:v.parents.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean),parentWa:v.parentWa||"",fee:v.fee||"",cur:v.cur||""};s?await api.update("students",s.id,o):await api.add("students",{...o,classIds:[],teacherUids:[]});
+function studentForm(s){form(s?t("edit"):t("add"),[{k:"name",l:t("name"),req:1},{k:"age",l:t("age"),type:"number"},{k:"gender",l:t("gender"),type:"select",opts:[["boy",t("boy")],["girl",t("girl")]]},{k:"programs",l:t("programs")},{k:"code",l:t("studentId")},{k:"studentEmail",l:t("studentEmail"),type:"email"},{k:"parents",l:t("parentEmails")},{k:"parentWa",l:t("fx_parentWa"),type:"tel"},{k:"fee",l:t("fx_fee"),type:"number"},{k:"cur",l:t("fx_cur")}],async v=>{const code=/^\d{2}-\d{2}-\d{3}$/.test(normId(v.code))?normId(v.code):"";const o={name:v.name,age:v.age,gender:v.gender,programs:v.programs,code,studentEmail:profileLogin(s,v.studentEmail,code),parentEmails:v.parents.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean),parentWa:v.parentWa||"",fee:v.fee||"",cur:v.cur||""};s?await api.update("students",s.id,o):await api.add("students",{...o,classIds:[],teacherUids:[]});
  if(auth.user().role==="admin"){const us=await api.list("users"),iv=await api.list("invites");const known=e=>us.some(x=>x.email===e)||iv.some(x=>x.id===e||x.email===e);let n=0;
   if(o.studentEmail&&!isIdEmail(o.studentEmail)&&!known(o.studentEmail)){await api.set("invites",o.studentEmail,{name:o.name,email:o.studentEmail,role:"student",perms:[]});n++}
   for(const pe of o.parentEmails)if(!known(pe)){await api.set("invites",pe,{name:(lang==="ar"?"ولي أمر ":"Parent of ")+o.name,email:pe,role:"parent",perms:[]});n++}
@@ -807,7 +846,7 @@ function lsFlush(){
 }
 window.addEventListener("beforeunload",e=>{if(LS.dirty.size||lessonSaving||trackerPending){e.preventDefault();e.returnValue=""}});
 async function writeLessons(){clearTimeout(LS.t);const ids=[...LS.dirty];LS.dirty.clear();if(!ids.length)return true;if(!LS.cls){ids.forEach(i=>LS.dirty.add(i));return false}let partial=false;const u=auth.user(),c=LS.cls,date=LS.date,tu=c.teacherUid||u.uid;const el=()=>document.getElementById("lsave");
- try{for(const sid of ids){const s=LS.stu[sid],r=LS.recs[sid];if(!s||!r)throw Error("Missing student");const id=`${c.id}_${date}_${sid}`;
+ try{for(const sid of ids){const r=LS.recs[sid],s=api.serverStudent?await api.serverStudent(sid):LS.stu[sid];if(!s||!r||s.id!==sid)throw Error("Missing student");const id=`${c.id}_${date}_${sid}`;
    const doc={classId:c.id,className:c.name,date,sid,studentName:s.name,teacherUid:tu,teacherName:c.teacherName||u.name,parentEmails:viewers(s),att:r.att||"",n:r.n||{},v:r.v||{},q:r.q||{},c:r.c||"",note:LS.note||"",by:u.name};
    await api.set("lessons",id,doc);const i=LS.hist.findIndex(d=>d.id===id);if(i>=0)LS.hist[i]={...doc,id};else LS.hist.push({...doc,id});
    try{await lsTracker(s,r)}catch(e){partial=true;console.warn("tracker",e)}}
