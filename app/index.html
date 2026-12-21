@@ -290,7 +290,7 @@ Object.assign(I.ar,{"an_web": "الجميع + الموقع العام", "an_webO
  "pc_btn":"بطاقة التقدّم","pc_title":"بطاقة تقدّم الطالب","pc_week":"آخر ٧ أيام","pc_month":"هذا الشهر","pc_png":"حفظ كصورة (PNG)","pc_ayahs":"الآيات","pc_latest":"آخر درس","pc_quran":"حفظ القرآن الكريم","pc_done":"تم حفظ الصورة"});
 const t=k=>I[lang][k]??I.en[k]??k;
 // ---- new-version check: an old saved copy offers a one-tap update ----
-const BUILD="202612211420";
+const BUILD="20261221.2";
 let UPD_AT=0;function checkUpdate(){if(Date.now()-UPD_AT<12e4)return;UPD_AT=Date.now();fetch("/app/?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(h=>{const m=h.match(/BUILD\s*=\s*"([^"]+)"/);if(m&&m[1]!==BUILD){let tried="";try{tried=sessionStorage.getItem("ra-upd")||""}catch(e){}
   if(tried!==m[1]&&!updBusy()){try{sessionStorage.setItem("ra-upd",m[1])}catch(e){}updNow();return}   // nobody is typing: update by itself
   if(!document.getElementById("updBar")){const b=document.createElement("button");b.id="updBar";b.className="updbar";b.textContent="🔄 "+t("upd_ready");b.onclick=()=>{b.textContent="⏳";updNow()};document.body.appendChild(b)}}}).catch(()=>{})}
