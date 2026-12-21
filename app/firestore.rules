@@ -136,6 +136,22 @@ service cloud.firestore {
       allow read: if canSee('fees') || isParentOf(resource.data) || (isTeacher() && tSee('fees') && request.auth.uid in resource.data.teacherUids);
       allow write: if canFees();
     }
+    function listeningCert(code,d) {
+      let a = get(/databases/$(db)/documents/listening/$(d.listeningId)).data;
+      return code == 'RA-L-' + d.listeningId && d.code == code && isTeacher()
+        && a.examiner == request.auth.uid && a.state == 'scheduled'
+        && getAfter(/databases/$(db)/documents/listening/$(d.listeningId)).data.state == 'passed'
+        && d.studentId == a.sid && d.studentName == a.studentName && d.title == a.title
+        && d.titleAr == a.titleAr && d.award == a.title && d.kind == a.kind
+        && d.nominator == a.by && d.teacherUid == a.examiner && d.teacherName == a.examinerName
+        && d.className == a.className && d.parentEmails == [a.studentEmail]
+        && d.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && d.keys().hasOnly(['code','listeningId','studentId','studentName','title','titleAr','award','kind','nominator','teacherUid','teacherName','className','parentEmails','date']);
+    }
+    match /shahada/{code} {
+      allow create: if hasUser() && 'listeningId' in request.resource.data && listeningCert(code,request.resource.data);
+      allow read: if isAdmin();
+    }
     match /certificates/{code} {
       allow read: if canSee('certs') || isParentOf(resource.data);
       allow write: if can('certs');
@@ -240,16 +256,56 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
     // ---------- nominations: teacher → Principal → Proprietor; approval issues a certificate + Hall of Fame entry ----------
+    // Listening appointments and examiner directory
+    match /examRoster/{id} {
+      allow read: if isStaff() || isTeacher();
+      allow write: if isAdmin();
+    }
+    match /listening/{id} {
+      function validBooking(d) {
+        let s = get(/databases/$(db)/documents/students/$(d.sid)).data;
+        let c = get(/databases/$(db)/documents/classes/$(d.classId)).data;
+        let e = get(/databases/$(db)/documents/users/$(d.examiner)).data;
+        return (canSee('students') || (isTeacher() && c.teacherUid == request.auth.uid))
+          && d.sid in c.studentIds && d.studentName == s.name && d.className == c.name
+          && d.studentEmail != '' && d.studentEmail == s.studentEmail.lower()
+          && e.role in ['teacher','principal'] && d.examinerName == e.name
+          && d.kind in ['juz','book','level','semester','other']
+          && (d.kind != 'juz' || (d.juz is int && d.juz >= 1 && d.juz <= 30))
+          && d.title.size() > 0 && shortStr(d,'title',120) && shortStr(d,'titleAr',120)
+          && shortStr(d,'note',300) && d.at is int && d.at > request.time.toMillis();
+      }
+      function change(d, old) {
+        let keys = d.diff(old).affectedKeys();
+        let assigned = isTeacher() && old.examiner == request.auth.uid;
+        let manager = canSee('students') || (isTeacher() && old.by == request.auth.uid && ownClass(old));
+        return old.state in ['scheduled','practice'] && (
+          ((manager || assigned) && keys.hasOnly(['state','at']) && d.state == 'scheduled'
+            && d.at is int && d.at > request.time.toMillis())
+          || (old.by == request.auth.uid && manager && keys.hasOnly(['state']) && d.state == 'cancelled')
+          || (assigned && old.state == 'scheduled' && request.time.toMillis() >= old.at
+            && keys.hasOnly(['state','feedback','heard']) && d.heard == request.time
+            && shortStr(d,'feedback',300) && ((d.state == 'practice' && d.feedback.size() > 0)
+            || (d.state == 'passed' && !exists(/databases/$(db)/documents/shahada/$('RA-L-' + id))
+              && getAfter(/databases/$(db)/documents/shahada/$('RA-L-' + id)).data.listeningId == id))));
+      }
+      allow read: if isStaff() || (isTeacher() && (resource.data.examiner == request.auth.uid || resource.data.by == request.auth.uid))
+        || (hasUser() && me().role == 'student' && resource.data.studentEmail == myEmail());
+      allow create: if hasUser() && request.resource.data.by == request.auth.uid
+        && request.resource.data.keys().hasOnly(['by','classId','className','sid','studentName','studentEmail','examiner','examinerName','kind','juz','title','titleAr','note','state','at'])
+        && request.resource.data.state == 'scheduled' && validBooking(request.resource.data);
+      allow update: if hasUser() && change(request.resource.data,resource.data);
+    }
     match /noms/{id} {
       allow read: if isStaff() || (isTeacher() && resource.data.teacherUid == request.auth.uid);
       allow create: if hasUser() && request.resource.data.status == 'pending' && request.resource.data.by == request.auth.uid
-        && (isStaff() || (isTeacher() && request.resource.data.teacherUid == request.auth.uid && ownClass(request.resource.data)))
+        && ((request.resource.data.kind == 'sotm' && (isStaff() || (isTeacher() && request.resource.data.teacherUid == request.auth.uid && ownClass(request.resource.data)))))
         && shortStr(request.resource.data, 'title', 120) && shortStr(request.resource.data, 'note', 300);
       allow update: if isAdmin() || (hasUser() && me().role == 'principal' && resource.data.status == 'pending'
         && request.resource.data.status in ['p_ok', 'rejected'] && request.resource.data.pBy == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'pBy', 'pName', 'pAt', 'pNote'])
         && shortStr(request.resource.data, 'pNote', 200));
-      allow delete: if isAdmin() || (signedIn() && resource.data.by == request.auth.uid && resource.data.status == 'pending');
+      allow delete: if isAdmin() || (signedIn() && resource.data.kind == 'sotm' && resource.data.by == request.auth.uid && resource.data.status == 'pending');
     }
     match /hof/{id} {
       allow read: if hasUser();          // platform only — never public
