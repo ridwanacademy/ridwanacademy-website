@@ -29,7 +29,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 .nb{display:inline-block;min-width:18px;background:#c0392b;color:#fff;border-radius:10px;font-size:11px;line-height:18px;padding:0 5px;margin-inline-start:4px;text-align:center;font-weight:700}nav.tabs button{position:relative}
-.raBuild{font:500 12px/1.45 system-ui,sans-serif;text-align:center;color:var(--muted,#536b60);padding:6px 10px}.raBuild a{color:inherit;font-weight:700;text-decoration:underline}.raBuild span{white-space:nowrap}.updbar{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:22;border:0;border-radius:999px;background:#0f4d32;color:#fff;font-weight:700;padding:10px 18px;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer;font-size:14px;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.raBuild{font:500 12px/1.45 system-ui,sans-serif;text-align:center;color:var(--muted,#536b60);padding:6px 10px}.raBuild a{color:inherit;font-weight:700;text-decoration:underline}.raBuild span{white-space:nowrap}.updbar{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:22;border:0;border-radius:999px;background:#0f4d32;color:#fff;font-weight:700;padding:10px 18px;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer;font-size:14px;max-width:92vw;white-space:normal;line-height:1.4}
 @media(min-width:900px){.updbar{bottom:24px}}
 .msheet{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;animation:fd .15s}
 .mpanel{background:var(--card);width:100%;border-radius:18px 18px 0 0;padding:8px 12px calc(76px + env(safe-area-inset-bottom));max-height:80vh;overflow:auto}
@@ -308,7 +308,7 @@ Object.assign(I.ar,{"an_web": "الجميع + الموقع العام", "an_webO
  "pc_btn":"بطاقة التقدّم","pc_title":"بطاقة تقدّم الطالب","pc_week":"آخر ٧ أيام","pc_month":"هذا الشهر","pc_png":"حفظ كصورة (PNG)","pc_ayahs":"الآيات","pc_latest":"آخر درس","pc_quran":"حفظ القرآن الكريم","pc_done":"تم حفظ الصورة"});
 const t=k=>I[lang][k]??I.en[k]??k;
 // ---- new-version check: an old saved copy offers a one-tap update ----
-const BUILD="20261221.5";
+const BUILD="20261221.6";
 const platformHome="https://ridwanacademy-website.pages.dev/app/";
 const fixedRelease=/^[a-f0-9]{8}\.ridwanacademy-website\.pages\.dev$/i.test(location.hostname);
 const upText=(en,fr,ar)=>lang==="ar"?ar:lang==="fr"?fr:en;
@@ -326,9 +326,28 @@ function updBusy(){
  x.type==="radio"||x.type==="checkbox"?x.checked!==x.defaultChecked:x.value!==x.defaultValue||x.type==="password"&&!!x.value))
 }
 const saveHint=()=>upText("Finish editing and save before refreshing.","Terminez et enregistrez avant d’actualiser.","أكمل التعديل واحفظ قبل التحديث.");
+let retryTimer,failedChecks=0;
+function reportCheck(ok){
+ clearTimeout(retryTimer);
+ if(ok){
+  failedChecks=0;
+  document.getElementById("retryBuild")?.remove();
+  return true
+ }
+ failedChecks++;
+ if(!newBuild && !document.getElementById("retryBuild")){
+  const b=document.createElement("button");
+  b.id="retryBuild";b.className="updbar";b.type="button";
+  b.textContent=upText("Update check failed. Retrying automatically. Tap to retry now.","Vérification impossible. Nouvel essai automatique. Touchez pour réessayer.","تعذر التحقق من التحديث. سنعيد المحاولة تلقائيًا. اضغط للمحاولة الآن.");
+  b.onclick=()=>checkUpdate(true);
+  document.body.appendChild(b)
+ }
+ if(failedChecks<=2)retryTimer=setTimeout(foregroundCheck,failedChecks===1?4000:10000);
+ return false
+}
 function offerRelease(){
  if(document.getElementById("updBar"))return;
- const b=document.createElement("button");b.id="updBar";b.className="updbar";b.textContent="🔄 "+t("upd_ready");
+ const b=document.createElement("button");b.id="updBar";b.className="updbar";b.textContent="🔄 "+newBuild+" · "+t("upd_ready");
  b.onclick=()=>{if(updBusy())return toast(saveHint());checkUpdate(true).then(ok=>{if(!ok)toast(checkFailed())})};
  document.body.appendChild(b)
 }
@@ -345,21 +364,31 @@ function openRelease(manual){
 function checkFailed(){return upText("Could not check the version. Check your connection.","Version non vérifiée. Vérifiez la connexion.","تعذر التحقق من الإصدار. تحقق من الاتصال.")}
 function checkUpdate(manual=false){
  if(releaseCheck)return releaseCheck.then(ok=>{if(ok&&manual)openRelease(true);return ok});
- const ac=new AbortController(),timeout=setTimeout(()=>ac.abort(),9000);
- // Query bypasses the offline worker. Conditional GET avoids downloading the app again when unchanged.
+ const ac=new AbortController(),timeout=setTimeout(()=>ac.abort(),20000);
  releaseCheck=(async()=>{
- const headers=releaseTag&&!manual?{"If-None-Match":releaseTag}:{};
- const r=await fetch("/app/?release-check=1",{cache:"no-store",headers,signal:ac.signal});
- if(r.status!==304){
- if(!r.ok)return false;
- const html=await r.text(),m=html.match(/const BUILD\s*=\s*"([\w.-]+)"/);
- if(!m)return false;
- releaseTag=r.headers.get("etag")||"";
- newBuild=m[1]===BUILD?"":m[1];
- if(!newBuild)document.getElementById("updBar")?.remove()
+ const retry=manual||failedChecks>0;
+ const headers=releaseTag&&!retry?{"If-None-Match":releaseTag}:{};
+ const r=await fetch("/app/?release-check=1"+(retry?"&retry="+Date.now():""),{cache:"no-store",headers,signal:ac.signal});
+ if(r.status===304){if(!headers["If-None-Match"])return false}
+ else{
+  if(!r.ok)return false;
+  const html=await r.text(),m=html.match(/const BUILD\s*=\s*"([\w.-]+)"/);
+  if(!m||!html.trimEnd().endsWith("</html>"))return false;
+  releaseTag=r.headers.get("etag")||"";
+  if(newBuild!==m[1])document.getElementById("updBar")?.remove();
+  newBuild=m[1]===BUILD?"":m[1];
+  if(newBuild){
+   // Keep one complete same-origin page for the next navigation on slow networks.
+   try{
+    const stage=await caches.open("ridwan-release");
+    const cleanHeaders=new Headers(r.headers);
+    for(const h of ["content-encoding","content-length","transfer-encoding"])cleanHeaders.delete(h);
+    await stage.put("/app/?staged=1",new Response(html,{headers:cleanHeaders}));
+   }catch{} // Storage may be unavailable. Normal navigation still works.
+  }
  }
  if(newBuild)openRelease(manual);return true
- })().catch(()=>false).finally(()=>{clearTimeout(timeout);releaseCheck=null});
+ })().catch(()=>false).then(reportCheck).finally(()=>{clearTimeout(timeout);releaseCheck=null});
  return releaseCheck
 }
 function foregroundCheck(){if(document.visibilityState==="visible"&&!navigating)checkUpdate()}
