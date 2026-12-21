@@ -29,7 +29,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 .nb{display:inline-block;min-width:18px;background:#c0392b;color:#fff;border-radius:10px;font-size:11px;line-height:18px;padding:0 5px;margin-inline-start:4px;text-align:center;font-weight:700}nav.tabs button{position:relative}
-.updbar{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:22;border:0;border-radius:999px;background:#0f4d32;color:#fff;font-weight:700;padding:10px 18px;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer;font-size:14px;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.raBuild{font:500 12px/1.45 system-ui,sans-serif;text-align:center;color:var(--muted,#536b60);padding:6px 10px}.raBuild a{color:inherit;font-weight:700;text-decoration:underline}.raBuild span{white-space:nowrap}.updbar{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:22;border:0;border-radius:999px;background:#0f4d32;color:#fff;font-weight:700;padding:10px 18px;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer;font-size:14px;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(min-width:900px){.updbar{bottom:24px}}
 .msheet{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;animation:fd .15s}
 .mpanel{background:var(--card);width:100%;border-radius:18px 18px 0 0;padding:8px 12px calc(76px + env(safe-area-inset-bottom));max-height:80vh;overflow:auto}
@@ -292,13 +292,69 @@ Object.assign(I.ar,{"an_web": "الجميع + الموقع العام", "an_webO
  "pc_btn":"بطاقة التقدّم","pc_title":"بطاقة تقدّم الطالب","pc_week":"آخر ٧ أيام","pc_month":"هذا الشهر","pc_png":"حفظ كصورة (PNG)","pc_ayahs":"الآيات","pc_latest":"آخر درس","pc_quran":"حفظ القرآن الكريم","pc_done":"تم حفظ الصورة"});
 const t=k=>I[lang][k]??I.en[k]??k;
 // ---- new-version check: an old saved copy offers a one-tap update ----
-const BUILD="20261221.3";
-let UPD_AT=0;function checkUpdate(){if(Date.now()-UPD_AT<12e4)return;UPD_AT=Date.now();fetch("/app/?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(h=>{const m=h.match(/BUILD\s*=\s*"([^"]+)"/);if(m&&m[1]!==BUILD){let tried="";try{tried=sessionStorage.getItem("ra-upd")||""}catch(e){}
-  if(tried!==m[1]&&!updBusy()){try{sessionStorage.setItem("ra-upd",m[1])}catch(e){}updNow();return}   // nobody is typing: update by itself
-  if(!document.getElementById("updBar")){const b=document.createElement("button");b.id="updBar";b.className="updbar";b.textContent="🔄 "+t("upd_ready");b.onclick=()=>{b.textContent="⏳";updNow()};document.body.appendChild(b)}}}).catch(()=>{})}
-function updBusy(){const a=document.activeElement;return !!(document.querySelector(".modal,.msheet")||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||(()=>{try{return LS.dirty.size}catch(e){return 0}})())}
-async function updNow(){try{if(window.caches)for(const k of await caches.keys())await caches.delete(k);const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch(e){}location.reload()}
-setTimeout(checkUpdate,4000);setInterval(()=>{if(document.visibilityState==="visible")checkUpdate()},18e4);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkUpdate()});
+const BUILD="20261221.4";
+const platformHome="https://ridwanacademy-website.pages.dev/app/";
+const fixedRelease=/^[a-f0-9]{8}\.ridwanacademy-website\.pages\.dev$/i.test(location.hostname);
+const upText=(en,fr,ar)=>lang==="ar"?ar:lang==="fr"?fr:en;
+function versionLine(){
+ const label=upText("Version","Version","الإصدار");
+ return '<div class="raBuild"><span dir="ltr">'+label+' '+BUILD+'</span>'+(fixedRelease?' · <a href="'+platformHome+'" target="_blank" rel="noopener">'+upText("Open the permanent platform for updates","Ouvrir la plateforme permanente pour les mises à jour","افتح رابط المنصة الدائم للتحديثات")+'</a>':"")+'</div>'
+}
+let releaseCheck=null,releaseTag="",newBuild="",navigating=false,writes=0,trackerFailed=false;
+function updBusy(){
+ const a=document.activeElement;
+ return !!(writes||trackerFailed||LS.dirty.size||LS.flushing||TR.timer||TR.pending||
+ document.querySelector(".modal,.msheet,#raPrint,[contenteditable=true],form:focus-within")||
+ a?.matches("input,textarea,select")||
+ [...document.querySelectorAll("textarea,input:not([type=hidden]):not([type=button]):not([type=submit]):not([type=search]):not(#lnote):not(#rollFrom):not(#rollTo)")].some(x=>
+ x.type==="radio"||x.type==="checkbox"?x.checked!==x.defaultChecked:x.value!==x.defaultValue||x.type==="password"&&!!x.value))
+}
+const saveHint=()=>upText("Finish editing and save before refreshing.","Terminez et enregistrez avant d’actualiser.","أكمل التعديل واحفظ قبل التحديث.");
+function offerRelease(){
+ if(document.getElementById("updBar"))return;
+ const b=document.createElement("button");b.id="updBar";b.className="updbar";b.textContent="🔄 "+t("upd_ready");
+ b.onclick=()=>{if(updBusy())return toast(saveHint());checkUpdate(true).then(ok=>{if(!ok)toast(checkFailed())})};
+ document.body.appendChild(b)
+}
+function openRelease(manual){
+ if(!newBuild||navigating)return;
+ if(updBusy()||document.visibilityState!=="visible"){offerRelease();return}
+ const url=new URL(location.href);
+ if(!manual&&url.searchParams.get("raVersion")===newBuild){offerRelease();return}
+ if(!manual&&document.querySelector("#updBar"))return;
+ url.searchParams.set("raVersion",newBuild);
+ if(manual)url.searchParams.set("raRetry",String(Date.now()));
+ navigating=true;location.replace(url.href)
+}
+function checkFailed(){return upText("Could not check the version. Check your connection.","Version non vérifiée. Vérifiez la connexion.","تعذر التحقق من الإصدار. تحقق من الاتصال.")}
+function checkUpdate(manual=false){
+ if(releaseCheck)return releaseCheck.then(ok=>{if(ok&&manual)openRelease(true);return ok});
+ const ac=new AbortController(),timeout=setTimeout(()=>ac.abort(),9000);
+ // Query bypasses the offline worker. Conditional GET avoids downloading the app again when unchanged.
+ releaseCheck=(async()=>{
+ const headers=releaseTag&&!manual?{"If-None-Match":releaseTag}:{};
+ const r=await fetch("/app/?release-check=1",{cache:"no-store",headers,signal:ac.signal});
+ if(r.status!==304){
+ if(!r.ok)return false;
+ const html=await r.text(),m=html.match(/const BUILD\s*=\s*"([\w.-]+)"/);
+ if(!m)return false;
+ releaseTag=r.headers.get("etag")||"";
+ newBuild=m[1]===BUILD?"":m[1];
+ if(!newBuild)document.getElementById("updBar")?.remove()
+ }
+ if(newBuild)openRelease(manual);return true
+ })().catch(()=>false).finally(()=>{clearTimeout(timeout);releaseCheck=null});
+ return releaseCheck
+}
+function foregroundCheck(){if(document.visibilityState==="visible"&&!navigating)checkUpdate()}
+setTimeout(foregroundCheck,1200);
+setInterval(foregroundCheck,30000);
+document.addEventListener("visibilitychange",foregroundCheck);
+window.addEventListener("online",foregroundCheck);
+window.addEventListener("pageshow",e=>{if(e.persisted){navigating=false;foregroundCheck()}});
+if(new URL(location.href).searchParams.get("raVersion")===BUILD){
+ const url=new URL(location.href);url.searchParams.delete("raVersion");url.searchParams.delete("raRetry");history.replaceState(history.state,"",url.href)
+}
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl=u=>/^https:\/\//i.test(u||"")?u:"";
 const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
@@ -495,7 +551,7 @@ function loginView(signup=false){
   <label>${t("password")}<input name="pw" type="password" required autocomplete="${signup?"new-password":"current-password"}" dir="ltr"></label>
   <div class="err" id="lerr" role="alert"></div>
   <button class="btn p">${signup?t("signup"):t("login")}</button>
-  <button type="button" class="btn l" id="swap">${signup?t("haveAcc"):t("signup")}</button>${signup?"":`<p style="text-align:center;margin:10px 0 0"><a href="#" id="forgot" style="font-size:14px">${t("pw_forgot")}</a></p>`}<p class="muted" style="font-size:13px;margin:10px 0 0;text-align:center"><a href="/privacy" target="_blank" rel="noopener">🔒 ${t("privacyL")}</a></p>
+  <button type="button" class="btn l" id="swap">${signup?t("haveAcc"):t("signup")}</button>${signup?"":`<p style="text-align:center;margin:10px 0 0"><a href="#" id="forgot" style="font-size:14px">${t("pw_forgot")}</a></p>`}<p class="muted" style="font-size:13px;margin:10px 0 0;text-align:center"><a href="/privacy" target="_blank" rel="noopener">🔒 ${t("privacyL")}</a></p>${versionLine()}
   ${MODE==="demo"?`<div class="demo"><b>${t("demoTitle")}</b><div class="row"><button type="button" class="btn g s" data-demo="admin@demo.ridwan">${t("asAdmin")}</button><button type="button" class="btn g s" data-demo="principal@demo.ridwan">${t("asPrincipal")}</button><button type="button" class="btn g s" data-demo="diallo@demo.ridwan">${t("asTeacher")}</button><button type="button" class="btn g s" data-demo="parent@demo.ridwan">${t("asParent")}</button><button type="button" class="btn g s" data-demo="ibrahim@demo.ridwan">${t("asStudent")}</button></div></div>`:""}
  </form></div>`;
  const lf=document.getElementById("lf");
@@ -518,7 +574,7 @@ const syncClock=()=>new Date(LAST_SYNC).toLocaleTimeString(lang==="ar"?"ar":lang
 async function render(){
  if(auth.user()&&(LS.dirty.size||LS.flushing)&&!await lsFlush())return;
  document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
- stopChat();stopLive();const u=auth.user();if(!u)document.getElementById("raPrint")?.dismiss?.();document.body.classList.toggle("ro",isRO(u,view));if(!u){loginView();return}
+ stopChat();stopLive();const u=auth.user();if(!u){document.getElementById("raPrint")?.dismiss?.();trackerFailed=false;clearTimeout(TR.timer);TR.timer=null;TR.pending=null}document.body.classList.toggle("ro",isRO(u,view));if(!u){loginView();return}
  if(NEXT==="library"){NEXT="";history.replaceState(null,"",location.pathname);location.replace("/library/");return}
  if(/^#nominate=/.test(location.hash)&&["admin","principal","teacher"].includes(u.role)){const [sid,kind,title]=decodeURIComponent(location.hash.slice(10)).split("|");history.replaceState(null,"",location.pathname);view="noms";setTimeout(()=>ACT.nominate(sid,{kind:kind||"book",title:title||""}),600)}
  if(u.role==="admin"&&!u._linked){u._linked=1;setTimeout(()=>rebuildLinks().then(()=>purgeOld()).catch(e=>console.warn("sync",e)),1500)}   // background: dashboard shows at once
@@ -526,12 +582,25 @@ async function render(){
  if((u.role==="admin"||u.role==="principal")&&u.teaches===undefined){try{u.teaches=(await api.list("classes",["teacherUid","==",u.uid])).length>0}catch(e){u.teaches=false}}
  const nav=navFor(u);if(!view||!nav.some(n=>n[0]===view))view=nav[0][0];
  app.innerHTML=`<header class="top"><img src="../assets/logo-64.png" alt=""><div><b>${t("appName")}</b><small>${t("platform")}</small></div><span class="sp"></span><span id="instSlot">${installBtn()}</span>${langBtns()}<button class="out" id="refBtn" title="${esc(t("rf_btn"))}" aria-label="${esc(t("rf_btn"))}">🔄</button>${u.role!=="student"?`<button class="out" id="gsBtn" title="${esc(t("gs_title"))}" aria-label="${esc(t("gs_title"))}">🔍</button>`:""}${isIdEmail(u.email)?"":`<button class="out" id="pwBtn" title="${esc(t("pw_change"))}">🔑</button>`}<button class="out" id="out">${t("logout")}</button></header>
- <div class="layout"><nav class="side"><div class="who"><b>${esc(u.name)}</b>${isIdEmail(u.email)?"ID "+esc(u.email.split("@")[0].split(".")[0]):esc(u.email)}<br><span class="role">${t(u.role)}</span></div>${nav.map(([k,i])=>`<button data-v="${k}" ${k===view?'aria-current="page"':""}><span>${i}</span>${t(k)}</button>`).join("")}</nav>
+ ${versionLine()}<div class="layout"><nav class="side"><div class="who"><b>${esc(u.name)}</b>${isIdEmail(u.email)?"ID "+esc(u.email.split("@")[0].split(".")[0]):esc(u.email)}<br><span class="role">${t(u.role)}</span></div>${nav.map(([k,i])=>`<button data-v="${k}" ${k===view?'aria-current="page"':""}><span>${i}</span>${t(k)}</button>`).join("")}</nav>
  <main id="main"><div class="empty">…</div></main></div>
  <nav class="tabs">${(([pri,rest])=>pri.map(([k,i])=>`<button data-v="${k}" ${k===view?'aria-current="page"':""}><span class="ic">${i}</span>${t(k)}</button>`).join("")+(rest.length?`<button id="moreBtn" ${rest.some(n=>n[0]===view)?'aria-current="page"':""}><span class="ic">${(rest.find(n=>n[0]===view)||[])[1]||"☰"}</span>${rest.some(n=>n[0]===view)?t(view):t("more")}</button>`:""))(splitNav(nav))}</nav>`;
  document.getElementById("moreBtn")?.addEventListener("click",()=>{const o=document.querySelector(".msheet");if(o)o.remove();else moreSheet()});
  document.getElementById("out").onclick=async()=>{await auth.signOut();render()};
- const rfB=document.getElementById("refBtn");if(rfB)rfB.onclick=async()=>{rfB.disabled=true;rfB.innerHTML='<span class="spin">🔄</span>';try{if((LS.dirty.size||LS.flushing)&&!await lsFlush()){rfB.disabled=false;rfB.textContent="↻";return}if(TR.timer)await saveTracker()}catch(e){}api.clearCache&&api.clearCache();HOL=null;MKS=null;LS.trk={};LS.grd={};LAST_SYNC=Date.now();await render();toast("🔄 "+t("rf_done"))};
+ const rfB=document.getElementById("refBtn");if(rfB)rfB.onclick=async()=>{
+ rfB.disabled=true;rfB.innerHTML='<span class="spin">🔄</span>';
+ try{
+ if((LS.dirty.size||LS.flushing)&&!await lsFlush())return;
+ if(TR.timer||trackerFailed&&TR.pending&&TR.pending.s?.id===TR.student?.id)await saveTracker();
+ if(updBusy())return toast(saveHint());
+ const ok=await checkUpdate(true);
+ if(navigating||!rfB.isConnected)return;
+ if(updBusy())return toast(saveHint());
+ if(!navigator.onLine)return toast(checkFailed());
+ api.clearCache?.();HOL=null;MKS=null;LS.trk={};LS.grd={};LAST_SYNC=Date.now();await render();
+ toast(!ok?checkFailed():fixedRelease?upText("Use the permanent link for new versions.","Utilisez le lien permanent.","استخدم الرابط الدائم للإصدارات الجديدة."):"🔄 "+t("rf_done")+" · "+BUILD)
+ }catch(e){toast("⚠ "+e.message)}finally{rfB.disabled=false;rfB.textContent="🔄"}
+ };
  const gsB=document.getElementById("gsBtn");if(gsB)gsB.onclick=()=>gSearch(u);
  if(window._q){const qv=window._q;window._q="";setTimeout(()=>{const qi=document.getElementById("q");if(qi){qi.value=qv;applySearch()}},400)}
  const pwB=document.getElementById("pwBtn");if(pwB)pwB.onclick=()=>{const m=info("🔑 "+t("pw_change"),`<label>${t("pw_old")}<input id="pwO" type="password" autocomplete="current-password" dir="ltr"></label><label>${t("pw_new")}<input id="pwN" type="password" autocomplete="new-password" dir="ltr" minlength="8"></label><label>${t("pw_new2")}<input id="pwN2" type="password" autocomplete="new-password" dir="ltr"></label><p class="muted" style="font-size:13px">${t("pw_rule")}</p><div class="err" id="pwErr" role="alert"></div>`,`<button type="button" class="btn p" id="pwGo">${t("save")}</button>`);
@@ -1061,7 +1130,7 @@ async function showReceipt(rno){const u=auth.user();let fs=[];try{fs=(await feeL
  m.querySelector("#rCopy").onclick=async()=>{try{await navigator.clipboard.writeText(cur);toast(t("copied"))}catch(e){}};
  m.querySelector("#rPrint").onclick=()=>{const w=popDoc();if(!w){window.print();return}w.document.write(`<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${esc(fs[0].receiptNo)}</title><style>body{font-family:system-ui,sans-serif;margin:24px}.rcpt{border:2px solid #0f4d32;border-radius:14px;padding:20px;max-width:640px;margin:auto}.rcpt h3{margin:0}.rcpt table{width:100%;border-collapse:collapse;margin-top:12px}.rcpt td{padding:6px 2px;border-bottom:1px dashed #ccc}.rcpt td:first-child{color:#555;width:38%}</style></head><body>${html.replace('/assets/logo-192.png',location.origin+'/assets/logo-192.png')}<script>onload=()=>setTimeout(()=>print(),300)<\/script></body></html>`);w.document.close()}}
 async function saveTracker(snap){clearTimeout(TR.timer);TR.timer=null;const d=snap||TR.pending;TR.pending=null;const s=d?.s||TR.student,cid=d?.cid||TR.cid,items=d?.items||TR.items,grades=d?.grades||TR.grades||{};const u=auth.user();if(!s||!u)return;
- try{await api.set("trackers",s.id+"_"+cid,{studentId:s.id,studentName:s.name,curId:cid,items,grades,updated:isoDate(),updatedBy:u.name,teacherUids:s.teacherUids||[],parentEmails:viewers(s)});toast(t("saved"))}catch(e){toast("⚠️ "+(e.message||e.code||"Save failed"))}}
+ try{await api.set("trackers",s.id+"_"+cid,{studentId:s.id,studentName:s.name,curId:cid,items,grades,updated:isoDate(),updatedBy:u.name,teacherUids:s.teacherUids||[],parentEmails:viewers(s)});trackerFailed=false;toast(t("saved"))}catch(e){trackerFailed=true;if(!TR.pending)TR.pending=d||{s,cid,items,grades};toast("⚠️ "+(e.message||e.code||"Save failed"))}}
 function queueTracker(){TR.pending={s:TR.student,cid:TR.cid,items:{...TR.items},grades:{...(TR.grades||{})}};clearTimeout(TR.timer);TR.timer=setTimeout(()=>saveTracker(),700)}
 async function parentTrackerCards(sid,trs){const curs=await curricula();return curs.map(c=>{const d=trs.find(x=>x.studentId===sid&&x.curId===c.id);if(!d)return "";const sm=summary(c,d.items);if(c.type==="quran")return `<div style="margin-top:10px"><div class="muted">${esc(tx3(c.name))}</div>${quranRings(d.items)}<div class="muted">${sm.line}</div>${grSummary(d.grades,c)}</div>`;return `<div style="margin-top:10px"><div class="between"><span>${esc(tx3(c.name))}</span><b>${sm.pct}%</b></div>${bar(sm.pct)}<div class="muted">${sm.line}</div></div>`}).join("")}
 
@@ -1576,7 +1645,7 @@ function cacheApi(){const raw=api,C=new Map(),TTL=15e3,K=(...a)=>JSON.stringify(
  const memo=(k,f)=>{const h=C.get(k);if(h&&Date.now()-h.t<TTL)return h.p;const p=f();C.set(k,{t:Date.now(),p});p.catch(()=>C.delete(k));return p};
  const cp=x=>Array.isArray(x)?x.map(o=>o&&typeof o==="object"?{...o}:o):x&&typeof x==="object"?{...x}:x;
  api={...raw,clearCache:clr,list:(c,w)=>memo(K("l",c,w),()=>raw.list(c,w)).then(cp),get:(c,id,strict)=>memo(K("g",c,id,!!strict),()=>raw.get(c,id,strict)).then(cp)};
- for(const m of ["add","set","update","del","addToList","post"])if(raw[m])api[m]=(...a)=>{clr();return Promise.resolve(raw[m](...a)).finally(clr)}
+ for(const m of ["add","set","update","del","addToList","post"])if(raw[m])api[m]=async(...a)=>{clr();writes++;try{return await raw[m](...a)}finally{writes--;clr()}}
  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")clr()})}
 // ============ today / next class / unread / install ============
 let SEEN_HOME=0,UNREAD=0,UNR_T=0,UNR_UID="";const UNR_SET=new Set();
