@@ -86,7 +86,7 @@
 .pcard-ft{border-top:1px dashed var(--line);padding:10px 18px;display:flex;justify-content:space-between;font-size:12px;color:var(--soft)}
 .chat{padding:0;overflow:hidden}.msgs{max-height:min(62vh,560px);min-height:220px;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}.msg{max-width:85%;align-self:flex-start;background:var(--bg2);border-radius:14px;padding:8px 12px}.msg.mine{align-self:flex-end;background:light-dark(#e3f1e8,#18402b)}.msg.tagme{outline:2px solid var(--gold)}.mh{font-size:12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.mb{margin-top:4px;white-space:normal;overflow-wrap:anywhere}.tg{color:var(--gold2)}.tg.me{background:light-dark(#fff3cf,#4a3a10);border-radius:4px;padding:0 3px}.composer{border-top:1px solid var(--line);padding:10px 12px;display:grid;gap:8px}.composer textarea{width:100%;resize:vertical;min-height:52px;margin:0}.lnk{background:none;border:0;padding:0 2px;cursor:pointer;font-size:13px;color:inherit}button.item.thr{width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);cursor:pointer;color:inherit;font:inherit}
 table.acc{width:100%;border-collapse:collapse;font-size:14px}table.acc th,table.acc td{padding:7px 6px;border-bottom:1px solid var(--line,#e5e5e5);text-align:center}table.acc td:first-child,table.acc th:first-child{text-align:start}table.acc input{width:20px;height:20px}
-.ro [data-act]:not([data-act="nominate"]):not([data-act="nmTab"]):not([data-act="nmPOk"]):not([data-act="nmRej"]):not([data-act="reportCard"]):not([data-act="progCard"]):not([data-act="openLesson"]):not([data-act="holidays"]):not([data-act="weekReport"]):not([data-act="hours"]):not([data-act="hrsNav"]):not([data-act="addReport"]):not([data-act="rpNew"]):not([data-act="editReport"]):not([data-act="addNote"]):not([data-act="addHw"]):not([data-act="editLink"]):not([data-act="myWa"]),.ro [data-del],.ro [data-paid],.ro [data-reset],.ro [data-saveatt]{display:none!important}
+.ro [data-act]:not([data-act="nominate"]):not([data-act="nmTab"]):not([data-act="nmPOk"]):not([data-act="nmRej"]):not([data-act="reportCard"]):not([data-act="progCard"]):not([data-act="openLesson"]):not([data-act="lsPrint"]):not([data-act="mkPrint"]):not([data-act="certPrint"]):not([data-act="holidays"]):not([data-act="weekReport"]):not([data-act="hours"]):not([data-act="hrsNav"]):not([data-act="addReport"]):not([data-act="rpNew"]):not([data-act="editReport"]):not([data-act="addNote"]):not([data-act="addHw"]):not([data-act="editLink"]):not([data-act="myWa"]),.ro [data-del],.ro [data-paid],.ro [data-reset],.ro [data-saveatt]{display:none!important}
 .lcards{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}.lcard.abs{opacity:.7}.lcard.abs .lpart,.lcard.abs details.lrev{display:none}details.lrev>summary{cursor:pointer;font-weight:700;margin-top:8px;list-style:none}details.lrev>summary::-webkit-details-marker{display:none}details.lrev>summary::before{content:"＋ ";color:var(--soft)}details.lrev[open]>summary::before{content:"− "}details.lrev>summary+.lpart{margin-top:4px}.lpart{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:8px;display:grid;gap:6px}.lrng{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.lrng>span.lb{min-width:30px;font-size:13px;color:var(--soft)}.lrng select{flex:1 1 150px;min-width:0}.lrng input{width:76px}.lcmt{width:100%;margin-top:8px}.latt button{flex:1;min-width:0;font-size:13px}.latt button.on.P{background:var(--ok);color:#fff}.latt button.on.L{background:#d69e2e;color:#fff}.latt button.on.A{background:var(--bad);color:#fff}.latt button.on.E{background:#6b7280;color:#fff}
 .attsel{margin:8px 0;font-weight:700;min-height:44px;border-width:2px}.attsel.a-P{border-color:var(--ok);background:light-dark(#e8f6ee,#173326)}.attsel.a-L,.attsel.a-LE{border-color:#d69e2e;background:light-dark(#fdf3dc,#33290f)}.attsel.a-A{border-color:var(--bad);background:light-dark(#fde8e6,#3a1a17)}.attsel.a-E{border-color:#6b7280;background:light-dark(#eef0f3,#24272c)}.fgrid td,.fgrid th{text-align:center;padding:4px}.fgrid td:first-child,.fgrid th:first-child{text-align:start;position:sticky;inset-inline-start:0;background:var(--card);z-index:1}.fcell{min-width:38px;min-height:36px;border-radius:9px;border:1.5px solid var(--line);background:var(--card);font-weight:800;cursor:pointer}.fcell.paid{background:var(--ok);border-color:var(--ok);color:#fff}.fcell.due{background:#fde4e2;border-color:var(--bad);color:var(--bad)}.fcell:disabled{cursor:default;opacity:.6}.rcpt{border:2px solid var(--green);border-radius:14px;padding:16px;background:#fff;color:#16261d}.rcpt h3{margin:0}.rcpt table{width:100%;border-collapse:collapse;margin-top:10px}.rcpt td{padding:5px 2px;border-bottom:1px dashed #d8d2c0;vertical-align:top}.rcpt td:first-child{color:#5a6a60;width:38%}
 .tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}.tbl th{font-size:13px;color:var(--soft)}
@@ -290,7 +290,7 @@ Object.assign(I.ar,{"an_web": "الجميع + الموقع العام", "an_webO
  "pc_btn":"بطاقة التقدّم","pc_title":"بطاقة تقدّم الطالب","pc_week":"آخر ٧ أيام","pc_month":"هذا الشهر","pc_png":"حفظ كصورة (PNG)","pc_ayahs":"الآيات","pc_latest":"آخر درس","pc_quran":"حفظ القرآن الكريم","pc_done":"تم حفظ الصورة"});
 const t=k=>I[lang][k]??I.en[k]??k;
 // ---- new-version check: an old saved copy offers a one-tap update ----
-const BUILD="202612200420";
+const BUILD="20261221.2";
 let UPD_AT=0;function checkUpdate(){if(Date.now()-UPD_AT<12e4)return;UPD_AT=Date.now();fetch("/app/?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(h=>{const m=h.match(/BUILD\s*=\s*"([^"]+)"/);if(m&&m[1]!==BUILD){let tried="";try{tried=sessionStorage.getItem("ra-upd")||""}catch(e){}
   if(tried!==m[1]&&!updBusy()){try{sessionStorage.setItem("ra-upd",m[1])}catch(e){}updNow();return}   // nobody is typing: update by itself
   if(!document.getElementById("updBar")){const b=document.createElement("button");b.id="updBar";b.className="updbar";b.textContent="🔄 "+t("upd_ready");b.onclick=()=>{b.textContent="⏳";updNow()};document.body.appendChild(b)}}}).catch(()=>{})}
@@ -414,10 +414,11 @@ const tSee=(u,k)=>!u||u.role!=="teacher"||(u.tSee||T_PERMS).includes(k);
 const tEdit=(u,k)=>!u||u.role!=="teacher"||(u.tEdit||T_EDITABLE).includes(k);
 const TEACH_VIEWS=["myClasses","lessonReg","progress","homework","messages","marks","noms","hof"];
 const isRO=(u,v)=>!!u&&u.role==="principal"&&!TEACH_VIEWS.includes(v)&&!canEdit(u,permOf(v));
-const permOf=k=>k==="teachers"?"classes":k==="lsum"||k==="applicants"||k==="marks"||k==="progress"||k==="homework"?"students":k;
+I.en.attendanceLog="Attendance log";I.fr.attendanceLog="Registre des présences";I.ar.attendanceLog="سجل الحضور";NAV.admin.splice(1,0,["attendanceLog","🗓️"]);
+const permOf=k=>k==="attendanceLog"?"students":k==="teachers"?"classes":k==="lsum"||k==="applicants"||k==="marks"||k==="progress"||k==="homework"?"students":k;
 const TEACH_NAV=[["myClasses","🎓"],["lessonReg","🕌"],["homework","📝"]];
 const T_NAV={marks:u=>tSee(u,"scores"),lessonReg:u=>tEdit(u,"lessons"),lsum:u=>tSee(u,"lessons"),tracker:u=>tSee(u,"tracker"),progress:u=>tSee(u,"scores"),homework:u=>tSee(u,"homework"),fees:u=>tSee(u,"fees"),news:u=>tSee(u,"news")};
-const NAV_PRI=["dash","myClasses","children","myLearning","lessonReg","messages","students","marks","library","tracker"];
+const NAV_PRI=["dash","attendanceLog","myClasses","children","myLearning","lessonReg","messages","students","marks","library","tracker"];
 const splitNav=nav=>{if(nav.length<=5)return [nav,[]];const pri=nav.filter(n=>NAV_PRI.includes(n[0])).sort((a,b)=>NAV_PRI.indexOf(a[0])-NAV_PRI.indexOf(b[0])).slice(0,4);return [pri,nav.filter(n=>!pri.includes(n))]};
 function moreSheet(){const u=auth.user();if(!u)return;const [,rest]=splitNav(navFor(u));document.querySelectorAll(".msheet").forEach(x=>x.remove());const m=document.createElement("div");m.className="msheet";
  m.innerHTML=`<div class="mpanel" role="dialog" aria-label="${esc(t("more"))}"><div class="mgrip"></div><div class="mgrid">${rest.map(([k,i])=>`<button data-v="${k}" ${k===view?'aria-current="page"':""}><span class="ic">${i}</span>${t(k)}</button>`).join("")}${isIdEmail(u.email)?"":`<button data-pw="1"><span class="ic">🔑</span>${t("pw_change")}</button>`}</div></div>`;
@@ -511,8 +512,9 @@ function stopLive(){if(LIVE_UNSUB){try{LIVE_UNSUB()}catch(e){}LIVE_UNSUB=null}}
 const syncClock=()=>new Date(LAST_SYNC).toLocaleTimeString(lang==="ar"?"ar":lang,{hour:"2-digit",minute:"2-digit"});
 // ============ shell ============
 async function render(){
+ if(auth.user()&&(LS.dirty.size||LS.flushing)&&!await lsFlush())return;
  document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
- stopChat();stopLive();const u=auth.user();document.body.classList.toggle("ro",isRO(u,view));if(!u){loginView();return}
+ stopChat();stopLive();const u=auth.user();if(!u)document.getElementById("raPrint")?.dismiss?.();document.body.classList.toggle("ro",isRO(u,view));if(!u){loginView();return}
  if(NEXT==="library"){NEXT="";history.replaceState(null,"",location.pathname);location.replace("/library/");return}
  if(/^#nominate=/.test(location.hash)&&["admin","principal","teacher"].includes(u.role)){const [sid,kind,title]=decodeURIComponent(location.hash.slice(10)).split("|");history.replaceState(null,"",location.pathname);view="noms";setTimeout(()=>ACT.nominate(sid,{kind:kind||"book",title:title||""}),600)}
  if(u.role==="admin"&&!u._linked){u._linked=1;setTimeout(()=>rebuildLinks().then(()=>purgeOld()).catch(e=>console.warn("sync",e)),1500)}   // background: dashboard shows at once
@@ -525,7 +527,7 @@ async function render(){
  <nav class="tabs">${(([pri,rest])=>pri.map(([k,i])=>`<button data-v="${k}" ${k===view?'aria-current="page"':""}><span class="ic">${i}</span>${t(k)}</button>`).join("")+(rest.length?`<button id="moreBtn" ${rest.some(n=>n[0]===view)?'aria-current="page"':""}><span class="ic">${(rest.find(n=>n[0]===view)||[])[1]||"☰"}</span>${rest.some(n=>n[0]===view)?t(view):t("more")}</button>`:""))(splitNav(nav))}</nav>`;
  document.getElementById("moreBtn")?.addEventListener("click",()=>{const o=document.querySelector(".msheet");if(o)o.remove();else moreSheet()});
  document.getElementById("out").onclick=async()=>{await auth.signOut();render()};
- const rfB=document.getElementById("refBtn");if(rfB)rfB.onclick=async()=>{rfB.disabled=true;rfB.innerHTML='<span class="spin">🔄</span>';try{if(LS.dirty.size)await lsFlush();if(TR.timer)await saveTracker()}catch(e){}api.clearCache&&api.clearCache();HOL=null;MKS=null;LS.trk={};LS.grd={};LAST_SYNC=Date.now();await render();toast("🔄 "+t("rf_done"))};
+ const rfB=document.getElementById("refBtn");if(rfB)rfB.onclick=async()=>{rfB.disabled=true;rfB.innerHTML='<span class="spin">🔄</span>';try{if((LS.dirty.size||LS.flushing)&&!await lsFlush()){rfB.disabled=false;rfB.textContent="↻";return}if(TR.timer)await saveTracker()}catch(e){}api.clearCache&&api.clearCache();HOL=null;MKS=null;LS.trk={};LS.grd={};LAST_SYNC=Date.now();await render();toast("🔄 "+t("rf_done"))};
  const gsB=document.getElementById("gsBtn");if(gsB)gsB.onclick=()=>gSearch(u);
  if(window._q){const qv=window._q;window._q="";setTimeout(()=>{const qi=document.getElementById("q");if(qi){qi.value=qv;applySearch()}},400)}
  const pwB=document.getElementById("pwBtn");if(pwB)pwB.onclick=()=>{const m=info("🔑 "+t("pw_change"),`<label>${t("pw_old")}<input id="pwO" type="password" autocomplete="current-password" dir="ltr"></label><label>${t("pw_new")}<input id="pwN" type="password" autocomplete="new-password" dir="ltr" minlength="8"></label><label>${t("pw_new2")}<input id="pwN2" type="password" autocomplete="new-password" dir="ltr"></label><p class="muted" style="font-size:13px">${t("pw_rule")}</p><div class="err" id="pwErr" role="alert"></div>`,`<button type="button" class="btn p" id="pwGo">${t("save")}</button>`);
@@ -553,25 +555,97 @@ const classCard=(c,extra="")=>`<div class="card"><div class="between"><div><h3>$
  <p class="muted" style="margin:8px 0">${schedHtml(c)}</p><div class="row" style="gap:8px">${joinBtn(c)}${waBtn(c)}</div>${extra}</div>`;
 
 // ============ views ============
-const VIEWS={
+function combineRoll(lessons,registers){
+ const rows=new Map(),key=(d,sid)=>JSON.stringify([d.date,d.classId,sid]);
+ for(const d of registers)for(const sid of new Set([...(d.studentIds||[]),...Object.keys(d.records||{})])){
+ const att=d.records?.[sid]||"";
+ rows.set(key(d,sid),{date:d.date,classId:d.classId,className:d.className,sid,att,by:att?d.by:""})}
+ for(const d of lessons){
+ const k=key(d,d.sid),old=rows.get(k)?.att;
+ rows.set(k,{...d,conflict:old&&old!==d.att&&!(old==="L"&&d.att==="LE")?old:""})}
+ return [...rows.values()].sort((a,b)=>b.date.localeCompare(a.date)||String(a.className).localeCompare(String(b.className),undefined,{numeric:true}))
+}
+let rollTarget=null;
+function attendanceView(u){
+ if(!can(u,"students"))throw Error(t("viewOnly"));
+ const tr=learnerText,q=rollTarget;rollTarget=null;
+ const to=q?.date||isoDate(),from=q?.date||addDay(to,-29);
+ const who=tr("Saved by","Enregistré par","حفظه"),blank=tr("Unmarked","Non renseigné","غير مسجّل");
+ setTimeout(()=>{
+ const root=document.getElementById("rollView");if(!root||view!=="attendanceLog"||auth.user()?.uid!==u.uid)return;
+ const el=id=>root.querySelector("#"+id),out=el("rollRows"),pdf=el("rollPDF");
+ let off=[],generation=0,students={},classes={},rows=[],html="",classId=q?.cid||"";
+ const stop=()=>{generation++;off.forEach(f=>f());off=[]};
+ stopLive();LIVE_UNSUB=stop;
+ function draw(){
+ const names=new Map(Object.entries(classes));
+ for(const d of rows)names.set(d.classId,names.get(d.classId)||d.className||d.classId);
+ if(classId&&!names.has(classId))names.set(classId,classId);
+ el("rollClass").innerHTML='<option value="">'+esc(t("fx_all"))+'</option>'+[...names].map(([k,n])=>'<option value="'+esc(k)+'">'+esc(n)+'</option>').join("");
+ el("rollClass").value=classId;
+ const filter=el("rollFind").value.trim().toLowerCase(),name=d=>d.studentName||students[d.sid]||d.sid;
+ const list=rows.filter(d=>(!classId||d.classId===classId)&&(!filter||[name(d),d.by].some(v=>String(v||"").toLowerCase().includes(filter))));
+ const marked=list.filter(d=>ATT_CODES.includes(d.att)).length;
+ const counts=ATT_CODES.map(k=>t("lx_att"+k)+" "+list.filter(d=>d.att===k).length).concat(blank+" "+(list.length-marked)).join(" · ");
+ const headers=[tr("Date","Date","التاريخ"),t("classes"),who,t("student"),t("lx_attPick"),t("lessonReg")];
+ html=list.length?'<p><b>'+esc(counts)+'</b></p><table class="tbl"><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join("")+'</tr></thead><tbody>'+list.map(d=>'<tr><td>'+esc(d.date)+'</td><td>'+esc(names.get(d.classId))+'</td><td>'+esc(d.by||"—")+'</td><td>'+esc(name(d))+'</td><td><b>'+esc(ATT_CODES.includes(d.att)?t("lx_att"+d.att):blank)+'</b>'+(d.conflict?'<br>⚠ '+esc(tr("Class register","Registre","سجل الحلقة")+" · "+t("lx_att"+d.conflict)):"")+'</td><td>'+lsLine({...d,date:"",att:""})+(d.note?'<div>'+esc(d.note)+'</div>':"")+'</td></tr>').join("")+'</tbody></table>':"";
+ out.innerHTML=html||'<p class="empty">'+tr("No saved entries match these filters.","Aucune entrée pour ces filtres.","لا توجد سجلات مطابقة.")+'</p>';pdf.disabled=!html
+ }
+ function start(){
+ stop();const token=generation,a=el("rollFrom").value,b=el("rollTo").value;pdf.disabled=true;rows=[];
+ if(!a||!b||a>b){out.textContent=tr("Check the dates","Vérifiez les dates","تحقق من التاريخ");return}
+ out.textContent="…";const data={};
+ const fail=e=>{if(token!==generation)return;stop();pdf.disabled=true;out.textContent="⚠ "+e.message};
+ const range=[["date",">=",a],["date","<",addDay(b,1)]];
+ for(const col of ["lessons","attendance"])off.push(api.watchCol(col,range,items=>{
+ if(token!==generation)return;data[col]=items;api.clearCache?.();
+ if(data.lessons&&data.attendance){rows=combineRoll(data.lessons,data.attendance);draw()}
+ },fail));
+ Promise.all([api.list("students"),can(u,"classes")?api.list("classes"):[]]).then(([ss,cc])=>{
+ if(token!==generation)return;students=Object.fromEntries(ss.map(s=>[s.id,s.name]));classes=Object.fromEntries(cc.map(c=>[c.id,c.name]));if(data.lessons&&data.attendance)draw()
+ }).catch(()=>{});
+ pdf.onclick=()=>{if(html&&!pdf.disabled)printDoc(t("attendanceLog")+" · "+a+" → "+b,html)}
+ }
+ el("rollFrom").onchange=el("rollTo").onchange=el("rollRetry").onclick=start;
+ el("rollFind").oninput=()=>{if(rows.length)draw()};el("rollClass").onchange=e=>{classId=e.target.value;if(rows.length)draw()};start()
+ },0);
+ return head(t("attendanceLog"),tr("Updates automatically. A blank mark does not mean absent.","Actualisation automatique. Une case vide ne signifie pas une absence.","تحديث تلقائي. الخانة الفارغة لا تعني الغياب."))+
+ '<section class="card" id="rollView"><div class="row" style="display:flex;flex-wrap:wrap;align-items:end;gap:10px"><label>'+t("lx_from")+'<input id="rollFrom" type="date" value="'+esc(from)+'"></label><label>'+t("lx_to")+'<input id="rollTo" type="date" value="'+esc(to)+'"></label><label>'+t("classes")+'<select id="rollClass"></select></label><label>'+who+' / '+t("student")+'<input id="rollFind" type="search"></label><button class="btn l" id="rollRetry">↻ '+tr("Refresh","Actualiser","تحديث")+'</button><button id="rollPDF" class="btn p" disabled>🖨 PDF</button></div><div id="rollRows" style="overflow:auto;margin-top:16px">…</div></section>'
+}
+
+const VIEWS={attendanceLog:attendanceView,
  // ---- overseer
  async dash(u){const safe=p=>p.catch(()=>[]);const [st,cl,us,fe,no]=await Promise.all([safe(api.list("students")),safe(api.list("classes")),teachers(),can(u,"fees")?safe(api.list("fees")):Promise.resolve([]),safe(api.list("notes"))]);
   const tk=todayKey(),todayD=isoDate();const tm=c=>(slotsOf(c).find(x=>x[0]===tk)||[])[1]||c.time||"";
   const today=cl.filter(c=>(c.days||[]).includes(tk)||slotsOf(c).some(x=>x[0]===tk)).sort((a,b)=>tm(a).localeCompare(tm(b)));
   const due=fe.filter(f=>f.status==="due").length;
   const tile=(n,l,v,ic,cls="")=>`<button class="stat dtile ${cls}" ${v?`data-v="${v}"`:""}><span class="dic">${ic}</span><b>${n}</b><span>${l}</span></button>`;
-  const qa=[["lessonReg","🕌",t("recLesson"),u.teaches],["marks","🎯",t("mk_title"),1],["students","🧒",t("students"),1],["news","📣",t("news"),1],["noms","🏅",t("nm_title"),1],["library","📗",t("library"),1]].filter(x=>x[3]);
+  const qa=[["attendanceLog","🗓️",t("attendanceLog"),can(u,"students")],["lessonReg","🕌",t("recLesson"),u.teaches],["marks","🎯",t("mk_title"),1],["students","🧒",t("students"),1],["news","📣",t("news"),1],["noms","🏅",t("nm_title"),1],["library","📗",t("library"),1]].filter(x=>x[3]);
   const date=new Date().toLocaleDateString(lang==="ar"?"ar":lang==="fr"?"fr-FR":"en-GB",{weekday:"long",day:"numeric",month:"long"});
   setTimeout(async()=>{
    const a=document.getElementById("dAl");if(a&&(u.role==="admin"||can(u,"students")))try{a.innerHTML=await alertsHtml(u)}catch(e){a.innerHTML=""}else if(a)a.remove();
    const h=document.getElementById("dHl");if(h)try{h.innerHTML=await highlightsHtml(us,cl)}catch(e){h.innerHTML=""}
    const su=document.getElementById("dSu");if(su)try{su.innerHTML=await setupHtml(st,cl,us)}catch(e){su.innerHTML=""}
-   const paintToday=L=>{const done=new Set(L.map(d=>d.classId));for(const c of today){const el=document.getElementById("td_"+c.id);if(el){el.className=done.has(c.id)?"pill ok":"pill warn";el.textContent=done.has(c.id)?"✅ "+t("dsh_done"):"⏳ "+t("dsh_wait")}}
+   const paintToday=L=>{for(const c of today){const el=document.getElementById("td_"+c.id);if(el){const n=new Set(L.filter(d=>d.classId===c.id&&ATT_CODES.includes(d.att)&&c.studentIds?.includes(d.sid)).map(d=>d.sid)).size,total=c.studentIds?.length||0;el.className=n&&n===total?"pill ok":"pill warn";el.textContent=(n&&n===total?"✅ ":"⏳ ")+t("lx_attPick")+" "+n+"/"+total}}
     const ab=document.getElementById("dAbs");if(ab)ab.innerHTML=todayAbsencesHtml(st,cl,L,todayD)};
-   const paintRec=async()=>{const rl=document.getElementById("dRecL");if(!rl)return;try{rl.innerHTML=await recentLessonsHtml(cl)}catch(e){rl.innerHTML=""}};
-   try{paintToday(await api.list("lessons",["date","==",todayD]))}catch(e){}
-   paintRec();
-   if((u.role==="admin"||can(u,"students"))&&api.watchCol){let first=true;LIVE_UNSUB=api.watchCol("lessons",["date","==",todayD],L=>{if(first){first=false;return}LAST_SYNC=Date.now();api.clearCache&&api.clearCache();const lt=document.getElementById("liveTm");if(lt)lt.textContent=syncClock();paintToday(L);paintRec()})}
+   const rl=document.getElementById("dRecL");
+   if(!rl||view!=="dash"||auth.user()?.uid!==u.uid||!can(u,"students"))return;
+   stopLive();const data={},off=[],from=addDay(todayD,-13);
+   LIVE_UNSUB=()=>off.forEach(fn=>fn());
+   const warning=e=>{rl.textContent="⚠ "+e.message};
+   for(const col of ["lessons","attendance"])off.push(api.watchCol(col,["date",">=",from],items=>{
+    data[col]=items;if(!rl.isConnected||!data.lessons||!data.attendance)return;
+    LAST_SYNC=Date.now();api.clearCache?.();const lt=document.getElementById("liveTm");if(lt)lt.textContent=syncClock();
+    const L=combineRoll(data.lessons,data.attendance);paintToday(L.filter(d=>d.date===todayD));rl.innerHTML=recentLessonsHtml(cl,L)
+   },warning));
+   for(const [col,page] of [["scores","progress"],["rewards","progress"],["exams","progress"],["notes","students"],["homework","homework"],["trackers","tracker"]]){
+    if(!can(u,permOf(page)))continue;
+    let first=true;off.push(api.watchCol(col,[col==="trackers"?"updated":col==="homework"?"created":"date",">=",from],()=>{
+      if(first){first=false;return}if(!rl.isConnected)return;
+      api.clearCache?.();const id="notify-"+page;if(document.getElementById(id))return;
+      const b=document.createElement("button");b.id=id;b.className="btn l";b.dataset.v=page;b.textContent="🆕 "+t(page);rl.before(b)
+    },()=>{}))
+   }
   },0);
   const dh=helpBits("dash");return `<div class="dhead"><div><h1>${t("welcome")}, ${esc(u.name.split(" ")[0])}${dh[0]}<span class="livepill"><i></i>${esc(t("rf_live"))} · <span id="liveTm">${esc(syncClock())}</span></span></h1><div class="muted">${esc(t(u.role))} · ${esc(date)}</div>${dh[1]}</div>${u.role==="admin"?`<div class="row" style="gap:6px"><button class="btn l s" data-act="guides">📲 ${t("gd_title")}</button><button class="btn l s" data-act="backup">⬇️ ${t("backup")}</button></div>`:`<button class="btn l s" data-act="guides">📲 ${t("gd_title")}</button>`}</div>
   ${u.role==="admin"?`<div id="dSu"></div>`:""}
@@ -629,11 +703,19 @@ const VIEWS={
  async noms(u){return nomsView(u)},
  async hof(u){return hofView(u)},
  // ---- parent
- async children(u){await loadHol();SEEN_HOME=getSeen("home");setTimeout(()=>setSeen("home"),3000);const em=u.email.toLowerCase();const trs=await api.list("trackers",["parentEmails","array-contains",em]);const [st,cl,at,no,hw,ce,fe]=await Promise.all([u.role==="student"?api.list("students",["studentEmail","==",em]):api.list("students",["parentEmails","array-contains",em]),api.list("pub",["parentEmails","array-contains",em]).catch(()=>[]),Promise.resolve([]),api.list("notes",["parentEmails","array-contains",em]),Promise.resolve([]),api.list("certificates",["parentEmails","array-contains",em]),u.role==="student"?Promise.resolve([]):api.list("fees",["parentEmails","array-contains",em])]);let LSN=[];try{LSN=await api.list("lessons",["parentEmails","array-contains",em])}catch(e){}
+ async children(u){await loadHol();SEEN_HOME=getSeen("home");setTimeout(()=>setSeen("home"),3000);const em=u.email.toLowerCase();
+ const failed=new Set(),initial={};
+ const read=async col=>{try{const rows=await api.list(col,["parentEmails","array-contains",em]);initial[col]=rows;return rows}catch(e){failed.add(col);return []}};
+ const [st,trs,published,no,ce,fe,LSN]=await Promise.all([u.role==="student"?learnerProfiles(em):read("students"),read("trackers"),read("pub"),read("notes"),read("certificates"),u.role==="student"?[]:read("fees"),read("lessons"),read("scores"),read("rewards"),read("exams")]);
+ let cl=published;
+ if(u.role==="student"){try{cl=await ownClassCopies(em,st,published)}catch{failed.add("pub")}}
+ const at=[],hw=[];
+ const labels={scores:t("marks"),rewards:t("progress"),exams:t("progress"),trackers:t("tracker"),pub:t("homework")+" / "+t("classes"),notes:t("lastNotes"),certificates:t("certs"),fees:t("fees"),lessons:t("lx_recent"),students:t("children")};
+ const warn=failed.size?'<div role="alert" class="err">'+learnerText("Could not load","Chargement impossible","تعذر تحميل")+' · '+[...failed].map(k=>esc(labels[k])).join(" · ")+'</div>':"";
   const TC={};for(const s0 of st)TC[s0.id]=await parentTrackerCards(s0.id,trs);
   const FM={};for(const s0 of st){try{const f=await famMonthly(u,s0.id,LSN);const cur=f.per.find(x=>x.r.tot!=null||x.r.pts);if(cur)FM[s0.id]=cur}catch(e){}}
-  const isStu=u.role==="student";
-  return head(`${t("welcome")}, ${esc(u.name.split(" ")[0])}`,isStu?t("myLearning"):t("children"))+(st.map(s=>{const myc=cl.filter(p=>p.kind==="class"&&p.sid===s.id).map(p=>({id:p.classId,...p.data}));const recs=LSN.filter(x=>x.sid===s.id&&attCounted(x.att)).map(x=>x.att);const rate=recs.length?Math.round(100*recs.filter(attended).length/recs.length):null;
+  const isStu=u.role==="student";watchLearning(u,em,initial);
+  return warn+head(`${t("welcome")}, ${esc(u.name.split(" ")[0])}`,isStu?t("myLearning"):t("children"))+(st.map(s=>{const myc=cl.filter(p=>p.kind==="class"&&p.sid===s.id).map(p=>({id:p.classId,...p.data}));const recs=LSN.filter(x=>x.sid===s.id&&attCounted(x.att)).map(x=>x.att);const rate=recs.length?Math.round(100*recs.filter(attended).length/recs.length):null;
    return `<div class="sec"><h2>🧒 ${esc(s.name)} <span class="muted" style="font-size:14px;font-weight:400">· ${esc(s.programs||"")}</span></h2><div class="grid">
    ${famLights(LSN.filter(x=>x.sid===s.id),FM[s.id])}
    ${nextCard(myc,LSN.filter(x=>x.sid===s.id))}
@@ -644,7 +726,7 @@ const VIEWS={
    ${TC[s.id]?`<div class="card"><h3>📖 ${t("trackTitle")}</h3>${TC[s.id]}<button class="btn l s" style="margin-top:10px" data-v="tracker" data-trs="${esc(s.id)}">${t("open")}</button></div>`:""}
    <div class="card"><h3>${t("attRate")}</h3><b style="font-size:34px;color:var(--ok)">${rate==null?"—":rate+"%"}</b><div class="muted">${recs.length} 🗓</div>${streakHtml(LSN.filter(x=>x.sid===s.id))}
    ${isStu?"":`<h3 style="margin-top:14px">${t("feesStatus")}</h3><div class="list">${fe.filter(f=>f.studentId===s.id).map(f=>`<div class="item"><span>${esc(monLabel(f.month))} · ${esc(f.amount)} ${esc(f.cur||"")}</span><span class="row" style="gap:6px"><span class="pill ${f.status==="paid"?"ok":"bad"}">${t(f.status)}</span>${f.status==="paid"&&f.receiptNo?`<button class="btn l s" data-rcpt="${esc(f.receiptNo)}">🧾</button>`:""}</span></div>`).join("")||`<span class="muted">${t("none")}</span>`}</div>`}</div>
-   ${(()=>{const L=LSN.filter(x=>x.sid===s.id).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);return L.length?`<div class="card"><h3>🕌 ${t("lx_recent")}</h3><div class="list">${L.map(d=>(SEEN_HOME&&d.date>isoOf(SEEN_HOME)?`<div class="newdot">🆕</div>`:"")+lsLine(d)).join("")}</div></div>`:""})()}
+   ${(()=>{const L=LSN.filter(x=>x.sid===s.id).sort((a,b)=>b.date.localeCompare(a.date));return L.length?`<div class="card"><h3>🕌 ${t("lx_recent")}</h3><div class="list">${L.slice(0,6).map(d=>(SEEN_HOME&&d.date>isoOf(SEEN_HOME)?`<div class="newdot">🆕</div>`:"")+lsLine(d)).join("")}${L.length>6?`<details><summary>${t("more")} (${L.length-6})</summary>${L.slice(6).map(lsLine).join("")}</details>`:""}</div></div>`:""})()}
    <div class="card"><h3>${t("lastNotes")}</h3><div class="list">${no.filter(n=>n.studentId===s.id).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4).map(n=>`<div class="item"><div><span class="muted">${esc(n.date)} · ${esc(n.teacherName)}</span><div>${esc([n.lesson,n.memo].filter(Boolean).join(" — "))}</div><div class="muted">${esc(n.note)}</div></div>${n.grade?`<span class="pill ok">${esc(n.grade)}</span>`:""}</div>`).join("")||`<span class="muted">${t("none")}</span>`}</div></div>
    <div class="card"><h3>${t("homework")}</h3><div class="list">${cl.filter(p=>p.kind==="hw"&&p.sid===s.id).map(p=>p.data).map(h=>`<div class="item"><div>${esc(h.title)}<div class="muted">${t("dueDate")} ${esc(h.due)}</div></div>${safeUrl(h.link)?`<a class="btn l s" href="${esc(safeUrl(h.link))}" target="_blank" rel="noopener">${t("open")}</a>`:""}</div>`).join("")||`<span class="muted">${t("none")}</span>`}</div></div>
    ${ce.filter(c=>c.studentId===s.id).map(c=>`<div class="card"><div class="cert"><span class="muted">🏅 Ridwan Online Academy</span><b>${esc(c.studentName)}</b><div>${esc(c.award)}</div><div class="muted" style="margin-top:8px">${esc(c.date)} · <span dir="ltr">${esc(c.code)}</span></div></div><button class="btn g s" style="margin-top:10px" data-act="certPrint" data-id="${esc(c.code)}">🖨 ${t("ct_open")}</button></div>`).join("")}
@@ -774,7 +856,7 @@ function grSummary(G,cur){const c={ex:0,vg:0,gd:0,nr:0};Object.values(G||{}).for
  return `<div class="row" style="gap:6px;margin:6px 0">${["ex","vg","gd","nr"].filter(k=>c[k]).map(k=>`<span class="gtag ${GR_C[k]}">${esc(t("gr_"+k))}: ${c[k]}</span>`).join("")}</div>${weak.length?`<div class="muted" style="font-size:13px">🔁 ${t("gr_weak")}: ${esc(weak.slice(0,8).join("، "))}${weak.length>8?" …":""}</div>`:""}`}
 async function trackerView(u,readOnly){
  const em=u.email.toLowerCase();
- let st=can(u,"tracker")?await api.list("students"):u.role==="teacher"?await api.list("students",["teacherUids","array-contains",u.uid]):u.role==="student"?await api.list("students",["studentEmail","==",em]):await api.list("students",["parentEmails","array-contains",em]);
+ let st=can(u,"tracker")?await api.list("students"):u.role==="teacher"?await api.list("students",["teacherUids","array-contains",u.uid]):u.role==="student"?await learnerProfiles(em):await api.list("students",["parentEmails","array-contains",em]);
  if(!st.length)return head(t("tracker"))+`<p class="empty">${t("none")}</p>`;
  if(!st.some(s=>s.id===TR.sid))TR.sid=st[0].id;
  const s=st.find(x=>x.id===TR.sid);TR.student=s;
@@ -803,7 +885,7 @@ const dayKey=d=>DAYS[(new Date(d+"T12:00:00").getDay()+6)%7];
 const LS={cid:null,date:null,recs:{},hist:[],stu:{},cls:null,dirty:new Set(),t:null,note:"",flushing:null};
 const LSS={cid:null,per:"month",sid:null};
 async function lsClasses(u,own){const cl=(u.role==="teacher"||(own&&u.role==="principal"))?await api.list("classes",["teacherUid","==",u.uid]):await api.list("classes");return cl.sort((a,b)=>(b.teacherUid===u.uid)-(a.teacherUid===u.uid)||a.name.localeCompare(b.name,undefined,{numeric:true}))}
-async function lsHist(u,c){const w=u.role==="teacher"?[["classId","==",c.id],["teacherUid","==",u.uid]]:["classId","==",c.id];try{return (await api.list("lessons",w)).sort((a,b)=>a.date.localeCompare(b.date))}catch(e){return []}}
+async function lsHist(u,c){const w=u.role==="teacher"?[["classId","==",c.id],["teacherUid","==",u.uid]]:["classId","==",c.id];return (await api.list("lessons",w)).sort((a,b)=>a.date.localeCompare(b.date))}
 async function lsStudents(u,c){const st=u.role==="teacher"?await api.list("students",["teacherUids","array-contains",u.uid]):await api.list("students");return Object.fromEntries(st.filter(s=>(c.studentIds||[]).includes(s.id)).map(s=>[s.id,s]))}
 const surOpts=v=>`<option value="">${t("lx_surah")}</option>`+SURAH_LA.map((n,i)=>`<option value="${i+1}" ${+v===i+1?"selected":""}>${i+1} · ${esc(lang==="ar"?SURAH_AR[i]:n)}</option>`).join("");
 const rateOpts=v=>`<option value="">${t("lx_rating")}…</option>`+RATES.map(([k])=>`<option value="${k}" ${v===k?"selected":""}>${t("lx_r_"+k)}</option>`).join("");
@@ -857,18 +939,18 @@ async function lsTracker(s,r){const u=auth.user();
  else if(r.v&&r.v.s1&&r.v.r){const id=s.id+"_quran";const d=await api.get("trackers",id,true);if(d){const grades={...(d.grades||{})};const v1=+r.v.s1,v2=+(r.v.s2||r.v.s1);for(let x=Math.min(v1,v2);x<=Math.max(v1,v2);x++)grades[x]={g:r.v.r,d:isoDate()};const {id:_i,...rest}=d;await api.set("trackers",id,{...rest,grades,updated:isoDate(),updatedBy:u.name})}}
  if(r.q&&r.q.st){const id=s.id+"_qaidah";const d=await api.get("trackers",id,true);const items={...(d?.items||{})};const k=+r.q.st;for(let j=1;j<k;j++)items[j]="done";if(items[k]!=="done")items[k]="inprogress";
   await api.set("trackers",id,{studentId:s.id,studentName:s.name,curId:"qaidah",items,updated:isoDate(),updatedBy:u.name,teacherUids:s.teacherUids||[],parentEmails:viewers(s)})}}
-async function lsFlush(opts={}){clearTimeout(LS.t);if(LS.flushing){try{await LS.flushing}catch(e){}}
+async function lsFlush(opts={}){clearTimeout(LS.t);while(LS.flushing){try{await LS.flushing}catch(e){}}
  const run=(async()=>{const ids=new Set(LS.dirty);LS.dirty.clear();
   if(opts.all&&LS.cls){for(const sid of LS.cls.studentIds||[]){const r=LS.recs[sid];if(r&&(r.att||(r.n&&r.n.s1)||(r.v&&r.v.s1)||(r.q&&r.q.st)||r.c))ids.add(sid)}}
   const list=[...ids];if(!list.length||!LS.cls)return true;
   const u=auth.user(),c=LS.cls,date=LS.date,tu=c.teacherUid||u.uid;const el=()=>document.getElementById("lsave");
   setSyncBar("saving");
-  try{for(const sid of list){const s=LS.stu[sid],r=LS.recs[sid];if(!s||!r)continue;const id=`${c.id}_${date}_${sid}`;
+  try{for(const sid of list){const s=LS.stu[sid],r=LS.recs[sid];if(!s||!r)throw Error(t("none"));const id=`${c.id}_${date}_${sid}`;
     const doc={classId:c.id,className:c.name,date,sid,studentName:s.name,teacherUid:tu,teacherName:c.teacherName||u.name,parentEmails:viewers(s),att:r.att||"",n:r.n||{},v:r.v||{},q:r.q||{},c:r.c||"",note:LS.note||"",by:u.name};
     await api.set("lessons",id,doc);const i=LS.hist.findIndex(d=>d.id===id);if(i>=0)LS.hist[i]={...doc,id};else LS.hist.push({...doc,id});
     try{await lsTracker(s,r)}catch(e){console.warn("tracker",e)}}
    const rec={};let anyAtt=false;for(const sid of c.studentIds||[]){const a=LS.recs[sid]?.att;if(a)anyAtt=true;if(attCounted(a))rec[sid]=a==="LE"?"L":a}
-   if(Object.keys(rec).length||anyAtt)await api.set("attendance",`${c.id}_${date}`,{classId:c.id,className:c.name,date,records:rec,studentIds:c.studentIds||[],parentEmails:[],teacherUid:tu});
+   if(Object.keys(rec).length||anyAtt||list.length)await api.set("attendance",`${c.id}_${date}`,{classId:c.id,className:c.name,date,records:rec,studentIds:c.studentIds||[],parentEmails:[],teacherUid:tu});
    LAST_SYNC=Date.now();if(el())el().textContent=t("lx_saved");setSyncBar("synced");return true}
   catch(x){list.forEach(i=>LS.dirty.add(i));const msg=x?.message||x?.code||"Save failed";if(el())el().textContent="⚠️ "+msg;setSyncBar(navigator.onLine===false?"offline":"error",msg);if(!opts.strict)toast("⚠️ "+msg);if(opts.strict)throw x;return false}})();
  LS.flushing=run;try{return await run}finally{if(LS.flushing===run)LS.flushing=null}}
@@ -884,8 +966,8 @@ async function lessonClick(b){const [a,x,k]=b.dataset.lx.split("|");
    if(L.length){s1=Math.max(...L);ay=1}else{const M=Object.keys(it).filter(k=>it[k]==="memorised"||it[k]==="strong").map(Number);if(M.length){s1=Math.min(...M)-1;ay=1}}}
   if(!s1){toast(t("lx_noEarlier"));return}if(s1<1||s1>114)return;
   const r=lsRec(x);r.n={...r.n,s1,a1:ay,s2:s1,a2:""};if(!r.att)r.att="P";lsMark(x);const card=b.closest(".lcard");card.outerHTML=lsCard(x);const inp=document.querySelector(`.lcard[data-sid="${x}"] [data-lf="${x}|n|a2"]`);if(inp)inp.focus();return}
- if(a==="day"){await lsFlush();api.clearCache&&api.clearCache();LS.date=addDay(LS.date,+x);render();return}
- if(a==="today"){await lsFlush();api.clearCache&&api.clearCache();LS.date=isoDate();render();return}
+ if(a==="day"){if(!await lsFlush()){const d=document.getElementById("ldate");if(d)d.value=LS.date;return}api.clearCache&&api.clearCache();LS.date=addDay(LS.date,+x);render();return}
+ if(a==="today"){if(!await lsFlush()){const d=document.getElementById("ldate");if(d)d.value=LS.date;return}api.clearCache&&api.clearCache();LS.date=isoDate();render();return}
  if(a==="copy"){const c=LS.cls;const lines=[`🕌 ${c.name} · ${LS.date}`,LS.note?`📝 ${LS.note}`:""].filter(Boolean);for(const sid of c.studentIds||[]){const s=LS.stu[sid],r=LS.recs[sid];if(!s||!r)continue;const d={...r,date:""};
    lines.push(`• ${s.name}: ${r.att?t("lx_att"+r.att):"–"}${r.n&&r.n.s1?" · 📖 "+rngTxt(r.n)+(r.n.r?" ("+t("lx_r_"+r.n.r)+")":""):""}${r.v&&r.v.s1?" · 🔁 "+rngTxt(r.v)+(r.v.r?" ("+t("lx_r_"+r.v.r)+")":""):""}${r.q&&r.q.st?" · 🔤 "+tx3(QAIDAH[r.q.st-1]):""}${r.c?" · "+r.c:""}`)}
   try{await navigator.clipboard.writeText(lines.join("\n"));toast(t("copied"))}catch(e){info(t("lx_copy"),`<textarea readonly style="width:100%;min-height:200px">${esc(lines.join("\n"))}</textarea>`)}return}
@@ -1037,7 +1119,82 @@ async function marksView(u){const cl=await mkClasses(u);if(!cl.length)return hea
 document.addEventListener("change",e=>{if(e.target.id==="mkc"){MK.cid=e.target.value;render()}else if(e.target.id==="mkm"){MK.month=e.target.value;render()}});
 const nid=()=>"a"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function mkModal(html,cls){const m=document.createElement("div");m.className="modal "+(cls||"");m.innerHTML=`<div class="mbox" style="max-width:${cls==="wide"?"1000px":"760px"}">${html}</div>`;document.body.appendChild(m);m.addEventListener("click",e=>{if(e.target===m||e.target.hasAttribute("data-x"))m.remove()});return m}
-function popDoc(){return {document:{_h:"",write(x){this._h+=x},close(){const h=this._h;const w=window.open("","_blank");if(w){try{w.document.open();w.document.write(h);w.document.close();return}catch(e){}}try{const f=document.createElement("iframe");f.style.cssText="position:fixed;width:0;height:0;border:0;visibility:hidden";document.body.appendChild(f);const d=f.contentDocument||f.contentWindow.document;d.open();d.write(h);d.close();setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){}setTimeout(()=>f.remove(),4000)},350);return}catch(e){}toast(t("ct_popup"))}}}}
+// Build an A4 PDF locally. Canvas handles shaping for Arabic and mixed scripts.
+function reportPDF(images){
+ const parts=[],offset=[0];let pos=0;
+ const add=x=>{parts.push(x);pos+=x.length};
+ const obj=(n,x)=>{offset[n]=pos;add(n+" 0 obj\n"+x+"\nendobj\n")};
+ add("%PDF-1.4\n");obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
+ obj(2,"<< /Type /Pages /Count "+images.length+" /Kids ["+images.map((_,i)=>(3+3*i)+" 0 R").join(" ")+"] >>");
+ images.forEach((jpg,i)=>{
+ const n=3+3*i,cmd="q 595 0 0 842 0 0 cm /Im Do Q\n";
+ obj(n,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im "+(n+1)+" 0 R >> >> /Contents "+(n+2)+" 0 R >>");
+ offset[n+1]=pos;add((n+1)+" 0 obj\n<< /Type /XObject /Subtype /Image /Width 1190 /Height 1684 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+jpg.length+" >>\nstream\n");add(jpg);add("\nendstream\nendobj\n");
+ obj(n+2,"<< /Length "+cmd.length+" >>\nstream\n"+cmd+"endstream")
+ });
+ const start=pos;add("xref\n0 "+offset.length+"\n0000000000 65535 f \n");offset.slice(1).forEach(n=>add(String(n).padStart(10,"0")+" 00000 n \n"));
+ add("trailer\n<< /Size "+offset.length+" /Root 1 0 R >>\nstartxref\n"+start+"\n%%EOF\n");
+ return new Blob(parts,{type:"application/pdf"})
+}
+function downloadReport(sheet,title){
+ const cv=document.createElement("canvas");cv.width=1190;cv.height=1684;
+ const x=cv.getContext("2d"),pages=[],rtl=lang==="ar";let y=0;
+ function page(){
+ x.fillStyle="white";x.fillRect(0,0,1190,1684);x.fillStyle="#104d35";x.fillRect(0,0,1190,132);
+ x.fillStyle="white";x.textAlign="start";x.direction=rtl?"rtl":"ltr";x.font="bold 34px system-ui";x.fillText("Ridwan Online Academy",rtl?1125:65,57,1060);
+ x.font="25px system-ui";x.fillText(title,rtl?1125:65,103,1060);
+ x.fillStyle="#64766e";x.fillText(String(pages.length+1),580,1640);y=177
+ }
+ function finish(){const raw=atob(cv.toDataURL("image/jpeg",.93).split(",")[1]);pages.push(Uint8Array.from(raw,c=>c.charCodeAt(0)))}
+ page();
+ function lines(str,width){
+ const out=[];for(const p of str.split(/\n/)){let line="";
+ for(const word of p.trim().split(/\s+/)){
+ const next=line?line+" "+word:word;
+ if(line&&x.measureText(next).width>width){out.push(line);line=word}else line=next;
+ if(x.measureText(line).width>width){let a="";for(const c of line){if(x.measureText(a+c).width>width){out.push(a);a=""}a+=c}line=a}
+ }out.push(line)}return out
+ }
+ function row(values,header=false){
+ const w=1060/values.length,font=(header?"bold ":"")+(values.length>7?19:24)+"px system-ui";
+ x.font=font;const cols=values.map(v=>lines(v,w-16));let i=0,n=Math.max(...cols.map(c=>c.length));
+ if(y>177&&y+Math.min(n,38)*34+16>1580){finish();page()}
+ while(i<n){
+ if(y+50>1580){finish();page()}
+ const size=Math.min(n-i,Math.floor((1580-y-16)/34)),h=size*34+16;
+ x.font=font;x.fillStyle=header?"#d8eee4":"#f7faf9";x.fillRect(65,y,1060,h);
+ cols.forEach((c,j)=>{const left=65+(rtl?cols.length-j-1:j)*w;
+ x.strokeStyle="#d2e2da";x.strokeRect(left,y,w,h);x.fillStyle="#143a2c";
+ c.slice(i,i+size).forEach((v,k)=>x.fillText(v,rtl?left+w-8:left+8,y+33+k*34,w-16))});y+=h;i+=size
+ }}
+ function visit(e){
+ if(e.nodeType===3){if(e.textContent.trim())row([e.textContent.trim()]);return}
+ if(e.nodeType!==1||e.matches("style,script,button,.hd")||getComputedStyle(e).display==="none")return;
+ if(e.matches("table")){for(const r of e.rows)if(r.cells.length)row([...r.cells].map(c=>c.innerText.trim()),!!r.querySelector("th"));y+=12}
+ else if(e.querySelector("table,section,.hd,.pb"))e.childNodes.forEach(visit);
+ else if(e.innerText?.trim())row([e.innerText.trim()],e.matches("h1,h2,h3"));
+ if(e.matches(".pb")&&e.nextElementSibling&&y>177){finish();page()}
+ }
+ sheet.childNodes.forEach(visit);if(y>177||!pages.length)finish();
+ const a=document.createElement("a");a.href=URL.createObjectURL(reportPDF(pages));a.download=(title||"Ridwan").replace(/[\\/:*?"<>|]/g,"-").slice(0,110)+".pdf";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+function popDoc(){let h="";return {document:{write(x){h+=x},close(){
+ const d=new DOMParser().parseFromString(h,"text/html");
+ d.querySelectorAll("script,iframe,object,embed,link,base,form,meta").forEach(e=>e.remove());
+ d.querySelectorAll("*").forEach(e=>{for(const a of [...e.attributes])if(/^on|^href$|^srcdoc$/i.test(a.name))e.removeAttribute(a.name)});
+ document.getElementById("raPrint")?.dismiss?.();
+ const el=document.createElement("div"),root=el.attachShadow({mode:"open"}),css=document.createElement("style"),prev=document.activeElement;
+ el.id="raPrint";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label",d.title||"PDF");
+ css.textContent="@media screen{#raPrint{position:fixed;inset:0;z-index:2147483647;overflow:auto;background:#edf4f0;overscroll-behavior:contain}}@media print{html,body{display:block!important;height:auto!important;overflow:visible!important;margin:0!important;padding:0!important}body>:not(#raPrint){display:none!important}#raPrint{display:block!important;position:static!important;overflow:visible!important}}@page{size:A4;margin:12mm}";
+ const tr=learnerText;
+ root.innerHTML='<style>header{position:sticky;top:0;padding:14px;background:#104d35;color:white;display:flex;gap:10px;flex-wrap:wrap;z-index:1}button{padding:10px 15px;cursor:pointer;background:white;color:#104d35;border:0;border-radius:8px;font:bold 15px system-ui}body{display:block;background:white;color:#14291f;overflow-wrap:anywhere}table{max-width:100%}tr{break-inside:avoid}@media screen{body{max-width:900px;margin:18px auto!important;overflow:auto;padding:20px}}@media print{header{display:none!important}body{margin:0!important;padding:0!important;print-color-adjust:exact}}</style><header><button>'+tr("Download PDF","Télécharger le PDF","تنزيل PDF")+'</button><button>'+tr("Print","Imprimer","طباعة")+'</button><button>'+tr("Close","Fermer","إغلاق")+'</button><span role="status"></span></header>';
+ const [save,p,close]=root.querySelectorAll("button"),status=root.querySelector("span"),sheet=d.body;
+ root.append(...d.head.querySelectorAll("style"),sheet);document.head.append(css);document.body.append(el);
+ el.dismiss=()=>{css.remove();el.remove();prev?.focus?.()};close.onclick=el.dismiss;
+ el.onkeydown=e=>{if(e.key==="Escape"){e.stopPropagation();el.dismiss()}};
+ p.onclick=()=>{status.textContent=tr("If printing does not open, choose Download PDF.","Si nécessaire, utilisez Télécharger le PDF.","إذا لم تظهر الطباعة فاختر تنزيل PDF.");window.print()};
+ save.onclick=()=>{try{downloadReport(sheet,d.title||"Ridwan");status.textContent=""}catch(e){status.textContent=tr("Use Print → Save as PDF.","Imprimer → Enregistrer en PDF.","طباعة ← حفظ بصيغة PDF")}};save.focus()
+}}}}
 function printDoc(title,html,perPage){const w=popDoc();const HD=`<div class="hd"><img src="${location.origin}/assets/logo-192.png" width="52" alt=""><div><b>Ridwan Online Academy</b><div>${esc(title)}</div></div></div>`;w.document.write(`<!doctype html><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:system-ui,sans-serif;padding:24px;direction:${lang==="ar"?"rtl":"ltr"};color:#16261d}table{border-collapse:collapse;width:100%;margin:10px 0}th,td{border:1px solid #ccc;padding:6px 8px;text-align:start;font-size:13px}th{background:#0f4d32;color:#fff}.hd{display:flex;gap:12px;align-items:center;border-bottom:3px solid #0f4d32;padding-bottom:8px;margin-bottom:10px}.sotm{background:#fff6dd;border:1px solid #e0b84c;padding:8px 12px;border-radius:8px}.pb{break-after:page;page-break-after:always}.meta{color:#555;font-size:13px}h2{font-size:18px}.sign{display:flex;justify-content:space-between;gap:20px;margin-top:34px;font-size:13px}tr{break-inside:avoid}@page{margin:14mm}</style>${perPage?html.replace(/<section( class="[^"]*")?>/g,m=>m+HD):HD+html}<script>onload=()=>print()<\/script>`);w.document.close()}
 const MK_RW0=[[95,5],[85,3],[75,2],[60,1]];
 const mkTier=(p,S)=>{if(p==null)return 0;for(const [min,pt] of (S.rw||MK_RW0))if(p>=min)return pt;return 0};
@@ -1098,7 +1255,7 @@ async function mkEntry(a0){const D=MK.D,c=MK.c,u=auth.user(),S=await mkSettings(
     if(x.pts>0)jobs.push(api.set("rewards",rid,{sid:r.sid,studentName:s.name,classId:c.id,className:c.name,teacherUid:base.teacherUid,teacherName:base.teacherName,points:x.pts,reason:`${title} · ${pc(x.pct)}`.slice(0,120),date:a.date,month,auto:true,parentEmails:viewers(s)}));else if(hadRw)jobs.push(api.del("rewards",rid))}
    await Promise.all(jobs);m.remove();toast("✓ "+t("saved"));MK.D=await mkData(u,c);render();setTimeout(()=>ACT.mkQuick(id),300)}catch(x){btn.disabled=false;toast(x.message)}}}
 Object.assign(ACT,{
- lsPrint:()=>{const main=document.getElementById("main");const st=main.querySelector(".stats"),tb=main.querySelector("table.tbl");if(!tb)return;const tc=tb.cloneNode(true);tc.querySelectorAll("button").forEach(b=>b.replaceWith(document.createTextNode(b.textContent)));
+ lsPrint:()=>{const main=document.getElementById("main");const st=main.querySelector(".stats"),tb=main.querySelector("table.tbl");if(!tb)return toast(t("none"));const tc=tb.cloneNode(true);tc.querySelectorAll("button").forEach(b=>b.replaceWith(document.createTextNode(b.textContent)));
   const stats=st?`<table><tr>${[...st.querySelectorAll(".stat")].map(x=>`<td><b style="font-size:18px">${esc(x.querySelector("b").textContent)}</b><br>${esc(x.querySelector("span").textContent)}</td>`).join("")}</tr></table>`:"";
   printDoc((LSS.print||{}).title||t("lsum"),`<h2>${esc((LSS.print||{}).title||"")}</h2>${stats}${tc.outerHTML}<p class="meta">✅ P/L/A/E = ${esc([t("lx_attP"),t("lx_attL"),t("lx_attA"),t("lx_attE")].join(" / "))}</p>`)},
  rpNew:()=>{const u=auth.user();const staff=u.role==="admin"||u.role==="principal";const opts=[...(staff||u.role==="teacher"?[["r","🗒️",t("rp_general"),t("rp_generalH")]]:[]),...(canNote(u)?[["n","📈",t("rp_note"),t("rp_noteH")]]:[])];if(opts.length===1){opts[0][0]==="r"?ACT.addReport():ACT.addNote();return}
@@ -1480,7 +1637,7 @@ function apEdit(c,H){const cur=apAt(H,isoDate()),u=auth.user();
 async function progressView(u){const S=await mkSettings();if(!PG.month)PG.month=monthsBack(1)[0];const months=monthsBack(12);
  const msel=`<select id="pgM" style="width:auto">${months.map(m=>`<option value="${m}" ${m===PG.month?"selected":""}>${esc(monLabel(m))}</option>`).join("")}</select>`;
  const wire=(fn)=>setTimeout(()=>{const ms=document.getElementById("pgM");if(ms)ms.onchange=()=>{PG.month=ms.value;render()};const cs=document.getElementById("pgC");if(cs)cs.onchange=()=>{PG.cid=cs.value;render()};fn&&fn()},0);
- if(u.role==="parent"||u.role==="student"){const em=u.email.toLowerCase();const st=await (u.role==="student"?api.list("students",["studentEmail","==",em]):api.list("students",["parentEmails","array-contains",em]));let L=[];try{L=await api.list("lessons",["parentEmails","array-contains",em])}catch(e){}
+ if(u.role==="parent"||u.role==="student"){const em=u.email.toLowerCase();const st=await (u.role==="student"?learnerProfiles(em):api.list("students",["parentEmails","array-contains",em]));let L=[];try{L=await api.list("lessons",["parentEmails","array-contains",em])}catch(e){}
   const [sc,rw]=await Promise.all([api.list("scores",["parentEmails","array-contains",em]).catch(()=>[]),api.list("rewards",["parentEmails","array-contains",em]).catch(()=>[])]);const D={scores:sc,rewards:rw,lessons:L};
   const AP=await apLoad(L.map(d=>d.classId));const P={};st.forEach(s=>P[s.id]=pgStu(s.id,D,PG.month,S,AP));
   wire(()=>document.querySelectorAll("[data-pgpr]").forEach(b=>b.onclick=()=>{const s=st.find(x=>x.id===b.dataset.pgpr);pgOpen(s.name,PG.month,P[s.id],S)}));
@@ -1535,10 +1692,57 @@ const msgMax=u=>u.role==="admin"?1e9:(u.role==="teacher"||u.role==="principal")?
 function stopChat(){if(MS.unsub){try{MS.unsub()}catch(e){}MS.unsub=null}}
 const seenKey=k=>"ra-seen-"+(auth.user()?.uid||"")+"-"+k;const getSeen=k=>{try{return +(localStorage.getItem(seenKey(k))||0)}catch(e){return 0}};const setSeen=k=>{try{localStorage.setItem(seenKey(k),Date.now())}catch(e){}};
 const hhmm=ms=>{const d=new Date(ms),now=new Date();const tm=d.toLocaleTimeString(lang==="ar"?"ar":lang,{hour:"2-digit",minute:"2-digit"});return d.toDateString()===now.toDateString()?tm:d.toLocaleDateString(lang==="ar"?"ar":lang,{day:"numeric",month:"short"})+" "+tm};
+
+// The class roster is private. Resolve only the signed-in learner's own
+// published class copies, including when a list query is unavailable.
+const learnerText=(en,fr,ar)=>lang==="ar"?ar:lang==="fr"?fr:en;
+async function learnerProfiles(em){
+ let error;
+ try{const rows=await api.list("students",["studentEmail","==",em]);if(rows.length)return rows}catch(e){error=e}
+ const id=/^(\d{2}-\d{2}-\d{3})(?:\.r\d+)?@students\.ridwanacademy\.com$/.exec(em);
+ if(id){const row=await api.get("students","st_"+id[1],true);if(row&&row.studentEmail===em)return [row]}
+ if(error)throw error;return [];
+}
+async function ownClassCopies(em,profiles,rows){
+ const out=rows.slice();
+ await Promise.all(profiles.flatMap(s=>(s.classIds||[]).map(async cid=>{
+ if(typeof cid!=="string"||!cid||cid.includes("/")||out.some(x=>x.kind==="class"&&x.sid===s.id&&x.classId===cid))return;
+ const p=await api.get("pub","c_"+cid+"_"+s.id,true).catch(()=>null);
+ if(p&&p.sid===s.id&&p.classId===cid&&p.kind==="class"&&p.parentEmails?.includes(em))out.push(p);
+ })));return out;
+}
+async function studentClasses(em){
+ let rows=[],failed=false;
+ try{rows=await api.list("pub",["parentEmails","array-contains",em])}catch(e){failed=true}
+ const profiles=await learnerProfiles(em);
+ const data=await ownClassCopies(em,profiles,rows);
+ const classes=data.filter(p=>p.kind==="class"&&profiles.some(s=>s.id===p.sid&&(s.classIds||[]).includes(p.classId)));
+ if(!classes.length&&(failed||profiles.some(s=>s.classIds?.length)))throw Error(learnerText("Class messages could not load. Refresh or contact the academy.","Discussions indisponibles. Actualisez ou contactez l’académie.","تعذر تحميل رسائل الحلقة. حدّث الصفحة أو تواصل مع الأكاديمية."));
+ return classes;
+}
+function watchLearning(u,em,initial){
+ if(!api.watchCol||!["children","myLearning"].includes(view)||auth.user()?.uid!==u.uid)return;
+ stopLive();let timer,active=true;
+ const ids=rows=>JSON.stringify(rows.slice().sort((a,b)=>a.id.localeCompare(b.id)));
+ const main=document.getElementById("main");
+ const off=Object.entries(initial).map(([col,rows])=>{
+ const original=ids(rows);
+ return api.watchCol(col,["parentEmails","array-contains",em],latest=>{
+ if(!active||ids(latest)===original)return;
+ api.clearCache?.();clearTimeout(timer);timer=setTimeout(()=>{
+ if(!active||auth.user()?.uid!==u.uid||!main?.isConnected)return;
+ if(!document.querySelector(".modal,.msheet,#raPrint")&&!updBusy()&&document.visibilityState==="visible"){render();return}
+ if(!main.querySelector("[data-reload-family]")){
+ const b=document.createElement("button");b.className="btn p";b.dataset.reloadFamily="1";b.textContent=learnerText("Show new updates","Afficher les nouveautés","عرض التحديثات");b.onclick=()=>render();main.prepend(b)}
+ },600)
+ },()=>{if(active&&main?.isConnected&&!main.querySelector("[data-sync-warning]")){const el=document.createElement("p");el.dataset.syncWarning="1";el.textContent=learnerText("Live updates paused. Refresh to retry.","Actualisation interrompue. Réessayez.","توقفت التحديثات المباشرة. أعد تحميل الصفحة.");main.prepend(el)}})
+ });
+ LIVE_UNSUB=()=>{active=false;clearTimeout(timer);off.forEach(fn=>fn())};
+}
 async function myThreads(u){const em=u.email.toLowerCase();const T={cls:[],dms:[]};
  if(u.role==="admin"||u.role==="teacher"||u.role==="principal"){const cl=u.role==="admin"?await api.list("classes"):await api.list("classes",["teacherUid","==",u.uid]);
   T.cls=cl.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})).map(c=>({id:c.id,name:c.name,sub:c.teacherName||"",write:true,teacherUid:c.teacherUid||"",teacherName:c.teacherName||"",ids:c.studentIds||[],sids:[]}))}
- else{const pb=(await api.list("pub",["parentEmails","array-contains",em]).catch(()=>[])).filter(x=>x.kind==="class");const by={};
+ else{const pb=u.role==="student"?await studentClasses(em):(await api.list("pub",["parentEmails","array-contains",em])).filter(x=>x.kind==="class");const by={};
   for(const p of pb){const o=by[p.classId]||(by[p.classId]={id:p.classId,name:p.data?.name||"",sub:p.data?.teacherName||"",write:u.role==="student",teacherUid:p.teacherUid||"",teacherName:p.data?.teacherName||"",ids:[],sids:[]});o.sids.push(p.sid)}T.cls=Object.values(by)}
  try{T.dms=u.role==="admin"?await api.list("dms"):u.role==="parent"?await api.list("dms",["parentEmails","array-contains",em]):u.role==="student"?[]:await api.list("dms",["staffUid","==",u.uid])}catch(e){T.dms=[]}
  T.dms.sort((a,b)=>tsMs(b.lastAt)-tsMs(a.lastAt));MS.T=T;return T}
@@ -1578,7 +1782,7 @@ Object.assign(ACT,{
  untag:i=>{MS.tags.splice(+i,1);drawTags()},
  sendMsg:async(id,b)=>{const u=auth.user(),th=MS.th,ta=document.getElementById("mtext");if(!th||!ta)return;const text=ta.value.trim();if(!text)return;if(text.length>500){toast(t("msg_long"));return}
   const m={text,by:u.uid,byName:u.name,role:u.role,tags:MS.tags.filter(g=>text.includes("@"+g.n)).slice(0,10)};if(u.role==="student"&&(th.sids||[])[0])m.sid=th.sids[0];
-  b.disabled=true;try{await api.post(th.path,m,{dm:th.kind==="dm"?th.id:null,quota:u.role!=="admin",max:msgMax(u)});ta.value="";ta.dispatchEvent(new Event("input"));MS.tags=[];drawTags();quotaLine(u)}catch(e){toast(/limit|permission|insufficient/i.test(e.message||e.code||"")?t("msg_limit"):(e.message||String(e)))}finally{b.disabled=false}},
+  b.disabled=true;try{await api.post(th.path,m,{dm:th.kind==="dm"?th.id:null,quota:u.role!=="admin",max:msgMax(u)});ta.value="";ta.dispatchEvent(new Event("input"));MS.tags=[];drawTags();quotaLine(u)}catch(e){toast(/permission|insufficient/i.test(e.message||e.code||"")?learnerText("Message not sent. Please check class access with the academy.","Message non envoyé. Vérifiez votre accès avec l’académie.","لم تُرسل الرسالة. راجع صلاحية الحلقة مع الأكاديمية."):(e.message||String(e)))}finally{b.disabled=false}},
  delMsg:async id=>{if(!confirm(t("msg_delQ")))return;try{await api.del(MS.th.path,id)}catch(e){toast(e.message)}},
  newDm:async()=>{const u=auth.user(),em=u.email.toLowerCase();
   if(u.role==="parent"){const kids=await api.list("students",["parentEmails","array-contains",em]);if(!kids.length){toast(t("none"));return}
@@ -1602,7 +1806,7 @@ async function startDm(k,staffUid,staffName,staffRole){const id=k.id+"_"+staffUi
 // ============ events ============
 document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.lx){lessonClick(b);return}
- if(b.dataset.v&&LS.dirty.size)await lsFlush();
+ if((b.dataset.v||b.dataset.lang||b.dataset.att)&&(LS.dirty.size||LS.flushing)&&!await lsFlush())return;
  if(b.dataset.v&&TR.timer)await saveTracker();
  if(b.dataset.lang&&auth.user()){setLang(b.dataset.lang);return}
  if(b.dataset.trs)TR.sid=b.dataset.trs;
@@ -1624,26 +1828,26 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
 });
 document.addEventListener("input",e=>{if(e.target.dataset&&e.target.dataset.lf&&e.target.tagName!=="SELECT")lessonField(e);if(e.target.id==="lnote"){LS.note=e.target.value;Object.keys(LS.recs).forEach(lsMark)}});
 window.addEventListener("pagehide",()=>{if(LS.dirty.size)lsFlush();if(TR.timer)saveTracker()});
-document.addEventListener("change",async e=>{if(e.target.dataset&&e.target.dataset.lf&&e.target.tagName==="SELECT"){lessonField(e);return}if(e.target.id==="lcls"){await lsFlush();api.clearCache&&api.clearCache();LS.cid=e.target.value;render();return}if(e.target.id==="ldate"&&e.target.value){await lsFlush();api.clearCache&&api.clearCache();LS.date=e.target.value;render();return}if(e.target.id==="lscls"){api.clearCache&&api.clearCache();LSS.cid=e.target.value;LSS.sid=null;render();return}if(e.target.id==="lsper"){api.clearCache&&api.clearCache();LSS.per=e.target.value;render();return}if(e.target.id==="hwcls"){HW_CID=e.target.value;render();return}if(e.target.id==="fcls"){FEES.cid=e.target.value;render();return}if(e.target.id==="trs"){if(TR.timer)await saveTracker();TR.sid=e.target.value;render()}if(e.target.id==="attc"){window._attClass=e.target.value;render()}if(e.target.id==="attd"){window._attDate=e.target.value;render()}});
+document.addEventListener("change",async e=>{if(e.target.dataset&&e.target.dataset.lf&&e.target.tagName==="SELECT"){lessonField(e);return}if(e.target.id==="lcls"){if(!await lsFlush()){e.target.value=LS.cid;return}api.clearCache&&api.clearCache();LS.cid=e.target.value;render();return}if(e.target.id==="ldate"&&e.target.value){if(!await lsFlush()){const d=document.getElementById("ldate");if(d)d.value=LS.date;return}api.clearCache&&api.clearCache();LS.date=e.target.value;render();return}if(e.target.id==="lscls"){api.clearCache&&api.clearCache();LSS.cid=e.target.value;LSS.sid=null;render();return}if(e.target.id==="lsper"){api.clearCache&&api.clearCache();LSS.per=e.target.value;render();return}if(e.target.id==="hwcls"){HW_CID=e.target.value;render();return}if(e.target.id==="fcls"){FEES.cid=e.target.value;render();return}if(e.target.id==="trs"){if(TR.timer)await saveTracker();TR.sid=e.target.value;render()}if(e.target.id==="attc"){window._attClass=e.target.value;render()}if(e.target.id==="attd"){window._attDate=e.target.value;render()}});
 window.addEventListener("offline",()=>{if(view==="lessonReg")setSyncBar("offline")});
 window.addEventListener("online",()=>{if(view==="lessonReg"){if(LS.dirty.size)lsFlush();else setSyncBar("synced")}});
 
 // ============ today absences · recent lessons · bulk student editor · shareable progress card ============
 function todayAbsencesHtml(st,cl,L,todayD){
  const abs=(L||[]).filter(d=>d.att==="A"||d.att==="E").sort((a,b)=>(a.att==="A"?0:1)-(b.att==="A"?0:1));
- if(!abs.length)return (L&&L.length)?`<section class="card dsec ok-card">✅ ${esc(t("ab_none"))}</section>`:"";
+ if(!abs.length)return (L&&L.some(d=>ATT_CODES.includes(d.att)))?`<section class="card dsec ok-card">✅ ${esc(t("ab_none"))}</section>`:"";
  const S=Object.fromEntries(st.map(s=>[s.id,s])),C=Object.fromEntries(cl.map(c=>[c.id,c]));
  const rows=abs.map(d=>{const s=S[d.sid],c=C[d.classId];const name=s?.name||d.studentName||d.sid,cname=c?.name||d.className||"";const wa=waDigits(s?.parentWa);
   const msg=t("ab_msg").replace("{stu}",name).replace("{cls}",cname).replace("{date}",todayD);
   return `<div class="item"><div><b>${esc(name)}</b> <span class="pill ${d.att==="A"?"bad":"warn"}">${ATT_IC[d.att]} ${esc(t("lx_att"+d.att))}</span><div class="muted">${esc(cname)}${wa?"":" · ⚠️ "+esc(t("ab_noWa"))}</div></div><a class="btn g s" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}">🟢 WhatsApp</a></div>`}).join("");
  return `<section class="card dsec"><h2>🚨 ${esc(t("ab_title"))} <span class="chip">${abs.length}</span></h2><div class="list">${rows}</div></section>`}
-async function recentLessonsHtml(cl){
- const from=addDay(isoDate(),-13);const L=await api.list("lessons",["date",">=",from]).catch(()=>[]);
+function recentLessonsHtml(cl,L){
+ 
  const G=new Map();const C=Object.fromEntries(cl.map(c=>[c.id,c]));
- for(const d of L){const k=d.classId+"|"+d.date;const g=G.get(k)||{cid:d.classId,date:d.date,name:C[d.classId]?.name||d.className||d.classId,teacher:C[d.classId]?.teacherName||d.teacherName||"",P:0,L:0,A:0,E:0,n:0};
-  g.n++;if(d.att==="P")g.P++;else if(d.att==="L"||d.att==="LE")g.L++;else if(d.att==="A")g.A++;else if(d.att==="E")g.E++;G.set(k,g)}
+ for(const d of L){const k=d.classId+"|"+d.date;const g=G.get(k)||{cid:d.classId,date:d.date,name:C[d.classId]?.name||d.className||d.classId,teacher:new Set(),P:0,L:0,A:0,E:0,n:0};
+  if(d.by)g.teacher.add(d.by);g.n++;if(d.att==="P")g.P++;else if(d.att==="L"||d.att==="LE")g.L++;else if(d.att==="A")g.A++;else if(d.att==="E")g.E++;G.set(k,g)}
  const list=[...G.values()].sort((a,b)=>b.date.localeCompare(a.date)||a.name.localeCompare(b.name,undefined,{numeric:true})).slice(0,8);
- return `<section class="card dsec"><h2>🕌 ${esc(t("rl_title"))} <span class="chip">${list.length}</span></h2><div class="list">${list.map(g=>`<div class="item"><div><b>${esc(g.name)}</b> <span class="muted">· ${esc(g.teacher)} · ${esc(g.date)}</span><div class="muted">✅ ${g.P}${g.L?" · 🕑 "+g.L:""}${g.A?" · ❌ "+g.A:""}${g.E?" · 📝 "+g.E:""}</div></div><button class="btn l s" data-act="openLesson" data-id="${esc(g.cid+"|"+g.date)}">${esc(t("rl_open"))}</button></div>`).join("")||`<p class="empty">${t("none")}</p>`}</div></section>`}
+ return `<section class="card dsec"><h2>🕌 ${esc(t("rl_title"))} <span class="chip">${list.length}</span></h2><div class="list">${list.map(g=>`<div class="item"><div><b>${esc(g.name)}</b> <span class="muted">· ${esc([...g.teacher].join(", ")||"—")} · ${esc(g.date)}</span><div class="muted">${g.P+g.A+g.L+g.E} / ${g.n} · ✅ ${g.P}${g.L?" · 🕑 "+g.L:""}${g.A?" · ❌ "+g.A:""}${g.E?" · 📝 "+g.E:""}</div></div><button class="btn l s" data-act="openLesson" data-id="${esc(g.cid+"|"+g.date)}">${esc(t("rl_open"))}</button></div>`).join("")||`<p class="empty">${t("none")}</p>`}</div></section>`}
 async function progCardPng(info){
  const W=1080,H=1240;const cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
  const rr=(rx,ry,rw,rh,rad)=>{x.beginPath();x.moveTo(rx+rad,ry);x.arcTo(rx+rw,ry,rx+rw,ry+rh,rad);x.arcTo(rx+rw,ry+rh,rx,ry+rh,rad);x.arcTo(rx,ry+rh,rx,ry,rad);x.arcTo(rx,ry,rx+rw,ry,rad);x.closePath()};
@@ -1680,7 +1884,7 @@ async function progCardPng(info){
  return new Promise(res=>cv.toBlob(b=>res(b),"image/png"))}
 Object.assign(ACT,{
  lsRetry:()=>ACT.lsSave(),
- openLesson:val=>{const [cid,dt]=String(val||"").split("|");if(!cid)return;LS.cid=cid;LS.date=dt||isoDate();view="lessonReg";api.clearCache&&api.clearCache();render();window.scrollTo(0,0)},
+ openLesson:val=>{const [cid,dt]=String(val||"").split("|");if(!cid)return;rollTarget={cid,date:dt||isoDate()};view="attendanceLog";api.clearCache&&api.clearCache();render();window.scrollTo(0,0)},
  bulkStudents:async()=>{const u=auth.user();if(u.role!=="admin"&&!canEdit(u,"students"))return;
   const st=(await api.list("students")).sort((a,b)=>(a.code||"~").localeCompare(b.code||"~")||a.name.localeCompare(b.name));
   const m=mkModal(`<h2>📋 ${esc(t("bk_title"))}</h2><p class="muted" style="margin:0">${esc(t("bk_help"))}</p>
