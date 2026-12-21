@@ -325,9 +325,8 @@ const isoDate=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMon
 const ym=()=>isoDate().slice(0,7);
 
 // ============ data layer: demo (localStorage) or Firebase ============
-const workDemo=location.hostname.endsWith(".ridwanacademy-website.pages.dev")&&new URLSearchParams(location.search).get("workDemo")==="1";
-const workEnabled=workDemo||!!window.RIDWAN_FIREBASE;
-const CFG=workDemo?null:window.RIDWAN_FIREBASE||null;
+const workEnabled=!!window.RIDWAN_FIREBASE;
+const CFG=window.RIDWAN_FIREBASE||null;
 const MODE=CFG?"firebase":"demo";
 let api,auth;
 function seed(){const T=[["t1","Muhammad Ramadan Jalloh","ramadan@demo.ridwan"],["t2","Aboubacar Barry","barry@demo.ridwan"],["t3","Aboubacar Diallo","diallo@demo.ridwan"],["t4","Muhammad Baillo Diallo","baillo@demo.ridwan"]];
@@ -345,18 +344,10 @@ function seed(){const T=[["t1","Muhammad Ramadan Jalloh","ramadan@demo.ridwan"],
  const trackers=[{id:"s2_quran",studentId:"s2",studentName:"Ibrahim Diallo",curId:"quran",items:qi,updated:isoDate(),teacherUids:["t4"],parentEmails:[...pe,"ibrahim@demo.ridwan"]},{id:"s1_prep",studentId:"s1",studentName:"Aisha Diallo",curId:"prep",items:{"1":"done","2":"inprogress"},updated:isoDate(),teacherUids:["t3","t2"],parentEmails:pe},{id:"s1_qaidah",studentId:"s1",studentName:"Aisha Diallo",curId:"qaidah",items:{"1":"done","2":"done","3":"inprogress"},updated:isoDate(),teacherUids:["t3","t2"],parentEmails:pe}];
  classes.forEach(c=>c.teacherId="T"+c.teacherUid);const teachersC=T.map(([id,name,email])=>({id:"T"+id,name,email,uid:id}));
  return {users,teachers:teachersC,invites:[],students,classes,notes,attendance,homework,fees,certificates,announcements,trackers,curricula:[]};}
-function sampleWork(S){
- const c=S.classes.find(x=>x.id==="c3"),s=S.students.find(x=>x.id==="s2");
- S.pub=[];for(const kind of ["quiz","task"]){
- const title=kind==="quiz"?"Qur’an · Quick quiz":"Good manners",id="sample"+kind;
- const questions=workGen(title,kind==="quiz"?"Which surah opens the Qur’an? | Al-Fatihah\nWhich surah is last in the Qur’an? | An-Nas\nWhich surah is the longest? | Al-Baqarah":"",kind==="quiz");
- const h={id,title,teacherUid:c.teacherUid,classId:c.id,className:c.name,studentIds:[s.id],due:addDay(isoDate(),7),created:isoDate(),work:{kind,questions,total:questions.reduce((a,q)=>a+q.points,0),deadline:Date.now()+7*86400000}};
- S.homework.push(h);S.pub.push({id:"h_"+id+"_"+s.id,kind:"hw",classId:c.id,refId:id,sid:s.id,teacherUid:c.teacherUid,parentEmails:h.work?[s.studentEmail?.trim().toLowerCase()].filter(Boolean):viewers(s),data:pubHw(h)})}
-}
 function demoLayer(){
- let S;try{S=JSON.parse(localStorage.getItem((workDemo?"ra-work-demo1":"ra-demo")));if(S&&!S.v7)S=null}catch(e){}
- if(!S){S=seed();S.v7=1;if(workDemo)sampleWork(S)}
- const persist=()=>{try{localStorage.setItem((workDemo?"ra-work-demo1":"ra-demo"),JSON.stringify(S))}catch(e){}};persist();const W={};
+ let S;try{S=JSON.parse(localStorage.getItem("ra-demo"));if(S&&!S.v7)S=null}catch(e){}
+ if(!S){S=seed();S.v7=1;}
+ const persist=()=>{try{localStorage.setItem("ra-demo",JSON.stringify(S))}catch(e){}};persist();const W={};
  const match=(o,w)=>!w||(Array.isArray(w[0])?w.every(x=>match(o,x)):w[1]==="=="?o[w[0]]===w[2]:w[1]===">="?(o[w[0]]||"")>=w[2]:w[1]==="<"?(typeof w[2]==="string"?(o[w[0]]||"")<w[2]:(+o[w[0]]||0)<+w[2]):Array.isArray(o[w[0]])&&o[w[0]].includes(w[2]));
  api={list:async(c,w)=>(S[c]||[]).filter(o=>match(o,w)).map(o=>({...o})),workTime:()=>Date.now(),get:async(c,id)=>{const o=(S[c]||[]).find(x=>x.id===id);return o?{...o}:null},
   add:async(c,o)=>{const id=o.id||c[0]+Math.random().toString(36).slice(2,8);(S[c]=S[c]||[]).push({...o,id});persist();return id},
@@ -367,7 +358,7 @@ function demoLayer(){
   watch:(c,n,cb)=>{const f=()=>cb((S[c]||[]).slice().sort((a,b)=>b.at-a.at).slice(0,n).map(o=>({...o})));(W[c]=W[c]||new Set).add(f);f();return()=>W[c].delete(f)},
   watchCol:(c,w,cb)=>{const f=()=>cb((S[c]||[]).filter(o=>match(o,w)).map(o=>({...o})));(W[c]=W[c]||new Set).add(f);f();return()=>W[c].delete(f)},
   post:async(c,m,o={})=>{const day=Math.floor(Date.now()/864e5),uid=auth.user().uid,qid=uid+"_"+day;if(o.quota){const q=(S.quota||[]).find(x=>x.id===qid);if(q&&q.n>=o.max)throw new Error(t("msg_limit"));if(q)q.n++;else(S.quota=S.quota||[]).push({id:qid,n:1,day})}
-   (S[c]=S[c]||[]).push({...m,day,at:Date.now(),id:"m"+Math.random().toString(36).slice(2,9)});if(o.dm){const d=(S.dms||[]).find(x=>x.id===o.dm);if(d)Object.assign(d,{last:m.text.slice(0,80),lastAt:Date.now(),lastBy:m.byName})}persist();(W[c]||[]).forEach(f=>f())},addToList:async(c,id,f,v,extra={})=>{const o=(S[c]||[]).find(x=>x.id===id);if(o){o[f]=[...new Set([...(o[f]||[]),v])];Object.assign(o,extra);persist()}},reset:()=>{localStorage.removeItem((workDemo?"ra-work-demo1":"ra-demo"));location.reload()}};
+   (S[c]=S[c]||[]).push({...m,day,at:Date.now(),id:"m"+Math.random().toString(36).slice(2,9)});if(o.dm){const d=(S.dms||[]).find(x=>x.id===o.dm);if(d)Object.assign(d,{last:m.text.slice(0,80),lastAt:Date.now(),lastBy:m.byName})}persist();(W[c]||[]).forEach(f=>f())},addToList:async(c,id,f,v,extra={})=>{const o=(S[c]||[]).find(x=>x.id===id);if(o){o[f]=[...new Set([...(o[f]||[]),v])];Object.assign(o,extra);persist()}},reset:()=>{localStorage.removeItem("ra-demo");location.reload()}};
  let cur=null;try{cur=JSON.parse(sessionStorage.getItem("ra-user"))}catch(e){}
  auth={user:()=>cur,
   resetPw:async()=>{},changePw:async(o,n)=>{if(n.length<8)throw new Error(t("weak"));const u=S.users.find(x=>x.id===cur.uid);if(!u||u.pw!==o)throw new Error(t("pw_wrongOld"));u.pw=n;persist()},
@@ -505,7 +496,7 @@ function loginView(signup=false){
   <div class="err" id="lerr" role="alert"></div>
   <button class="btn p">${signup?t("signup"):t("login")}</button>
   <button type="button" class="btn l" id="swap">${signup?t("haveAcc"):t("signup")}</button>${signup?"":`<p style="text-align:center;margin:10px 0 0"><a href="#" id="forgot" style="font-size:14px">${t("pw_forgot")}</a></p>`}<p class="muted" style="font-size:13px;margin:10px 0 0;text-align:center"><a href="/privacy" target="_blank" rel="noopener">🔒 ${t("privacyL")}</a></p>
-  ${MODE==="demo"?`<div class="demo"><b>${t("demoTitle")}</b><div class="row"><button type="button" class="btn g s" data-demo="admin@demo.ridwan">${t("asAdmin")}</button><button type="button" class="btn g s" data-demo="principal@demo.ridwan">${t("asPrincipal")}</button><button type="button" class="btn g s" data-demo="${workDemo?"baillo":"diallo"}@demo.ridwan">${t("asTeacher")}</button><button type="button" class="btn g s" data-demo="parent@demo.ridwan">${t("asParent")}</button><button type="button" class="btn g s" data-demo="ibrahim@demo.ridwan">${t("asStudent")}</button></div></div>`:""}
+  ${MODE==="demo"?`<div class="demo"><b>${t("demoTitle")}</b><div class="row"><button type="button" class="btn g s" data-demo="admin@demo.ridwan">${t("asAdmin")}</button><button type="button" class="btn g s" data-demo="principal@demo.ridwan">${t("asPrincipal")}</button><button type="button" class="btn g s" data-demo="diallo@demo.ridwan">${t("asTeacher")}</button><button type="button" class="btn g s" data-demo="parent@demo.ridwan">${t("asParent")}</button><button type="button" class="btn g s" data-demo="ibrahim@demo.ridwan">${t("asStudent")}</button></div></div>`:""}
  </form></div>`;
  const lf=document.getElementById("lf");
  lf.addEventListener("submit",async e=>{e.preventDefault();const fd=new FormData(lf);try{const em=idEmail(fd.get("email"));if(signup&&isIdEmail(em))throw new Error(t("idNoSignup"));if(signup)await auth.signUp(em,fd.get("pw"),(fd.get("name")||"").trim());else if(isIdEmail(em)){const id=em.split("@")[0];let ok=false,last;for(const v of [id,...[1,2,3,4,5].map(n=>id+".r"+n)]){try{await auth.signIn(v+ID_DOMAIN,fd.get("pw"));ok=true;break}catch(x){last=x}}if(!ok)throw last}else await auth.signIn(em,fd.get("pw"));view="";render()}catch(x){document.getElementById("lerr").textContent=x.message}});
@@ -1753,8 +1744,8 @@ function watchLearning(u,em,initial){
  LIVE_UNSUB=()=>{active=false;clearTimeout(timer);off.forEach(fn=>fn())};
 }
 const wx=learnerText;
-function workAllowed(u){return u.role==="admin"||u.role==="teacher"&&tEdit(u,"homework")||u.role==="principal"&&canEdit(u,"students")&&canEdit(u,"classes")}
-function workCopy(w){return {description:w.description||"",kind:w.kind,total:w.total,deadline:w.deadline,questions:w.questions.map(q=>({text:q.text,choices:q.choices,points:q.points,type:q.type??(q.choices.length?0:3),required:q.required!==false}))}}
+function workAllowed(u){return u.role==="admin"||u.role==="teacher"&&tSee(u,"homework")&&tEdit(u,"homework")||u.role==="principal"&&canEdit(u,"students")&&canEdit(u,"classes")}
+function workCopy(w){return {description:w.description||"",kind:w.kind,total:Number(w.total),deadline:w.deadline,questions:w.questions.map(q=>({text:q.text,choices:q.choices,points:Number(q.points),type:q.type??(q.choices.length?0:3),required:q.required!==false}))}}
 function workGen(topic,raw,quiz){
  const pairs=raw.split("\n").filter(x=>x.trim()).map(x=>x.split("|").map(y=>y.trim()));
  if(pairs.length>30||pairs.some(p=>p.length!==2||!p[0]||!p[1]))throw Error(wx("Enter up to 30 lines as Question | Answer","Question | Réponse, 30 lignes maximum","أدخل حتى ٣٠ سطراً بصيغة سؤال | جواب"));
@@ -1765,7 +1756,7 @@ function workGen(topic,raw,quiz){
  if(!topic)throw Error(t("title"));
  return [wx("Explain in your own words","Explique avec tes mots","اشرح بأسلوبك"),wx("Give two examples","Donne deux exemples","اذكر مثالين"),wx("Describe how you would apply what you learned","Explique comment mettre la leçon en pratique","وضّح كيف تطبق ما تعلمت")].map(p=>({text:p+" — "+topic,key:"",points:5,choices:[]}))
 }
-function workPaper(w){return "<p>"+esc(w.description)+"</p>"+w.questions.map((q,i)=>'<section dir="auto"><h3>'+(i+1)+'. '+esc(q.text)+' ('+q.points+')</h3>'+(q.choices.length?q.choices.map(c=>'<p>○ '+esc(c)+'</p>').join(""):'<p>_____________________________________</p><p>_____________________________________</p>')+'</section>').join("")}
+function workPaper(w){return "<p>"+esc(w.description)+"</p>"+w.questions.map((q,i)=>'<section dir="auto"><h3>'+(i+1)+'. '+esc(q.text)+' ('+Number(q.points)+')</h3>'+(q.choices.length?q.choices.map(c=>'<p>○ '+esc(c)+'</p>').join(""):'<p>_____________________________________</p><p>_____________________________________</p>')+'</section>').join("")}
 async function workSync(h){
  const people=await pubStudents(h.studentIds);
  for(const sid of h.studentIds){
@@ -1789,7 +1780,7 @@ const desc=document.createElement("textarea");desc.rows=2;desc.dir="auto";desc.m
  const r=document.createElement("fieldset"),group="ans"+(++seq);
  r.innerHTML='<div class="workTools"><strong></strong><select aria-label="'+wx("Question type","Type","النوع")+'">'+[choice,tf,short,long].map((x,i)=>'<option value="'+i+'">'+x+'</option>').join("")+'</select><label>'+wx("Points","Points","الدرجات")+' <input class="pts" type="number" min="1" max="100" required></label></div><textarea class="prompt" required rows="2" dir="auto" maxlength="1200" placeholder="'+wx("Question","Question","السؤال")+'"></textarea><div class="opts"><small>'+wx("Select the correct answer","Choisissez la bonne réponse","حدد الإجابة الصحيحة")+'</small><div></div><button type="button" class="btn l s">＋ '+wx("Option","Option","خيار")+'</button></div><label class="guide">'+wx("Private marking guide","Corrigé privé","دليل التصحيح الخاص")+'<input dir="auto" maxlength="1200"></label><div class="workTools"><label><input type="checkbox"> '+wx("Required","Obligatoire","إلزامي")+'</label><button type="button" class="btn l s" aria-label="'+wx("Move up","Monter","أعلى")+'">↑</button><button type="button" class="btn l s" aria-label="'+wx("Move down","Descendre","أسفل")+'">↓</button><button type="button" class="btn l s">'+wx("Duplicate","Dupliquer","نسخ")+'</button><button type="button" class="btn d s">'+t("del")+'</button></div>';
  const $=x=>r.querySelector(x),sel=$("select"),opts=$(".opts"),list=$(".opts div"),plus=$(".opts button"),guide=$(".guide input"),prompt=$(".prompt"),pts=$(".pts"),req=$('[type=checkbox]');
- sel.value=q.type??(q.choices.length?0:3);pts.value=q.points;prompt.value=q.text;req.checked=q.required!==false;guide.value=q.choices.length?"":q.key;
+ sel.value=q.type??(q.choices.length?0:3);pts.value=Number(q.points);prompt.value=q.text;req.checked=q.required!==false;guide.value=q.choices.length?"":q.key;
  function option(v="",correct=false){
  if(list.children.length>=8)return;
  const l=document.createElement("div");l.className="workTools";l.innerHTML='<input type="radio" name="'+group+'" aria-label="'+wx("Answer key","Corrigé","الحل")+'"><input dir="auto" maxlength="350" placeholder="'+wx("Option","Option","خيار")+'"><button type="button" class="btn l s" aria-label="'+t("del")+'">×</button>';
@@ -1810,7 +1801,7 @@ const desc=document.createElement("textarea");desc.rows=2;desc.dir="auto";desc.m
  const questions=[...rows.children].map((r,i)=>{const q=r.read(),a=q.choices;
  if(!q.text||a.length&&(a.some(x=>!x)||new Set(a).size!==a.length||!a.includes(q.key))){r.scrollIntoView({block:"center"});throw Error("#"+(i+1)+" · "+wx("Check question, options and correct answer","Vérifiez la question, les choix et la réponse","تحقق من السؤال والخيارات والإجابة"))}return q});
  if(!questions.length||!f.elements.topic.value.trim())throw Error(wx("Add a title and questions","Ajoutez un titre et des questions","أضف العنوان والأسئلة"));
- return {kind,description:desc.value.trim(),questions,total:questions.reduce((a,q)=>a+q.points,0),deadline:Date.parse(f.elements.due.value+"T23:59:59.999+03:00")}
+ return {kind,description:desc.value.trim(),questions,total:questions.reduce((a,q)=>a+Number(q.points),0),deadline:Date.parse(f.elements.due.value+"T23:59:59.999+03:00")}
  }
  tools.querySelector("button").onclick=()=>{if(f.reportValidity())try{const w=workCopy(read());mkModal('<button class="btn l" data-x>× '+wx("Back to editor","Modifier","رجوع")+'</button><h2>'+esc(f.elements.topic.value)+'</h2>'+workFields(w))}catch(e){bad(e)}};
  f.querySelector("#wg").onclick=()=>{try{const qs=workGen(f.elements.topic.value.trim(),f.querySelector("details textarea").value,quiz);if(qs.length+rows.children.length>30)throw Error("Max 30");qs.forEach(q=>add(q));f.querySelector("details").open=false;err.textContent=""}catch(e){bad(e)}};
@@ -1830,14 +1821,14 @@ const desc=document.createElement("textarea");desc.rows=2;desc.dir="auto";desc.m
 function workFields(w){
  return '<p style="white-space:pre-wrap" dir="auto">'+esc(w.description)+'</p>'+w.questions.map((q,i)=>{
  const required=q.required!==false?"required":"",attr=' name="a'+i+'" '+required;
- return '<fieldset style="margin:16px 0;border:1px solid #9ab9aa;border-radius:14px;padding:14px;min-width:0"><legend dir="auto">'+(i+1)+'. '+esc(q.text)+' ('+q.points+')'+(required?' *':'')+'</legend>'+(q.choices.length?q.choices.map((v,j)=>'<label dir="auto" style="display:flex;align-items:center;gap:10px;padding:8px"><input style="width:auto;margin:0" type="radio" '+attr+' value="'+j+'">'+esc(v)+'</label>').join("")+(required?"":'<label><input style="width:auto" type="radio" '+attr+' value=""> — </label>'):q.type===2?'<input dir="auto" maxlength="300" '+attr+'>':'<textarea rows="4" maxlength="3000" dir="auto" '+attr+'></textarea>')+'</fieldset>'}).join("")
+ return '<fieldset style="margin:16px 0;border:1px solid #9ab9aa;border-radius:14px;padding:14px;min-width:0"><legend dir="auto">'+(i+1)+'. '+esc(q.text)+' ('+Number(q.points)+')'+(required?' *':'')+'</legend>'+(q.choices.length?q.choices.map((v,j)=>'<label dir="auto" style="display:flex;align-items:center;gap:10px;padding:8px"><input style="width:auto;margin:0" type="radio" '+attr+' value="'+j+'">'+esc(v)+'</label>').join("")+(required?"":'<label><input style="width:auto" type="radio" '+attr+' value=""> — </label>'):q.type===2?'<input dir="auto" maxlength="300" '+attr+'>':'<textarea rows="4" maxlength="3000" dir="auto" '+attr+'></textarea>')+'</fieldset>'}).join("")
 }
 function formStats(all,w){
- const n=all.length,graded=all.filter(a=>a.mark!=null),mean=graded.length?(graded.reduce((total,a)=>total+a.mark,0)/graded.length).toFixed(1)+" / "+w.total:"—";
+ const n=all.length,graded=all.filter(a=>a.mark!=null),mean=graded.length?(graded.reduce((total,a)=>total+a.mark,0)/graded.length).toFixed(1)+" / "+Number(w.total):"—";
  return '<div class="card"><b>'+wx("Graded","Corrigés","تم التصحيح")+' '+graded.length+' / '+n+' · '+wx("Average","Moyenne","المتوسط")+' '+mean+'</b>'+(n?'<details><summary>'+wx("Response breakdown","Répartition des réponses","تحليل الإجابات")+'</summary>'+w.questions.map((q,i)=>'<p dir="auto"><b>'+esc(q.text)+'</b></p>'+q.choices.map(c=>{const count=all.filter(a=>a.answers[i]===c).length;return '<div class="workTools"><span>'+esc(c)+'</span><progress style="accent-color:#126144" max="'+n+'" value="'+count+'"></progress> '+count+' / '+n+'</div>'}).join("")).join("")+'</details>':"")+'</div>'
 }
-function workScore(w,answers){return w.questions.reduce((n,q,i)=>n+(q.choices.length&&answers[i]===q.key?q.points:0),0)}
-function workAnswers(w,answers,staff){return w.questions.map((q,i)=>'<div style="border-bottom:1px solid #ccd9d3;padding:10px 0"><b dir="auto">'+(i+1)+'. '+esc(q.text)+' ('+q.points+')</b><p dir="auto" style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(answers[i])+'</p>'+(staff&&q.key?'<small>✓ '+esc(q.key)+'</small>':"")+'</div>').join("")}
+function workScore(w,answers){return w.questions.reduce((n,q,i)=>n+(q.choices.length&&answers[i]===q.key?Number(q.points):0),0)}
+function workAnswers(w,answers,staff){return w.questions.map((q,i)=>'<div style="border-bottom:1px solid #ccd9d3;padding:10px 0"><b dir="auto">'+(i+1)+'. '+esc(q.text)+' ('+Number(q.points)+')</b><p dir="auto" style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(answers[i])+'</p>'+(staff&&q.key?'<small>✓ '+esc(q.key)+'</small>':"")+'</div>').join("")}
 async function workTake(id){
  const u=auth.user();if(u.role!=="student")return;
  const p=await api.get("pub",id,true),h=p.data,w=h.work;
@@ -1845,9 +1836,9 @@ async function workTake(id){
  const key=p.refId+"_"+p.sid;
  api.clearCache?.();const prev=(await api.list("workAnswers",["uid","==",u.uid])).find(x=>x.id===key);
  const late=Date.now()>=w.deadline;
- const m=mkModal('<button class="btn l s" data-x>× '+t("cancel")+'</button><h2>'+esc(h.title)+'</h2><p>'+esc(h.due)+' · 23:59 Riyadh · '+w.total+' '+wx("points","points","درجة")+'</p>');
+ const m=mkModal('<button class="btn l s" data-x>× '+t("cancel")+'</button><h2>'+esc(h.title)+'</h2><p>'+esc(h.due)+' · 23:59 Riyadh · '+Number(w.total)+' '+wx("points","points","درجة")+'</p>');
  const box=m.firstElementChild;
- if(prev){box.insertAdjacentHTML("beforeend",'<h3>✓ '+(prev.mark==null?wx("Submitted · awaiting review","Remis · en attente","تم التسليم بانتظار التصحيح"):prev.mark+" / "+w.total)+'</h3><p dir="auto">'+esc(prev.feedback)+'</p>'+workAnswers(w,prev.answers,false));return}
+ if(prev){box.insertAdjacentHTML("beforeend",'<h3>✓ '+(prev.mark==null?wx("Submitted · awaiting review","Remis · en attente","تم التسليم بانتظار التصحيح"):Number(prev.mark)+" / "+Number(w.total))+'</h3><p dir="auto">'+esc(prev.feedback)+'</p>'+workAnswers(w,prev.answers,false));return}
  if(late){box.insertAdjacentHTML("beforeend",'<b>'+wx("Closed","Terminé","انتهى الوقت")+'</b>'+workPaper(w));return}
  const f=document.createElement("form");box.append(f);
  f.innerHTML=workFields(w)+'<p>'+wx("One attempt. Check your answers before submitting.","Une seule tentative. Vérifie tes réponses.","محاولة واحدة. راجع إجاباتك قبل التسليم.")+'</p><p role="alert"></p><button class="btn p">'+wx("Submit answers","Remettre","تسليم الإجابات")+'</button>';
@@ -1871,12 +1862,12 @@ async function workReview(id){
  h.studentIds.forEach(sid=>{
  const a=all.find(x=>x.sid===sid),r=document.createElement("details");m.firstElementChild.append(r);r.style.cssText="padding:16px 0;border-bottom:1px solid #ccd9d3";
  const name=ss[sid]?.name||sid;
- r.innerHTML='<summary style="cursor:pointer"><b>'+esc(name)+'</b> · <span>'+(!a?wx("Not submitted","Non remis","لم يسلم"):a.mark==null?wx("Ready to grade","À corriger","بانتظار التصحيح"):a.mark+" / "+w.total)+'</span></summary>';if(!a)return;
+ r.innerHTML='<summary style="cursor:pointer"><b>'+esc(name)+'</b> · <span>'+(!a?wx("Not submitted","Non remis","لم يسلم"):a.mark==null?wx("Ready to grade","À corriger","بانتظار التصحيح"):Number(a.mark)+" / "+Number(w.total))+'</span></summary>';if(!a)return;
  const auto=workScore(w,a.answers),written=w.questions.some(q=>!q.choices.length);
- r.insertAdjacentHTML("beforeend",workAnswers(w,a.answers,true)+'<p>'+wx("Multiple-choice points","Points QCM","درجات الاختيار")+' · '+auto+' / '+w.questions.reduce((n,q)=>n+(q.choices.length?q.points:0),0)+'</p>');
+ r.insertAdjacentHTML("beforeend",workAnswers(w,a.answers,true)+'<p>'+wx("Multiple-choice points","Points QCM","درجات الاختيار")+' · '+auto+' / '+w.questions.reduce((n,q)=>n+(q.choices.length?Number(q.points):0),0)+'</p>');
  if(!edit){r.insertAdjacentHTML("beforeend",'<p>'+esc(a.feedback)+'</p>');return}
- const f=document.createElement("form");r.append(f);f.innerHTML='<label>'+wx("Final mark","Note finale","الدرجة النهائية")+' / '+w.total+'<input type="number" required min="0" max="'+w.total+'" step="0.5" value="'+(a.mark??(written?"":auto))+'"></label><label>'+wx("Feedback","Commentaire","التعليق")+'<textarea dir="auto" maxlength="2000">'+esc(a.feedback)+'</textarea></label><button class="btn p">'+wx("Release result","Publier la note","نشر النتيجة")+'</button><p role="status"></p>';
- f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector("button"),msg=f.querySelector("p");b.disabled=true;try{const mark=+f.querySelector("input").value;await api.update("workAnswers",a.id,{mark,feedback:f.querySelector("textarea").value});a.mark=mark;stats.innerHTML=formStats(all,w);r.querySelector("span").textContent=mark+" / "+w.total;msg.textContent="✓ "+t("saved")}catch(x){msg.textContent=x.message}finally{b.disabled=false}}
+ const f=document.createElement("form");r.append(f);f.innerHTML='<label>'+wx("Final mark","Note finale","الدرجة النهائية")+' / '+Number(w.total)+'<input type="number" required min="0" max="'+Number(w.total)+'" step="0.5" value="'+(a.mark!=null?Number(a.mark):(written?"":auto))+'"></label><label>'+wx("Feedback","Commentaire","التعليق")+'<textarea dir="auto" maxlength="2000">'+esc(a.feedback)+'</textarea></label><button class="btn p">'+wx("Release result","Publier la note","نشر النتيجة")+'</button><p role="status"></p>';
+ f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector("button"),msg=f.querySelector("p");b.disabled=true;try{const mark=+f.querySelector("input").value;await api.update("workAnswers",a.id,{mark,feedback:f.querySelector("textarea").value});a.mark=mark;stats.innerHTML=formStats(all,w);r.querySelector("span").textContent=mark+" / "+Number(w.total);msg.textContent="✓ "+t("saved")}catch(x){msg.textContent=x.message}finally{b.disabled=false}}
  })
 }
 function workLaunch(){return '<div class="row" style="margin:12px 0;gap:8px;flex-wrap:wrap"><button class="btn p" data-work="quiz">＋ '+t("workQuiz")+'</button><button class="btn l" data-work="task">＋ '+t("workTask")+'</button></div>'}
