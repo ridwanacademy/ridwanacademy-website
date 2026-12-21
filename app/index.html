@@ -323,8 +323,7 @@ const isoDate=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMon
 const ym=()=>isoDate().slice(0,7);
 
 // ============ data layer: demo (localStorage) or Firebase ============
-const workDemo=location.hostname.endsWith(".ridwanacademy-website.pages.dev")&&new URLSearchParams(location.search).get("workDemo")==="1";
-const CFG=workDemo?null:window.RIDWAN_FIREBASE||null;
+const CFG=window.RIDWAN_FIREBASE||null;
 const MODE=CFG?"firebase":"demo";
 let api,auth;
 function seed(){const T=[["t1","Muhammad Ramadan Jalloh","ramadan@demo.ridwan"],["t2","Aboubacar Barry","barry@demo.ridwan"],["t3","Aboubacar Diallo","diallo@demo.ridwan"],["t4","Muhammad Baillo Diallo","baillo@demo.ridwan"]];
@@ -342,20 +341,12 @@ function seed(){const T=[["t1","Muhammad Ramadan Jalloh","ramadan@demo.ridwan"],
  const trackers=[{id:"s2_quran",studentId:"s2",studentName:"Ibrahim Diallo",curId:"quran",items:qi,updated:isoDate(),teacherUids:["t4"],parentEmails:[...pe,"ibrahim@demo.ridwan"]},{id:"s1_prep",studentId:"s1",studentName:"Aisha Diallo",curId:"prep",items:{"1":"done","2":"inprogress"},updated:isoDate(),teacherUids:["t3","t2"],parentEmails:pe},{id:"s1_qaidah",studentId:"s1",studentName:"Aisha Diallo",curId:"qaidah",items:{"1":"done","2":"done","3":"inprogress"},updated:isoDate(),teacherUids:["t3","t2"],parentEmails:pe}];
  classes.forEach(c=>c.teacherId="T"+c.teacherUid);const teachersC=T.map(([id,name,email])=>({id:"T"+id,name,email,uid:id}));
  return {users,teachers:teachersC,invites:[],students,classes,notes,attendance,homework,fees,certificates,announcements,trackers,curricula:[]};}
-function sampleWork(S){
- const c=S.classes.find(x=>x.id==="c3"),s=S.students.find(x=>x.id==="s2");
- S.pub=[];for(const kind of ["quiz","task"]){
- const title=kind==="quiz"?"Qur’an · Quick quiz":"Good manners",id="sample"+kind;
- const questions=workGen(title,kind==="quiz"?"Which surah opens the Qur’an? | Al-Fatihah\nWhich surah is last in the Qur’an? | An-Nas\nWhich surah is the longest? | Al-Baqarah":"",kind==="quiz");
- const h={id,title,teacherUid:c.teacherUid,classId:c.id,className:c.name,studentIds:[s.id],due:addDay(isoDate(),7),created:isoDate(),work:{kind,questions,total:questions.reduce((a,q)=>a+q.points,0),deadline:Date.now()+7*86400000}};
- S.homework.push(h);S.pub.push({id:"h_"+id+"_"+s.id,kind:"hw",classId:c.id,refId:id,sid:s.id,teacherUid:c.teacherUid,parentEmails:viewers(s),data:pubHw(h)})}
-}
 function demoLayer(){
- let S;try{S=JSON.parse(localStorage.getItem((workDemo?"ra-work-demo1":"ra-demo")));if(S&&!S.v7)S=null}catch(e){}
- if(!S){S=seed();S.v7=1;if(workDemo)sampleWork(S)}
- const persist=()=>{try{localStorage.setItem((workDemo?"ra-work-demo1":"ra-demo"),JSON.stringify(S))}catch(e){}};persist();const W={};
+ let S;try{S=JSON.parse(localStorage.getItem("ra-demo"));if(S&&!S.v7)S=null}catch(e){}
+ if(!S){S=seed();S.v7=1}
+ const persist=()=>{try{localStorage.setItem("ra-demo",JSON.stringify(S))}catch(e){}};persist();const W={};
  const match=(o,w)=>!w||(Array.isArray(w[0])?w.every(x=>match(o,x)):w[1]==="=="?o[w[0]]===w[2]:w[1]===">="?(o[w[0]]||"")>=w[2]:w[1]==="<"?(typeof w[2]==="string"?(o[w[0]]||"")<w[2]:(+o[w[0]]||0)<+w[2]):Array.isArray(o[w[0]])&&o[w[0]].includes(w[2]));
- api={list:async(c,w)=>(S[c]||[]).filter(o=>match(o,w)).map(o=>({...o})),workTime:()=>Date.now(),get:async(c,id)=>{const o=(S[c]||[]).find(x=>x.id===id);return o?{...o}:null},
+ api={list:async(c,w)=>(S[c]||[]).filter(o=>match(o,w)).map(o=>({...o})),get:async(c,id)=>{const o=(S[c]||[]).find(x=>x.id===id);return o?{...o}:null},
   add:async(c,o)=>{const id=o.id||c[0]+Math.random().toString(36).slice(2,8);(S[c]=S[c]||[]).push({...o,id});persist();return id},
   set:async(c,id,o)=>{S[c]=(S[c]||[]).filter(x=>x.id!==id);S[c].push({...o,id});persist()},
   update:async(c,id,p)=>{const o=(S[c]||[]).find(x=>x.id===id);if(o)Object.assign(o,p);persist()},
@@ -364,7 +355,7 @@ function demoLayer(){
   watch:(c,n,cb)=>{const f=()=>cb((S[c]||[]).slice().sort((a,b)=>b.at-a.at).slice(0,n).map(o=>({...o})));(W[c]=W[c]||new Set).add(f);f();return()=>W[c].delete(f)},
   watchCol:(c,w,cb)=>{const f=()=>cb((S[c]||[]).filter(o=>match(o,w)).map(o=>({...o})));(W[c]=W[c]||new Set).add(f);f();return()=>W[c].delete(f)},
   post:async(c,m,o={})=>{const day=Math.floor(Date.now()/864e5),uid=auth.user().uid,qid=uid+"_"+day;if(o.quota){const q=(S.quota||[]).find(x=>x.id===qid);if(q&&q.n>=o.max)throw new Error(t("msg_limit"));if(q)q.n++;else(S.quota=S.quota||[]).push({id:qid,n:1,day})}
-   (S[c]=S[c]||[]).push({...m,day,at:Date.now(),id:"m"+Math.random().toString(36).slice(2,9)});if(o.dm){const d=(S.dms||[]).find(x=>x.id===o.dm);if(d)Object.assign(d,{last:m.text.slice(0,80),lastAt:Date.now(),lastBy:m.byName})}persist();(W[c]||[]).forEach(f=>f())},addToList:async(c,id,f,v,extra={})=>{const o=(S[c]||[]).find(x=>x.id===id);if(o){o[f]=[...new Set([...(o[f]||[]),v])];Object.assign(o,extra);persist()}},reset:()=>{localStorage.removeItem((workDemo?"ra-work-demo1":"ra-demo"));location.reload()}};
+   (S[c]=S[c]||[]).push({...m,day,at:Date.now(),id:"m"+Math.random().toString(36).slice(2,9)});if(o.dm){const d=(S.dms||[]).find(x=>x.id===o.dm);if(d)Object.assign(d,{last:m.text.slice(0,80),lastAt:Date.now(),lastBy:m.byName})}persist();(W[c]||[]).forEach(f=>f())},addToList:async(c,id,f,v,extra={})=>{const o=(S[c]||[]).find(x=>x.id===id);if(o){o[f]=[...new Set([...(o[f]||[]),v])];Object.assign(o,extra);persist()}},reset:()=>{localStorage.removeItem("ra-demo");location.reload()}};
  let cur=null;try{cur=JSON.parse(sessionStorage.getItem("ra-user"))}catch(e){}
  auth={user:()=>cur,
   resetPw:async()=>{},changePw:async(o,n)=>{if(n.length<8)throw new Error(t("weak"));const u=S.users.find(x=>x.id===cur.uid);if(!u||u.pw!==o)throw new Error(t("pw_wrongOld"));u.pw=n;persist()},
@@ -379,7 +370,7 @@ async function firebaseLayer(){
  const app=initializeApp(CFG),au=A.getAuth(app),db=F.getFirestore(app);
  const snap=d=>({...d.data(),id:d.id});
  api={list:async(c,w)=>{const ws=!w?[]:Array.isArray(w[0])?w:[w];const q=ws.length?F.query(F.collection(db,c),...ws.map(x=>F.where(x[0],x[1],x[2]))):F.collection(db,c);return (await F.getDocs(q)).docs.map(snap)},
-  workTime:()=>F.serverTimestamp(),get:async(c,id,strict)=>{try{const d=await F.getDoc(F.doc(db,c,id));return d.exists()?snap(d):null}catch(e){if(strict)throw e;return null}},
+  get:async(c,id,strict)=>{try{const d=await F.getDoc(F.doc(db,c,id));return d.exists()?snap(d):null}catch(e){if(strict)throw e;return null}},
   add:async(c,o)=>{if(o.id){await F.setDoc(F.doc(db,c,o.id),o);return o.id}return (await F.addDoc(F.collection(db,c),o)).id},
   set:async(c,id,o)=>F.setDoc(F.doc(db,c,id),o),update:async(c,id,p)=>F.updateDoc(F.doc(db,c,id),p),
   latest:async c=>{const q=await F.getDocs(F.query(F.collection(db,c),F.orderBy("at","desc"),F.limit(1)));const d=q.docs[0];if(!d)return null;const x=d.data();return {...x,id:d.id,at:x.at&&x.at.toMillis?x.at.toMillis():0}},
@@ -423,7 +414,6 @@ const tSee=(u,k)=>!u||u.role!=="teacher"||(u.tSee||T_PERMS).includes(k);
 const tEdit=(u,k)=>!u||u.role!=="teacher"||(u.tEdit||T_EDITABLE).includes(k);
 const TEACH_VIEWS=["myClasses","lessonReg","progress","homework","messages","marks","noms","hof"];
 const isRO=(u,v)=>!!u&&u.role==="principal"&&!TEACH_VIEWS.includes(v)&&!canEdit(u,permOf(v));
-Object.assign(I.en,{workQuiz:"Quiz form",workTask:"Assignment generator",workReview:"Submissions",workOpen:"Open / results"});Object.assign(I.fr,{workQuiz:"Questionnaire",workTask:"Créer un devoir",workReview:"Copies",workOpen:"Ouvrir / résultats"});Object.assign(I.ar,{workQuiz:"نموذج اختبار",workTask:"إنشاء واجب",workReview:"الإجابات",workOpen:"فتح / النتائج"});if(workDemo){I.en.homework="Homework & Exams";I.fr.homework="Devoirs et examens";I.ar.homework="الواجبات والاختبارات"}
 I.en.attendanceLog="Attendance log";I.fr.attendanceLog="Registre des présences";I.ar.attendanceLog="سجل الحضور";NAV.admin.splice(1,0,["attendanceLog","🗓️"]);
 const permOf=k=>k==="attendanceLog"?"students":k==="teachers"?"classes":k==="lsum"||k==="applicants"||k==="marks"||k==="progress"||k==="homework"?"students":k;
 const TEACH_NAV=[["myClasses","🎓"],["lessonReg","🕌"],["homework","📝"]];
@@ -502,7 +492,7 @@ function loginView(signup=false){
   <div class="err" id="lerr" role="alert"></div>
   <button class="btn p">${signup?t("signup"):t("login")}</button>
   <button type="button" class="btn l" id="swap">${signup?t("haveAcc"):t("signup")}</button>${signup?"":`<p style="text-align:center;margin:10px 0 0"><a href="#" id="forgot" style="font-size:14px">${t("pw_forgot")}</a></p>`}<p class="muted" style="font-size:13px;margin:10px 0 0;text-align:center"><a href="/privacy" target="_blank" rel="noopener">🔒 ${t("privacyL")}</a></p>
-  ${MODE==="demo"?`<div class="demo"><b>${t("demoTitle")}</b><div class="row"><button type="button" class="btn g s" data-demo="admin@demo.ridwan">${t("asAdmin")}</button><button type="button" class="btn g s" data-demo="principal@demo.ridwan">${t("asPrincipal")}</button><button type="button" class="btn g s" data-demo="${workDemo?"baillo":"diallo"}@demo.ridwan">${t("asTeacher")}</button><button type="button" class="btn g s" data-demo="parent@demo.ridwan">${t("asParent")}</button><button type="button" class="btn g s" data-demo="ibrahim@demo.ridwan">${t("asStudent")}</button></div></div>`:""}
+  ${MODE==="demo"?`<div class="demo"><b>${t("demoTitle")}</b><div class="row"><button type="button" class="btn g s" data-demo="admin@demo.ridwan">${t("asAdmin")}</button><button type="button" class="btn g s" data-demo="principal@demo.ridwan">${t("asPrincipal")}</button><button type="button" class="btn g s" data-demo="diallo@demo.ridwan">${t("asTeacher")}</button><button type="button" class="btn g s" data-demo="parent@demo.ridwan">${t("asParent")}</button><button type="button" class="btn g s" data-demo="ibrahim@demo.ridwan">${t("asStudent")}</button></div></div>`:""}
  </form></div>`;
  const lf=document.getElementById("lf");
  lf.addEventListener("submit",async e=>{e.preventDefault();const fd=new FormData(lf);try{const em=idEmail(fd.get("email"));if(signup&&isIdEmail(em))throw new Error(t("idNoSignup"));if(signup)await auth.signUp(em,fd.get("pw"),(fd.get("name")||"").trim());else if(isIdEmail(em)){const id=em.split("@")[0];let ok=false,last;for(const v of [id,...[1,2,3,4,5].map(n=>id+".r"+n)]){try{await auth.signIn(v+ID_DOMAIN,fd.get("pw"));ok=true;break}catch(x){last=x}}if(!ok)throw last}else await auth.signIn(em,fd.get("pw"));view="";render()}catch(x){document.getElementById("lerr").textContent=x.message}});
@@ -701,7 +691,7 @@ const VIEWS={attendanceLog:attendanceView,
  async homework(u){const all=u.role==="admin"||can(u,"students");const [hw,cl]=await Promise.all([all?api.list("homework"):api.list("homework",["teacherUid","==",u.uid]),all?api.list("classes").catch(()=>[]):Promise.resolve([])]);
   cl.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));if(HW_CID!=="all"&&!cl.some(c=>c.id===HW_CID))HW_CID="all";
   const cm=Object.fromEntries(cl.map(c=>[c.id,c]));const shown=HW_CID==="all"?hw:hw.filter(h=>h.classId===HW_CID);
-  return head(t("homework"),all?shown.length+" 📝":"",(u.role==="admin"||canEdit(u,"students")||tEdit(u,"homework"))?`<button class="btn p" data-act="addHw">＋ ${t("addHw")}</button>`:"")+(workDemo&&workAllowed(u)?workLaunch():"")+searchBar(all&&cl.length?`<select id="hwcls" style="margin:0;width:auto"><option value="all">${esc(t("hw_all"))}</option>${cl.map(c=>`<option value="${esc(c.id)}" ${HW_CID===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}</select>`:"")+`<div class="card"><div class="list">${shown.sort((a,b)=>(b.due||"").localeCompare(a.due||"")).map(h=>{const tn=cm[h.classId]?.teacherName||"";return `<div class="item"><div><b>${esc(h.title)}</b><div class="muted">${esc(h.className)}${tn?" · "+esc(tn):""} · ${t("dueDate")} ${esc(h.due)}</div></div><div class="row">${h.work&&workDemo?`<button class="btn l s" data-work="review" data-id="${esc(h.id)}">${t("workReview")}</button>`:""}${safeUrl(h.link)?`<a class="btn l s" href="${esc(safeUrl(h.link))}" target="_blank" rel="noopener">${t("open")}</a>`:""}${!h.work&&(u.role==="admin"||canEdit(u,"students")||(h.teacherUid===u.uid&&tEdit(u,"homework")))?delBtn("homework",h.id):""}</div></div>`}).join("")||`<p class="empty">${t("none")}</p>`}</div></div>`},
+  return head(t("homework"),all?shown.length+" 📝":"",(u.role==="admin"||canEdit(u,"students")||tEdit(u,"homework"))?`<button class="btn p" data-act="addHw">＋ ${t("addHw")}</button>`:"")+searchBar(all&&cl.length?`<select id="hwcls" style="margin:0;width:auto"><option value="all">${esc(t("hw_all"))}</option>${cl.map(c=>`<option value="${esc(c.id)}" ${HW_CID===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}</select>`:"")+`<div class="card"><div class="list">${shown.sort((a,b)=>(b.due||"").localeCompare(a.due||"")).map(h=>{const tn=cm[h.classId]?.teacherName||"";return `<div class="item"><div><b>${esc(h.title)}</b><div class="muted">${esc(h.className)}${tn?" · "+esc(tn):""} · ${t("dueDate")} ${esc(h.due)}</div></div><div class="row">${safeUrl(h.link)?`<a class="btn l s" href="${esc(safeUrl(h.link))}" target="_blank" rel="noopener">${t("open")}</a>`:""}${(u.role==="admin"||canEdit(u,"students")||(h.teacherUid===u.uid&&tEdit(u,"homework")))?delBtn("homework",h.id):""}</div></div>`}).join("")||`<p class="empty">${t("none")}</p>`}</div></div>`},
  async lessonReg(u){return lessonView(u)},
  async lsum(u){return lsumView(u)},
  async tracker(u){return trackerView(u,u.role==="parent"||u.role==="student"?true:u.role==="teacher"?!tEdit(u,"tracker"):u.role==="principal"?(s=>!canEdit(u,"tracker")&&!(s.teacherUids||[]).includes(u.uid)):false)},
@@ -738,7 +728,7 @@ const VIEWS={attendanceLog:attendanceView,
    ${isStu?"":`<h3 style="margin-top:14px">${t("feesStatus")}</h3><div class="list">${fe.filter(f=>f.studentId===s.id).map(f=>`<div class="item"><span>${esc(monLabel(f.month))} · ${esc(f.amount)} ${esc(f.cur||"")}</span><span class="row" style="gap:6px"><span class="pill ${f.status==="paid"?"ok":"bad"}">${t(f.status)}</span>${f.status==="paid"&&f.receiptNo?`<button class="btn l s" data-rcpt="${esc(f.receiptNo)}">🧾</button>`:""}</span></div>`).join("")||`<span class="muted">${t("none")}</span>`}</div>`}</div>
    ${(()=>{const L=LSN.filter(x=>x.sid===s.id).sort((a,b)=>b.date.localeCompare(a.date));return L.length?`<div class="card"><h3>🕌 ${t("lx_recent")}</h3><div class="list">${L.slice(0,6).map(d=>(SEEN_HOME&&d.date>isoOf(SEEN_HOME)?`<div class="newdot">🆕</div>`:"")+lsLine(d)).join("")}${L.length>6?`<details><summary>${t("more")} (${L.length-6})</summary>${L.slice(6).map(lsLine).join("")}</details>`:""}</div></div>`:""})()}
    <div class="card"><h3>${t("lastNotes")}</h3><div class="list">${no.filter(n=>n.studentId===s.id).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4).map(n=>`<div class="item"><div><span class="muted">${esc(n.date)} · ${esc(n.teacherName)}</span><div>${esc([n.lesson,n.memo].filter(Boolean).join(" — "))}</div><div class="muted">${esc(n.note)}</div></div>${n.grade?`<span class="pill ok">${esc(n.grade)}</span>`:""}</div>`).join("")||`<span class="muted">${t("none")}</span>`}</div></div>
-   <div class="card"><h3>${t("homework")}</h3><div class="list">${cl.filter(p=>p.kind==="hw"&&p.sid===s.id).map(p=>({...p.data,copyId:p.id})).map(h=>`<div class="item"><div>${esc(h.title)}<div class="muted">${t("dueDate")} ${esc(h.due)}</div></div>${workDemo&&h.work&&isStu?`<button class="btn p s" data-work="take" data-id="${esc(h.copyId)}">${t("workOpen")}</button>`:""}${safeUrl(h.link)?`<a class="btn l s" href="${esc(safeUrl(h.link))}" target="_blank" rel="noopener">${t("open")}</a>`:""}</div>`).join("")||`<span class="muted">${t("none")}</span>`}</div></div>
+   <div class="card"><h3>${t("homework")}</h3><div class="list">${cl.filter(p=>p.kind==="hw"&&p.sid===s.id).map(p=>p.data).map(h=>`<div class="item"><div>${esc(h.title)}<div class="muted">${t("dueDate")} ${esc(h.due)}</div></div>${safeUrl(h.link)?`<a class="btn l s" href="${esc(safeUrl(h.link))}" target="_blank" rel="noopener">${t("open")}</a>`:""}</div>`).join("")||`<span class="muted">${t("none")}</span>`}</div></div>
    ${ce.filter(c=>c.studentId===s.id).map(c=>`<div class="card"><div class="cert"><span class="muted">🏅 Ridwan Online Academy</span><b>${esc(c.studentName)}</b><div>${esc(c.award)}</div><div class="muted" style="margin-top:8px">${esc(c.date)} · <span dir="ltr">${esc(c.code)}</span></div></div><button class="btn g s" style="margin-top:10px" data-act="certPrint" data-id="${esc(c.code)}">🖨 ${t("ct_open")}</button></div>`).join("")}
    </div></div>`}).join("")||`<p class="empty">${t("none")}</p>`)}
 };
@@ -747,7 +737,7 @@ const VIEWS={attendanceLog:attendanceView,
 async function teachers(){let ts=[];try{ts=await api.list("teachers")}catch(e){}return ts.sort((a,b)=>a.name.localeCompare(b.name))}
 // keeps everything linked: teacher record → their login, classes → teacher, students → classes/teachers, trackers → teachers/viewers
 const pubClass=c=>({name:c.name||"",teacherName:c.teacherName||"",program:c.program||"",ctype:c.ctype||"",days:c.days||[],time:c.time||"",schedule:c.schedule||"",tzId:c.tzId||"",tz:c.tz||"",link:c.link||"",platform:c.platform||"",teacherWa:c.teacherWa||"",n:(c.studentIds||[]).length});
-const pubHw=h=>({...(h.work?{work:workCopy(h.work)}:{}),title:h.title||"",className:h.className||"",due:h.due||"",link:h.link||"",created:h.created||""});
+const pubHw=h=>({title:h.title||"",className:h.className||"",due:h.due||"",link:h.link||"",created:h.created||""});
 async function pubStudents(ids){const u=auth.user();const st=(u.role==="teacher"||(u.role==="principal"&&!can(u,"students")))?await api.list("students",["teacherUids","array-contains",u.uid]):await api.list("students");return Object.fromEntries(st.filter(x=>ids.includes(x.id)).map(x=>[x.id,x]))}
 async function pubClassSync(c){if(!c)return;try{const S=await pubStudents(c.studentIds||[]);for(const sid of c.studentIds||[]){const x=S[sid];if(x)await api.set("pub",`c_${c.id}_${sid}`,{kind:"class",classId:c.id,refId:c.id,sid,teacherUid:c.teacherUid||"",parentEmails:viewers(x),data:pubClass(c)})}}catch(e){console.warn("pub",e);toast("⚠️ "+(e.message||"Sync error"))}}
 async function pubHomework(h){try{const S=await pubStudents(h.studentIds||[]);for(const sid of h.studentIds||[]){const x=S[sid];if(x)await api.set("pub",`h_${h.id}_${sid}`,{kind:"hw",classId:h.classId,refId:h.id,sid,teacherUid:h.teacherUid||"",parentEmails:viewers(x),data:pubHw(h)})}}catch(e){console.warn("pub",e);toast("⚠️ "+(e.message||"Sync error"))}}
@@ -1120,7 +1110,7 @@ async function marksView(u){const cl=await mkClasses(u);if(!cl.length)return hea
  const A=D.assess.filter(a=>a.month===MK.month).sort((a,b)=>(b.date||"").localeCompare(a.date||""));const R=D.rewards.filter(r=>r.month===MK.month).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
  const res=mkMonthly(D.stu.map(x=>x.id),D,MK.month,S);const best=Object.entries(res).filter(([k,v])=>v.sotm!=null).sort((a,b)=>b[1].sotm-a[1].sotm)[0];const nm=id=>(D.stu.find(x=>x.id===id)||{}).name||"";
  const aAvg=a=>{const xs=D.scores.filter(x=>x.assessId===a.id&&typeof x.score==="number");return xs.length?xs.reduce((s,x)=>s+100*x.score/x.outOf,0)/xs.length:null};
- return (workDemo&&workAllowed(u)?workLaunch():"")+head("🎯 "+t("mk_title"),t("mk_help"),`<div class="row">${ed?`<button class="btn p" data-act="mkNew">＋ ${t("mk_new")}</button><button class="btn l" data-act="mkReward">⭐ ${t("mk_reward")}</button><button class="btn l" data-act="mkLib">📗 ${t("mk_lib")}</button>`:""}${u.role==="admin"?`<button class="btn l" data-act="mkWeights">⚙️ ${t("mk_weights")}</button>`:""}</div>`)+
+ return head("🎯 "+t("mk_title"),t("mk_help"),`<div class="row">${ed?`<button class="btn p" data-act="mkNew">＋ ${t("mk_new")}</button><button class="btn l" data-act="mkReward">⭐ ${t("mk_reward")}</button><button class="btn l" data-act="mkLib">📗 ${t("mk_lib")}</button>`:""}${u.role==="admin"?`<button class="btn l" data-act="mkWeights">⚙️ ${t("mk_weights")}</button>`:""}</div>`)+
  `<div class="card" style="margin-bottom:14px"><div class="row" style="gap:10px;align-items:end"><label style="flex:1;min-width:170px">${t("cls")}<select id="mkc">${cl.map(x=>`<option value="${esc(x.id)}" ${x.id===c.id?"selected":""}>${esc(x.name)}${x.teacherName&&x.teacherUid!==u.uid?" · "+esc(x.teacherName):""}</option>`).join("")}</select></label><label style="min-width:150px">${t("mk_month")}<select id="mkm">${months.map(m=>`<option value="${m}" ${m===MK.month?"selected":""}>${esc(monLabel(m))}</option>`).join("")}</select></label>
  <button class="btn g" data-act="mkMonthRep">📊 ${t("mk_monthRep")}</button><button class="btn l" data-act="mkPrint">🖨 ${t("mk_printTitle")}</button><button class="btn l" data-act="mkSemRep">🎓 ${t("mk_semRep")}</button></div>
  ${best?`<div class="sotm">🌟 ${t("mk_sotm")}: <b>${esc(nm(best[0]))}</b> · ${pc(best[1].tot)} · ⭐ ${best[1].pts}</div>`:""}</div>
@@ -1749,102 +1739,6 @@ function watchLearning(u,em,initial){
  });
  LIVE_UNSUB=()=>{active=false;clearTimeout(timer);off.forEach(fn=>fn())};
 }
-const wx=learnerText;
-function workAllowed(u){return u.role==="admin"||u.role==="teacher"&&tEdit(u,"homework")||u.role==="principal"&&canEdit(u,"students")&&canEdit(u,"classes")}
-function workCopy(w){return {kind:w.kind,total:w.total,deadline:w.deadline,questions:w.questions.map(q=>({text:q.text,choices:q.choices,points:q.points}))}}
-function workGen(topic,raw,quiz){
- const pairs=raw.split("\n").filter(x=>x.trim()).map(x=>x.split("|").map(y=>y.trim()));
- if(pairs.length>30||pairs.some(p=>p.length!==2||!p[0]||!p[1]))throw Error(wx("Enter up to 30 lines as Question | Answer","Question | Réponse, 30 lignes maximum","أدخل حتى ٣٠ سطراً بصيغة سؤال | جواب"));
- const pool=[...new Set(pairs.map(p=>p[1]))];
- if(quiz&&pool.length<2)throw Error(wx("Enter at least two different answers to generate choices.","Il faut deux réponses différentes.","أدخل إجابتين مختلفتين على الأقل لتوليد الخيارات."));
- const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
- if(pairs.length)return pairs.map(([text,key])=>({text,key,points:quiz?1:5,choices:quiz?shuffle([key,...shuffle(pool.filter(v=>v!==key)).slice(0,3)]):[]}));
- if(!topic)throw Error(t("title"));
- return [wx("Explain in your own words","Explique avec tes mots","اشرح بأسلوبك"),wx("Give two examples","Donne deux exemples","اذكر مثالين"),wx("Describe how you would apply what you learned","Explique comment mettre la leçon en pratique","وضّح كيف تطبق ما تعلمت")].map(p=>({text:p+" — "+topic,key:"",points:5,choices:[]}))
-}
-function workPaper(w){return w.questions.map((q,i)=>'<section dir="auto"><h3>'+(i+1)+'. '+esc(q.text)+' ('+q.points+')</h3>'+(q.choices.length?q.choices.map(c=>'<p>○ '+esc(c)+'</p>').join(""):'<p>_____________________________________</p><p>_____________________________________</p>')+'</section>').join("")}
-async function workSync(h){
- const people=await pubStudents(h.studentIds);
- for(const sid of h.studentIds){
- const s=people[sid];if(!s||!viewers(s).length)throw Error(wx("Missing login or family contact","Compte manquant","حساب مفقود")+" · "+(s?.name||sid));
- await api.set("pub","h_"+h.id+"_"+sid,{kind:"hw",classId:h.classId,refId:h.id,sid,teacherUid:h.teacherUid,parentEmails:viewers(s),data:pubHw(h)})}
-}
-async function workBuild(kind){
- const u=auth.user();if(!workAllowed(u))return;
- const cl=(await mkClasses(u)).filter(c=>c.teacherUid&&c.studentIds?.length);if(!cl.length)return toast(t("none"));
- const quiz=kind==="quiz",m=mkModal('<button class="btn l s" data-x>× '+t("cancel")+'</button><h2>'+t(quiz?"workQuiz":"workTask")+'</h2><form><div class="row"><label>'+t("cls")+'<select name="group">'+cl.map(c=>'<option value="'+esc(c.id)+'" '+(c.id===HW_CID||HW_CID==="all"&&c.id===MK.cid?"selected":"")+'>'+esc(c.name)+'</option>').join("")+'</select></label><label>'+t("dueDate")+' · Riyadh<input name="due" type="date" required value="'+addDay(isoDate(),7)+'"></label></div><label>'+wx("Title or lesson topic","Titre ou sujet","العنوان أو موضوع الدرس")+'<input name="topic" required maxlength="140" dir="auto"></label><details open><summary>'+wx("Generate questions","Générer des questions","توليد الأسئلة")+'</summary><p class="muted">'+wx("One question | answer per line. A quiz uses other answers as distractors. For a writing assignment, you can leave this blank and use the topic.","Une question | réponse par ligne. Les autres réponses servent de choix. Pour un devoir écrit, le sujet suffit.","سؤال | جواب في كل سطر. تُستخدم الإجابات الأخرى كخيارات. للواجب الكتابي يكفي الموضوع.")+'</p><textarea dir="auto" rows="4" maxlength="15000" placeholder="2 + 2 | 4&#10;3 + 3 | 6"></textarea><button type="button" class="btn l" id="wg">'+wx("Generate & append","Générer et ajouter","توليد وإضافة")+'</button></details><div id="wrows"></div><div class="row"><button type="button" class="btn l" id="wc">＋ '+wx("Multiple choice","Choix multiple","اختيار متعدد")+'</button><button type="button" class="btn l" id="wt">＋ '+wx("Written answer","Réponse écrite","إجابة كتابية")+'</button></div><p role="alert"></p><div class="row"><button type="button" class="btn l" id="wp">PDF</button><button class="btn p" type="submit">'+wx("Assign to class","Distribuer à la classe","إرسال للحلقة")+'</button></div></form>');
- const f=m.querySelector("form"),rows=f.querySelector("#wrows"),err=f.querySelector("[role=alert]"),bad=e=>{err.textContent="⚠ "+e.message;err.scrollIntoView({block:"nearest"})};
- function add(q){if(rows.children.length>=30)return bad(Error("Max 30"));
- const r=document.createElement("fieldset");r.style.cssText="margin:16px 0;border:1px solid #9ab9aa;border-radius:14px;min-width:0;padding:14px";
- r.innerHTML='<label>'+wx("Question","Question","السؤال")+'<textarea required dir="auto" maxlength="1200">'+esc(q.text)+'</textarea></label><label>'+wx("Points","Points","الدرجات")+'<input type="number" min="1" max="100" required value="'+q.points+'"></label>'+(q.choices.length?'<label>'+wx("Choices · one per line","Choix · un par ligne","الخيارات · خيار في كل سطر")+'<textarea rows="4" dir="auto" maxlength="3000" required>'+esc(q.choices.join("\n"))+'</textarea></label>':"")+'<label>'+wx(q.choices.length?"Correct answer · copy exact choice":"Marking guide (private)",q.choices.length?"Réponse exacte":"Corrigé privé",q.choices.length?"الإجابة المطابقة للخيار":"دليل التصحيح الخاص")+'<input dir="auto" maxlength="1200" value="'+esc(q.key)+'" '+(q.choices.length?"required":"")+'></label><button type="button" class="btn d s">'+t("del")+'</button>';
- r.querySelector("button").onclick=()=>r.remove();rows.append(r)}
- f.querySelector("#wg").onclick=()=>{try{const qs=workGen(f.elements.topic.value.trim(),f.querySelector("textarea").value,quiz);if(qs.length+rows.children.length>30)throw Error("Max 30");qs.forEach(add);f.querySelector("details").open=false;err.textContent=""}catch(e){bad(e)}};
- f.querySelector("#wc").onclick=()=>add({text:"",choices:["",""],points:1,key:""});
- f.querySelector("#wt").onclick=()=>add({text:"",choices:[],points:5,key:""});
- function read(){
- const questions=[...rows.children].map((r,i)=>{const [a,b]=r.querySelectorAll("textarea"),[p,k]=r.querySelectorAll("input"),key=k.value.trim(),choices=b?b.value.split("\n").map(x=>x.trim()).filter(Boolean):[];
- if(!a.value.trim()||b&&(choices.length<2||choices.length>8||new Set(choices).size!==choices.length||!choices.includes(key)))throw Error("#"+(i+1)+" · "+wx("Check question, 2–8 distinct options and exact answer","Vérifiez la question, les 2 à 8 choix et la réponse","تحقق من السؤال والخيارات المختلفة والإجابة المطابقة"));
- return {text:a.value.trim(),choices,points:+p.value,key}});
- if(!questions.length||!f.elements.topic.value.trim())throw Error(wx("Add a title and questions","Ajoutez un titre et des questions","أضف العنوان والأسئلة"));
- return {kind,questions,total:questions.reduce((a,q)=>a+q.points,0),deadline:Date.parse(f.elements.due.value+"T23:59:59.999+03:00")}
- }
- f.querySelector("#wp").onclick=()=>{if(f.reportValidity())try{printDoc(f.elements.topic.value,workPaper(read()))}catch(e){bad(e)}};
- let saved;
- f.onsubmit=async e=>{e.preventDefault();const btn=f.querySelector('[type="submit"]');btn.disabled=true;
- try{if(!saved){const work=read(),c=cl.find(c=>c.id===f.elements.group.value);
- if(!(work.deadline>Date.now()))throw Error(t("dueDate"));
- const h={title:f.elements.topic.value.trim(),work,created:isoDate(),due:f.elements.due.value,classId:c.id,className:c.name,teacherUid:c.teacherUid,studentIds:c.studentIds,link:""};
- const id=await api.add("homework",h);saved={...h,id};f.querySelectorAll("input,select,textarea,button:not([type=submit])").forEach(x=>x.disabled=true)}
- await workSync(saved);m.remove();toast(t("saved"));view="homework";HW_CID="all";render()
- }catch(x){if(saved)btn.textContent=wx("Retry delivery","Réessayer","إعادة الإرسال");bad(x)}finally{btn.disabled=false}}
-}
-function workScore(w,answers){return w.questions.reduce((n,q,i)=>n+(q.choices.length&&answers[i]===q.key?q.points:0),0)}
-function workAnswers(w,answers,staff){return w.questions.map((q,i)=>'<div style="border-bottom:1px solid #ccd9d3;padding:10px 0"><b dir="auto">'+(i+1)+'. '+esc(q.text)+' ('+q.points+')</b><p dir="auto" style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(answers[i])+'</p>'+(staff&&q.key?'<small>✓ '+esc(q.key)+'</small>':"")+'</div>').join("")}
-async function workTake(id){
- const u=auth.user();if(u.role!=="student")return;
- const p=await api.get("pub",id,true),h=p.data,w=h.work;
- if(!(await learnerProfiles(u.email.toLowerCase())).some(s=>s.id===p.sid))throw Error(t("none"));
- const key=p.refId+"_"+p.sid;
- api.clearCache?.();const prev=(await api.list("workAnswers",["uid","==",u.uid])).find(x=>x.id===key);
- const late=Date.now()>=w.deadline;
- const m=mkModal('<button class="btn l s" data-x>× '+t("cancel")+'</button><h2>'+esc(h.title)+'</h2><p>'+esc(h.due)+' · 23:59 Riyadh · '+w.total+' '+wx("points","points","درجة")+'</p>');
- const box=m.firstElementChild;
- if(prev){box.insertAdjacentHTML("beforeend",'<h3>✓ '+(prev.mark==null?wx("Submitted · awaiting review","Remis · en attente","تم التسليم بانتظار التصحيح"):prev.mark+" / "+w.total)+'</h3><p dir="auto">'+esc(prev.feedback)+'</p>'+workAnswers(w,prev.answers,false));return}
- if(late){box.insertAdjacentHTML("beforeend",'<b>'+wx("Closed","Terminé","انتهى الوقت")+'</b>'+workPaper(w));return}
- const f=document.createElement("form");box.append(f);
- f.innerHTML=w.questions.map((q,i)=>'<fieldset style="margin:16px 0;border:1px solid #9ab9aa;border-radius:14px;padding:14px;min-width:0"><legend dir="auto">'+(i+1)+'. '+esc(q.text)+' ('+q.points+')</legend>'+(q.choices.length?q.choices.map((v,j)=>'<label dir="auto" style="display:flex;align-items:center;gap:10px;padding:8px"><input style="width:auto;margin:0" required type="radio" name="a'+i+'" value="'+j+'">'+esc(v)+'</label>').join(""):'<textarea rows="4" maxlength="3000" dir="auto" name="a'+i+'" required></textarea>')+'</fieldset>').join("")+'<p>'+wx("One attempt. Check your answers before submitting.","Une seule tentative. Vérifie tes réponses.","محاولة واحدة. راجع إجاباتك قبل التسليم.")+'</p><p role="alert"></p><button class="btn p">'+wx("Submit answers","Remettre","تسليم الإجابات")+'</button>';
- f.onsubmit=async e=>{e.preventDefault();const btn=f.querySelector("button");btn.disabled=true;
- try{const data=new FormData(f),answers=w.questions.map((q,i)=>q.choices.length?q.choices[+data.get("a"+i)]:String(data.get("a"+i)||"").trim());
- if(answers.some(a=>!a))throw Error(wx("Answer every question","Réponds à toutes les questions","أجب عن كل الأسئلة"));
- if(Date.now()>=w.deadline||auth.user()?.uid!==u.uid)throw Error(t("dueDate"));
- if(MODE==="demo"&&await api.get("workAnswers",key,true))throw Error(t("saved"));
- await api.set("workAnswers",key,{uid:u.uid,workId:p.refId,sid:p.sid,classId:p.classId,teacherUid:p.teacherUid,answers,submitted:api.workTime()});
- f.innerHTML='<h3>✓ '+wx("Submitted for review","Envoyé pour correction","تم التسليم للتصحيح")+'</h3>'+workAnswers(w,answers,false)
- }catch(x){btn.disabled=false;f.querySelector("[role=alert]").textContent="⚠ "+x.message}}
-}
-async function workReview(id){
- const u=auth.user();api.clearCache?.();const h=await api.get("homework",id,true),w=h.work;
- const filter=[["workId","==",id]];if(!can(u,"students"))filter.push(["teacherUid","==",u.uid],["classId","==",h.classId]);
- const [all,ss]=await Promise.all([api.list("workAnswers",filter),pubStudents(h.studentIds)]);
- const edit=u.role==="admin"||u.uid===h.teacherUid&&tEdit(u,"homework");
- const m=mkModal('<button class="btn l s" data-x>× '+t("cancel")+'</button><h2>'+esc(h.title)+'</h2><p>'+esc(h.className)+' · '+all.length+' / '+h.studentIds.length+' '+wx("submitted","remis","تم تسليمها")+'</p><div class="row"><button class="btn l" id="printWork">PDF</button>'+(edit?'<button class="btn l" id="resendWork">'+wx("Retry delivery","Redistribuer","إعادة الإرسال")+'</button>':"")+'</div>');
- m.querySelector("#printWork").onclick=()=>printDoc(h.title,workPaper(w));
- if(edit)m.querySelector("#resendWork").onclick=async e=>{const b=e.target;b.disabled=true;try{await workSync(h);b.textContent="✓ "+t("saved")}catch(x){toast(x.message);b.disabled=false}};
- h.studentIds.forEach(sid=>{
- const a=all.find(x=>x.sid===sid),r=document.createElement("details");m.firstElementChild.append(r);r.style.cssText="padding:16px 0;border-bottom:1px solid #ccd9d3";
- const name=ss[sid]?.name||sid;
- r.innerHTML='<summary style="cursor:pointer"><b>'+esc(name)+'</b> · <span>'+(!a?wx("Not submitted","Non remis","لم يسلم"):a.mark==null?wx("Ready to grade","À corriger","بانتظار التصحيح"):a.mark+" / "+w.total)+'</span></summary>';if(!a)return;
- const auto=workScore(w,a.answers),written=w.questions.some(q=>!q.choices.length);
- r.insertAdjacentHTML("beforeend",workAnswers(w,a.answers,true)+'<p>'+wx("Multiple-choice points","Points QCM","درجات الاختيار")+' · '+auto+' / '+w.questions.reduce((n,q)=>n+(q.choices.length?q.points:0),0)+'</p>');
- if(!edit){r.insertAdjacentHTML("beforeend",'<p>'+esc(a.feedback)+'</p>');return}
- const f=document.createElement("form");r.append(f);f.innerHTML='<label>'+wx("Final mark","Note finale","الدرجة النهائية")+' / '+w.total+'<input type="number" required min="0" max="'+w.total+'" step="0.5" value="'+(a.mark??(written?"":auto))+'"></label><label>'+wx("Feedback","Commentaire","التعليق")+'<textarea dir="auto" maxlength="2000">'+esc(a.feedback)+'</textarea></label><button class="btn p">'+wx("Release result","Publier la note","نشر النتيجة")+'</button><p role="status"></p>';
- f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector("button"),msg=f.querySelector("p");b.disabled=true;try{const mark=+f.querySelector("input").value;await api.update("workAnswers",a.id,{mark,feedback:f.querySelector("textarea").value});r.querySelector("span").textContent=mark+" / "+w.total;msg.textContent="✓ "+t("saved")}catch(x){msg.textContent=x.message}finally{b.disabled=false}}
- })
-}
-function workLaunch(){return '<div class="row" style="margin:12px 0;gap:8px;flex-wrap:wrap"><button class="btn p" data-work="quiz">＋ '+t("workQuiz")+'</button><button class="btn l" data-work="task">＋ '+t("workTask")+'</button></div>'}
-document.addEventListener("click",async e=>{const b=e.target.closest("[data-work]");if(!workDemo||!b||b.disabled)return;b.disabled=true;
- try{const k=b.dataset.work;if(k==="take")await workTake(b.dataset.id);else if(k==="review")await workReview(b.dataset.id);else await workBuild(k)}catch(x){toast("⚠ "+x.message)}finally{b.disabled=false}});
-
 async function myThreads(u){const em=u.email.toLowerCase();const T={cls:[],dms:[]};
  if(u.role==="admin"||u.role==="teacher"||u.role==="principal"){const cl=u.role==="admin"?await api.list("classes"):await api.list("classes",["teacherUid","==",u.uid]);
   T.cls=cl.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})).map(c=>({id:c.id,name:c.name,sub:c.teacherName||"",write:true,teacherUid:c.teacherUid||"",teacherName:c.teacherName||"",ids:c.studentIds||[],sids:[]}))}
