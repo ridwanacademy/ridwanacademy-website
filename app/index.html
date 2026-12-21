@@ -219,6 +219,16 @@ textarea{min-height:90px;resize:vertical}
 .ops td,.ops th{border-bottom:1px solid #e3ebe5;text-align:start;padding:9px}.ops th{background:#edf5ee;color:#174c38}
 .ops[aria-busy=true] .opbody{opacity:.55;pointer-events:none}
 @media(max-width:580px){.ops .optiles{grid-template-columns:repeat(3,minmax(0,1fr))}.ops button,.ops .opmark{padding:8px;font-size:12px}.ops .optiles b{font-size:21px}}
+.acList{margin:12px 0;max-height:540px;overflow:auto}
+.acStudent,.acAnalysis{border-top:1px solid #dce9e1}
+.acStudent>summary,.acAnalysis>summary{cursor:pointer;padding:14px 4px;font-weight:600}
+.acTag{display:inline-block;font-size:12px;border-radius:20px;padding:4px 10px;background:#eef1f4;color:#4e6065;margin-inline-start:10px}
+.acTag.ok{background:#e0f4e8;color:#12583d}.acTag.watch{background:#fff1ca;color:#76460a}.acTag.urgent{background:#fce5df;color:#94321f}
+.acInside,.acPlan{padding:14px;background:#f5f9f6;color:#173e30;border-radius:12px;margin-bottom:12px;overflow-wrap:anywhere}
+.acMeters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:10px 0}
+.acMeters>div,.acCourse,.acPrivate{background:#fff;border:1px solid #d7e7da;border-radius:12px;padding:12px;font-size:14px}
+.acCourse,.acPrivate,.acInside .row{margin-top:10px}.acPrivate{border-inline-start:4px solid #b68132}.acPrivate p,.acPlan p{white-space:pre-wrap}
+.acAnalysis{margin-top:12px}.acStudent[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -325,7 +335,7 @@ Object.assign(I.ar,{"an_web": "الجميع + الموقع العام", "an_webO
  "pc_btn":"بطاقة التقدّم","pc_title":"بطاقة تقدّم الطالب","pc_week":"آخر ٧ أيام","pc_month":"هذا الشهر","pc_png":"حفظ كصورة (PNG)","pc_ayahs":"الآيات","pc_latest":"آخر درس","pc_quran":"حفظ القرآن الكريم","pc_done":"تم حفظ الصورة"});
 const t=k=>I[lang][k]??I.en[k]??k;
 // ---- new-version check: an old saved copy offers a one-tap update ----
-const BUILD="20261221.9";
+const BUILD="20261222.1";
 const platformHome="https://ridwanacademy-website.pages.dev/app/";
 const fixedRelease=/^[a-f0-9]{8}\.ridwanacademy-website\.pages\.dev$/i.test(location.hostname);
 const upText=(en,fr,ar)=>lang==="ar"?ar:lang==="fr"?fr:en;
@@ -1251,9 +1261,9 @@ const pc=x=>x==null?"—":Math.round(x)+"%";
 const monthsBack=n=>{const r=[];const d=new Date();d.setDate(1);for(let i=0;i<n;i++){r.push(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"));d.setMonth(d.getMonth()-1)}return r};
 const mkCanEdit=(u,c)=>u.role==="admin"||canEdit(u,"students")||(c&&c.teacherUid===u.uid&&tEdit(u,"scores"));
 async function mkClasses(u){const all=u.role==="admin"||can(u,"students");const cl=all?await api.list("classes"):await api.list("classes",["teacherUid","==",u.uid]);return cl.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}))}
-async function mkData(u,c){const all=u.role==="admin"||can(u,"students");const by=(col)=>all?api.list(col,["classId","==",c.id]).catch(()=>[]):api.list(col,["teacherUid","==",u.uid]).then(x=>x.filter(d=>d.classId===c.id)).catch(()=>[]);
+async function mkData(u,c){const all=u.role==="admin"||can(u,"students");let unavailable=false;const by=(col)=>all?api.list(col,["classId","==",c.id]).catch(()=>{unavailable=true;return []}):api.list(col,["teacherUid","==",u.uid]).then(x=>x.filter(d=>d.classId===c.id)).catch(()=>{unavailable=true;return []});
  const [as,sc,rw,ls,st]=await Promise.all([by("assess"),by("scores"),by("rewards"),by("lessons"),all?api.list("students"):api.list("students",["teacherUids","array-contains",u.uid])]);
- return {assess:as,scores:sc,rewards:rw,lessons:ls,stu:st.filter(x=>(c.studentIds||[]).includes(x.id)).sort((a,b)=>a.name.localeCompare(b.name))}}
+ return {unavailable,assess:as,scores:sc,rewards:rw,lessons:ls,stu:st.filter(x=>(c.studentIds||[]).includes(x.id)).sort((a,b)=>a.name.localeCompare(b.name))}}
 function mkMonthly(sids,D,month,S){const out={};for(const sid of sids){const cat={};MK_CATS.forEach(k=>cat[k]=[]);
   for(const x of D.scores)if(x.sid===sid&&x.month===month&&x.inM!==false&&mkCat(x)&&mkCat(x)!=="semester"&&typeof x.score==="number"&&x.outOf)cat[mkCat(x)].push(100*x.score/x.outOf);
   const L=D.lessons.filter(d=>d.sid===sid&&(d.date||"").startsWith(month)&&attCounted(d.att));if(L.length)cat.attendance.push(100*L.filter(d=>attended(d.att)).length/L.length);
@@ -2053,22 +2063,187 @@ function apEdit(c,H){const cur=apAt(H,isoDate()),u=auth.user();
   async v=>{const from=v.from||isoDate();const e={from,P:Math.max(0,half(v.P)),L:Math.max(0,half(v.L)),LE:Math.max(0,half(v.LE))};const hist=[...H.filter(h=>h.from<from),e].slice(-40);
    await api.set("attpts",c.id,{classId:c.id,teacherUid:c.teacherUid||u.uid,hist,by:u.name,updated:isoDate()});toast("✓ "+t("saved"));render()},{P:String(cur.P),L:String(cur.L),LE:String(cur.LE),from:isoDate()});
  setTimeout(()=>{const f=[...document.querySelectorAll(".modal form")].pop();if(f){const p=document.createElement("p");p.className="muted";p.style.fontSize="13px";p.textContent=t("ap_help");f.querySelector("h2").after(p)}},0)}
+const acPath=(cid,month,section)=>`academic/${cid}/months/${month}/${section}`;
+const acTr=upText;
+const acMean=a=>a.length?a.reduce((n,x)=>n+x,0)/a.length:null;
+const acPercent=x=>x==null?"—":Number(x.toFixed(1))+"%";
+const acUnavailable=()=>acTr("Some records are unavailable. Refresh before making a decision.","Certaines données manquent. Actualisez avant de décider.","تعذّر تحميل بعض السجلات. حدّث قبل اتخاذ قرار.");
+function acQuran(lessons){
+ const fresh=new Set(),revision=new Set();let last="";
+ for(const d of [...lessons].sort((a,b)=>a.date.localeCompare(b.date))){
+  if(["A","E"].includes(d.att))continue;
+  for(const k of ["n","v"]){
+   const p=d[k];if(!p)continue;
+   const a=+p.s1,b=+p.s2||a,i=+p.a1,j=+p.a2||(a===b?i:0);
+   if(![a,b,i,j].every(Number.isInteger)||!SURAH_AY[a-1]||!SURAH_AY[b-1]||i<1||j<1||i>SURAH_AY[a-1]||j>SURAH_AY[b-1]||a===b&&j<i)continue;
+   if(k==="v"){revision.add(d.date);continue}
+   last=rngTxt(p);
+   for(let sur=a;;sur+=a<b?1:-1){
+    for(let ay=sur===a?i:1;ay<=(sur===b?j:SURAH_AY[sur-1]);ay++)fresh.add(sur*1000+ay);
+    if(sur===b)break
+   }
+  }
+ }
+ return {ayahs:fresh.size,revision:revision.size,last}
+}
+function acStats(records){
+ const a=records.filter(d=>Number.isFinite(d.score)&&d.score>=0&&Number.isFinite(d.outOf)&&d.outOf>0&&d.score<=d.outOf).map(d=>100*d.score/d.outOf).sort((x,y)=>x-y);
+ const n=a.length;
+ return {n,mean:acMean(a),median:n?(a[Math.floor((n-1)/2)]+a[Math.floor(n/2)])/2:null,low:a.filter(x=>x<60).length}
+}
+function acReview(L,stats,goal,q,month){
+ const marks=L.filter(x=>attCounted(x.att)&&!x.conflict).sort((x,y)=>y.date.localeCompare(x.date)),reasons=[];
+ let level=marks.length>=3||stats.n>=2?"ok":"none";
+ const flag=(high,msg)=>{if(high)level="urgent";else if(level!=="urgent")level="watch";reasons.push(msg)};
+ if(marks[0]?.att==="A"&&marks[1]?.att==="A")flag(true,acTr("Two consecutive absences","Deux absences consécutives","غيابان متتاليان"));
+ else if(marks.length>=3&&marks.filter(x=>attended(x.att)).length/marks.length<.8)flag(false,acTr("Attendance below 80%","Présence sous 80 %","الحضور أقل من ٨٠٪"));
+ if(stats.n>=2&&stats.mean<75)flag(stats.mean<60,acTr("Assessment average","Moyenne","متوسط التقييم")+" "+acPercent(stats.mean));
+ if(goal&&month<isoDate().slice(0,7)&&Object.keys(q).some(k=>["ayahs","revision"].includes(k)&&goal[k]>q[k]&&q[k]>0))flag(false,acTr("Monthly target unfinished","Objectif mensuel incomplet","لم يكتمل الهدف الشهري"));
+ return {level,reasons}
+}
+function acMeter(g,q){
+ const txt=acTr;
+ const one=(label,value,limit)=>`<div><div class="between"><span>${label}</span><b dir="ltr">${value||"—"}${limit?" / "+limit:""}</b></div>${limit?bar(Math.min(100,100*value/limit)):""}</div>`;
+ return `<div class="acMeters">${one(txt("New ayahs","Nouveaux versets","آيات جديدة"),q.ayahs,g?.ayahs)}${one(txt("Revision days","Jours de révision","أيام المراجعة"),q.revision,g?.revision)}</div>${q.last?`<small>${txt("Latest passage","Dernier passage","آخر مقطع")} · ${esc(q.last)}</small>`:""}${g?.direction?`<p>${esc(g.direction)}</p>`:""}`
+}
+function acCourse(g,curs,tr){
+ if(!g?.course)return "";
+ const c=curs.find(x=>x.id===g.course);
+ if(!c||!c.items||tr===null)return `<small>${acUnavailable()}</small>`;
+ const items=tr?.items||{},unit=c.items.find(x=>x.k===g.unit),next=c.items.find(x=>items[x.k]!=="done"),sm=summary(c,items);
+ return `<div class="acCourse"><strong>${esc(tx3(c.name))}</strong> · ${esc(sm.line)}${bar(sm.pct)}
+ ${unit?`<div>${items[unit.k]==="done"?"✓":"◎"} ${esc(tx3(unit.label))}</div>`:""}
+ ${next?`<small>${acTr("Next unfinished lesson","Prochaine leçon","الدرس التالي غير المكتمل")} · ${esc(tx3(next.label))}</small>`:""}</div>`
+}
+async function acFamily(st,L,month,em){
+ const out=new Map(),curs=await curricula();
+ const tracks=await api.list("trackers",["parentEmails","array-contains",em]).catch(()=>null);
+ await Promise.all(st.map(async s=>{
+  const ids=[...new Set(s.classIds||[])];
+  const plans=await Promise.all(ids.map(async cid=>{
+   let g;try{g=await api.get(acPath(cid,month,"goals"),s.id,true)}catch{return `<small>${acUnavailable()}</small>`}
+   if(!g)return "";
+   const history=L.filter(x=>x.sid===s.id&&x.classId===cid&&x.date?.startsWith(month)),tr=tracks?.find(x=>x.studentId===s.id&&x.curId===g.course);
+   return `<section class="acPlan"><h3>${acTr("My monthly goals","Mes objectifs du mois","أهداف الشهر")} · ${esc(history[0]?.className||monLabel(month))}</h3>${acMeter(g,acQuran(history))}${acCourse(g,curs,tracks?tr:null)}</section>`
+  }));
+  out.set(s.id,plans.join(""))
+ }));return out
+}
+function acEditor(kind,s,c,month,existing,curs){
+ const tr=acTr,goal=kind==="goals",path=acPath(c.id,month,kind),d=existing||{},maxDay=new Date(+month.slice(0,4),+month.slice(5),0).getDate();
+ const list=curs.filter(x=>x.type==="list");
+ const fields=goal?[
+  {k:"ayahs",l:tr("New ayahs this month","Nouveaux versets ce mois","عدد الآيات الجديدة هذا الشهر"),type:"number"},
+  {k:"revision",l:tr("Days of revision","Jours de révision","أيام المراجعة"),type:"number"},
+  {k:"course",l:tr("Curriculum","Programme","المنهج"),type:"select",opts:[["","—"],...list.map(x=>[x.id,tx3(x.name)])]},
+  {k:"unit",l:tr("Target lesson","Leçon visée","الدرس المستهدف"),type:"select",opts:[]},
+  {k:"direction",l:tr("Shared instructions · Surah, passage or practice","Consignes partagées · Sourate, passage ou exercice","تعليمات مشتركة · السورة أو المقطع أو التدريب"),type:"area"}
+ ]:[
+  {k:"state",l:tr("Staff follow-up","Suivi interne","متابعة داخلية"),type:"select",opts:[["open",tr("Open","En cours","مفتوحة")],["closed",tr("Resolved","Résolu","مكتملة")]]},
+  {k:"next",l:tr("Review date","Date du suivi","تاريخ المتابعة"),type:"date"},
+  {k:"note",l:tr("Private staff note · next step","Note interne · prochaine étape","ملاحظة خاصة بالطاقم · الخطوة التالية"),type:"area"}
+ ];
+ form((goal?tr("Monthly goals","Objectifs mensuels","أهداف الشهر"):tr("Private follow-up","Suivi privé","متابعة خاصة"))+" · "+s.name+" · "+monLabel(month),fields,async v=>{
+  const invalid=()=>{throw Error(tr("Check the targets, date and instructions.","Vérifiez les objectifs, la date et les consignes.","راجع الأهداف والتاريخ والتعليمات."))};
+  if(goal){
+   v.ayahs=Number(v.ayahs);v.revision=Number(v.revision);
+   if(!Number.isInteger(v.ayahs)||v.ayahs<0||v.ayahs>6236||!Number.isInteger(v.revision)||v.revision<0||v.revision>maxDay||v.direction.length>400||!(v.ayahs||v.revision||v.course||v.direction))invalid();
+  }else if(!v.note||v.note.length>600||v.state==="open"&&!v.next)invalid();
+  await api.set(path,s.id,{...v,by:auth.user().uid,at:api.workTime()})
+ },d);
+ const f=[...document.querySelectorAll("form.mbox")].pop();if(!f)return;
+ f.querySelector("textarea").maxLength=goal?400:600;
+ if(goal){
+  const course=f.querySelector("[name=course]"),unit=f.querySelector("[name=unit]");
+  const fill=()=>{
+   const opt=list.find(x=>x.id===course.value)?.items||[];
+   unit.innerHTML='<option value="">—</option>'+opt.map(x=>`<option value="${esc(x.k)}">${esc(tx3(x.label))}</option>`).join("");
+   unit.disabled=!opt.length;if(course.value===d.course)unit.value=d.unit||""
+  };course.onchange=fill;fill()
+ }
+}
+async function acStaff(u,c,D,month,sheets){
+ const tr=acTr,canWrite=canEdit(u,"students")||c.teacherUid===u.uid&&tEdit(u,"lessons");
+ const read=col=>api.list(acPath(c.id,month,col)).catch(()=>null);
+ const [goals,reviews,curs,tracks,registers]=await Promise.all([read("goals"),read("reviews"),curricula(),can(u,"tracker")?api.list("trackers").catch(()=>null):u.role==="teacher"&&tSee(u,"tracker")?api.list("trackers",["teacherUids","array-contains",u.uid]).catch(()=>null):null,api.list("attendance",can(u,"students")?["classId","==",c.id]:["teacherUid","==",u.uid]).catch(()=>null)]);
+ const monthly=d=>d.classId===c.id&&d.date?.startsWith(month);
+ const L=D.lessons.filter(monthly),roll=combineRoll(L,(registers||[]).filter(monthly));
+ const labels={urgent:tr("Review first","Prioritaire","أولوية المتابعة"),watch:tr("Needs attention","À suivre","يحتاج إلى متابعة"),ok:tr("On track","En bonne voie","على المسار"),none:tr("Limited data","Données limitées","بيانات محدودة")};
+ const academic=sheets.filter(a=>mkCat(a)!=="conduct"&&mkCat(a)!=="attendance");
+ const scores=academic.flatMap(a=>D.scores.filter(d=>d.assessId===a.id&&D.stu.some(s=>s.id===d.sid)));
+ let workError=false;
+ if(tSee(u,"homework"))try{
+  const all=can(u,"students");
+  const tasks=(await api.list("homework",all?["classId","==",c.id]:["teacherUid","==",u.uid])).filter(h=>h.classId===c.id&&h.work&&h.due?.startsWith(month));
+  if(tasks.length){
+   const attempts=await api.list("workAnswers",all?["classId","==",c.id]:[["teacherUid","==",u.uid],["classId","==",c.id]]);
+   for(const h of tasks){
+    const id="work:"+h.id;
+    academic.push({id,date:h.due,title:h.title||t("homework")});
+    for(const a of attempts)if(a.workId===h.id&&a.classId===c.id&&D.stu.some(s=>s.id===a.sid)&&h.studentIds?.includes(a.sid)&&a.mark!=null)scores.push({assessId:id,sid:a.sid,score:a.mark,outOf:h.work.total})
+   }
+  }
+ }catch{workError=true}
+ const by=(arr,s)=>arr?.find(d=>d.id===s.id);
+ const rows=D.stu.map(s=>{
+  const goal=by(goals,s),review=by(reviews,s),q=acQuran(L.filter(d=>d.sid===s.id)),stats=acStats(scores.filter(x=>x.sid===s.id));
+  const state=acReview(roll.filter(d=>d.sid===s.id),stats,goal,q,month);
+  if((D.unavailable||workError||!registers)&&state.level==="ok")state.level="none";
+  return {s,goal,review,q,stats,...state}
+ }).sort((a,b)=>Object.keys(labels).indexOf(a.level)-Object.keys(labels).indexOf(b.level));
+ const action=(k,i,l)=>`<button class="btn l s" data-ac="${k}" data-idx="${i}">${esc(l)}</button>`;
+ const filters={all:tr("All","Tous","الكل"),...labels,follow:tr("Open follow-ups","Suivis ouverts","متابعات مفتوحة")};
+ const exams=tr("Assessment analysis","Analyse des évaluations","تحليل التقييمات");
+ const report=`<div class="opscroll"><table><thead><tr>${[exams,tr("Graded","Notés","مرصود"),tr("Mean","Moyenne","المتوسط"),tr("Median","Médiane","الوسيط"),tr("Below 60%","Sous 60 %","أقل من ٦٠٪")].map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${academic.map(a=>{
+   const m=acStats(scores.filter(x=>x.assessId===a.id));return `<tr><td>${esc(a.title||tyName(a))}<br><small>${esc(a.date||"")}</small></td><td>${m.n}</td><td>${acPercent(m.mean)}</td><td>${acPercent(m.median)}</td><td>${m.n?m.low:"—"}</td></tr>`
+  }).join("")}</tbody></table></div>`;
+ const pass=(r,k)=>k==="all"||r.level===k||k==="follow"&&r.review?.state==="open";
+ const cards=rows.map((r,i)=>{
+  const {s,goal:g,review:v,q}=r,track=tracks?.find(x=>x.studentId===s.id&&x.curId===g?.course);
+  return `<details class="acStudent"><summary><span><b>${esc(s.name)}</b>${v?.state==="open"?" · ◷ "+esc(v.next):""}</span><span class="acTag ${r.level}">${labels[r.level]}</span></summary>
+  <div class="acInside">${r.reasons.map(x=>`<div>• ${esc(x)}</div>`).join("")}
+  ${r.stats.n?`<small>${exams} · ${acPercent(r.stats.mean)} (${r.stats.n})</small>`:""}
+  ${acMeter(g,q)}${acCourse(g,curs,tracks?track:null)}
+  ${v?`<div class="acPrivate"><b>${tr("Staff only","Équipe uniquement","للطاقم فقط")} · ${v.state==="closed"?tr("Resolved","Résolu","مكتملة"):esc(v.next)}</b><p>${esc(v.note)}</p></div>`:""}
+  <div class="row" style="gap:8px;flex-wrap:wrap">${canWrite&&goals?action("goals",i,tr("Monthly goals","Objectifs","أهداف الشهر")):""}${canWrite&&reviews?action("reviews",i,tr("Private follow-up","Suivi privé","متابعة خاصة")):""}${g?.course&&tracks?action("course",i,t("tracker")):""}</div></div></details>`
+ }).join("");
+ const rules=tr("Review first after two consecutive absences or an assessment average below 60%. Watch attendance below 80% or averages below 75%. Rates require three attendance records or two marks respectively. Staff decide what to do.","Priorité après deux absences consécutives ou une moyenne sous 60 %. Surveillez les présences sous 80 % ou moyennes sous 75 %. Minimum de trois présences renseignées ou deux notes. Décision humaine.","أولوية المتابعة بعد غيابين متتاليين أو متوسط أقل من ٦٠٪. راقب الحضور دون ٨٠٪ أو المتوسط دون ٧٥٪. الحد الأدنى ثلاثة سجلات حضور أو درجتان. القرار للطاقم.");
+ return {html:`<section id="acPanel" class="card ops"><div class="ophead"><h2>${tr("Student support","Suivi des élèves","متابعة الطلاب")}</h2><small>${esc(monLabel(month))}</small></div>
+ ${!goals||!reviews||D.unavailable||workError||!registers?`<p role="alert">${acUnavailable()}</p>`:""}
+ <div class="opgroup">${Object.entries(filters).map(([k,title])=>`<button data-filter-ac="${k}" aria-pressed="${k==="all"}">${esc(title)} · ${rows.filter(r=>pass(r,k)).length}</button>`).join("")}</div>
+ <div class="acList">${cards}</div><small>${rules}</small>
+ <details class="acAnalysis"><summary>${exams} · ${academic.length}</summary>${academic.length?report+action("print",0,"PDF"):`<p>${t("none")}</p>`}</details></section>`,
+ bind(){
+  const el=document.getElementById("acPanel");if(!el)return;
+  el.onclick=e=>{
+   const b=e.target.closest("button");if(!b||auth.user()?.uid!==u.uid)return;
+   const {ac,idx,filterAc:k}=b.dataset;
+   if(k){el.querySelectorAll("[data-filter-ac]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));el.querySelectorAll(".acStudent").forEach((x,i)=>x.hidden=!pass(rows[i],k));return}
+   if(ac==="print"){printDoc(exams+" · "+c.name+" · "+month,report);return}
+   const row=rows[+idx];if(!row)return;
+   if(ac==="course"){TR.sid=row.s.id;TR.cid=row.goal.course;view="tracker";render();return}
+   if(canWrite)acEditor(ac,row.s,c,month,ac==="goals"?row.goal:row.review,curs)
+  }
+ }}
+}
 async function progressView(u){const S=await mkSettings();if(!PG.month)PG.month=monthsBack(1)[0];const months=monthsBack(12);
  const msel=`<select id="pgM" style="width:auto">${months.map(m=>`<option value="${m}" ${m===PG.month?"selected":""}>${esc(monLabel(m))}</option>`).join("")}</select>`;
  const wire=(fn)=>setTimeout(()=>{const ms=document.getElementById("pgM");if(ms)ms.onchange=()=>{PG.month=ms.value;render()};const cs=document.getElementById("pgC");if(cs)cs.onchange=()=>{PG.cid=cs.value;render()};fn&&fn()},0);
  if(u.role==="parent"||u.role==="student"){const em=u.email.toLowerCase();const st=await (u.role==="student"?learnerProfiles(em):api.list("students",["parentEmails","array-contains",em]));let L=[];try{L=await api.list("lessons",["parentEmails","array-contains",em])}catch(e){}
   const [sc,rw]=await Promise.all([api.list("scores",["parentEmails","array-contains",em]).catch(()=>[]),api.list("rewards",["parentEmails","array-contains",em]).catch(()=>[])]);const D={scores:sc,rewards:rw,lessons:L};
   const AP=await apLoad(L.map(d=>d.classId));const P={};st.forEach(s=>P[s.id]=pgStu(s.id,D,PG.month,S,AP));
+  const plans=await acFamily(st,L,PG.month,em).catch(()=>new Map(st.map(s=>[s.id,acUnavailable()])));
   wire(()=>document.querySelectorAll("[data-pgpr]").forEach(b=>b.onclick=()=>{const s=st.find(x=>x.id===b.dataset.pgpr);pgOpen(s.name,PG.month,P[s.id],S)}));
-  return head("📈 "+t("progress"),"",msel)+(st.map(s=>`<div class="card" style="margin-bottom:14px"><div class="between"><h2 style="margin:0">🧒 ${esc(s.name)}</h2><button class="btn l s" data-pgpr="${esc(s.id)}">🖨 ${t("pr_print")}</button></div>${pgDetailHtml(s.name,PG.month,P[s.id],S)}</div>`).join("")||`<p class="empty">${t("none")}</p>`)}
+  return head("📈 "+t("progress"),"",msel)+(st.map(s=>`<div class="card" style="margin-bottom:14px"><div class="between"><h2 style="margin:0">🧒 ${esc(s.name)}</h2><button class="btn l s" data-pgpr="${esc(s.id)}">🖨 ${t("pr_print")}</button></div>${plans.get(s.id)||""}${pgDetailHtml(s.name,PG.month,P[s.id],S)}</div>`).join("")||`<p class="empty">${t("none")}</p>`)}
  const cl=await mkClasses(u);if(!cl.length)return head("📈 "+t("progress"))+`<p class="empty">${t("none")}</p>`;
  if(!cl.some(c=>c.id===PG.cid))PG.cid=cl[0].id;const c=cl.find(x=>x.id===PG.cid);const D=await mkData(u,c);const ed=mkCanEdit(u,c);
  const AP=await apLoad([c.id,...D.lessons.map(d=>d.classId)]);const H=AP[c.id]||[];const P={};D.stu.forEach(s=>P[s.id]=pgStu(s.id,D,PG.month,S,AP));const rows=D.stu.slice().sort((a,b)=>(P[b.id].r.tot??-1)-(P[a.id].r.tot??-1)||P[b.id].total-P[a.id].total);
  const sheets=D.assess.filter(a=>a.month===PG.month).sort((a,b)=>(a.date||"").localeCompare(b.date||""));
- wire(()=>{document.querySelectorAll("[data-pgs]").forEach(b=>b.onclick=()=>{const s=D.stu.find(x=>x.id===b.dataset.pgs);pgOpen(s.name,PG.month,P[s.id],S,waDigits(s.parentWa),pgRule(H))});
+ const academicPanel=await acStaff(u,c,D,PG.month,sheets).catch(()=>({html:`<p role="alert">${acUnavailable()}</p>`,bind(){}}));
+ wire(()=>{academicPanel.bind();document.querySelectorAll("[data-pgs]").forEach(b=>b.onclick=()=>{const s=D.stu.find(x=>x.id===b.dataset.pgs);pgOpen(s.name,PG.month,P[s.id],S,waDigits(s.parentWa),pgRule(H))});
   const ab=document.getElementById("apEdit");if(ab)ab.onclick=()=>apEdit(c,H);
   document.querySelectorAll("[data-pgin]").forEach(b=>b.onclick=async()=>{b.disabled=true;const a=D.assess.find(x=>x.id===b.dataset.pgin);const v=a.inM===false;try{await api.update("assess",a.id,{inM:v});await Promise.all(D.scores.filter(x=>x.assessId===a.id).map(x=>api.update("scores",x.id,{inM:v})));toast("✓ "+t("saved"));render()}catch(e){b.disabled=false;toast(e.message)}})});
- return head("📈 "+t("progress"),"",`<div class="row" style="gap:6px">${u.role==="admin"?`<button class="btn l" data-act="mkWeights">⚙️ ${t("mk_weights")}</button>`:""}<select id="pgC" style="width:auto">${cl.map(x=>`<option value="${esc(x.id)}" ${x.id===c.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select>${msel}</div>`)+
+ return head("📈 "+t("progress"),"",`<div class="row" style="gap:6px">${u.role==="admin"?`<button class="btn l" data-act="mkWeights">⚙️ ${t("mk_weights")}</button>`:""}<select id="pgC" style="width:auto">${cl.map(x=>`<option value="${esc(x.id)}" ${x.id===c.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select>${msel}</div>`)+academicPanel.html+
  `<div class="card mkwrap"><table class="tbl"><tr><th>${t("student")}</th><th>🗓 ${t("pg_att")}</th><th>✅</th><th>⭐</th><th>🏅</th><th>${t("pg_result")}</th></tr>${rows.map(s=>{const p=P[s.id];return `<tr><td><button class="lnk" data-pgs="${esc(s.id)}">${esc(s.name)}</button></td><td>${p.att.n?p.att.a+"/"+p.att.n+" · "+pc(100*p.att.a/p.att.n):"—"}</td><td>${ptsF(p.att.pts)}</td><td>${p.r.pts||0}</td><td><b>${ptsF(p.total)}</b></td><td><b>${pc(p.r.tot)}</b> <span class="muted">${p.r.tot!=null?mkGrade(p.r.tot):""}</span></td></tr>`}).join("")||`<tr><td colspan="6" class="muted">${t("none")}</td></tr>`}</table>
  <div class="between" style="margin-top:10px;gap:8px;flex-wrap:wrap"><p class="muted" style="font-size:12px;margin:0">✅ ${t("pg_attPts")} · ⭐ ${t("pg_rwPts")} · 🏅 ${t("pg_total")} — ${esc(pgRule(H))}</p>${ed?`<button class="btn l s" id="apEdit">✅ ${t("ap_edit")}</button>`:""}</div></div>
  <div class="sec"><h2>🎯 ${t("pg_sheets")}</h2><div class="card"><div class="list">${sheets.map(a=>`<div class="item"><div><b>${esc(a.title||tyName(a))}</b> <span class="muted">· ${esc(a.date||"")} · ${esc(tyName(a))}</span></div>${ed?`<button class="btn ${a.inM===false?"l":"g"} s" data-pgin="${esc(a.id)}" title="${esc(t("pg_tapHint"))}">${a.inM===false?"➖ "+t("pg_out"):"✅ "+t("pg_in")}</button>`:`<span class="pill ${a.inM===false?"":"ok"}">${a.inM===false?"➖ "+t("pg_out"):"✅ "+t("pg_in")}</span>`}</div>`).join("")||`<p class="empty">${t("pg_none")}</p>`}</div></div></div>`}

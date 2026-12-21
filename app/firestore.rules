@@ -83,6 +83,32 @@ service cloud.firestore {
         && request.resource.data.action in ['add','set','update','del','issue']
         && request.resource.data.target is string && request.resource.data.target.size() <= 1500;
     }
+    match /academic/{cid}/months/{month}/{section}/{sid} {
+      function classroom() { return get(/databases/$(db)/documents/classes/$(cid)).data; }
+      function assigned() { return isTeacher() && classroom().teacherUid == request.auth.uid; }
+      function family() {
+        let s = get(/databases/$(db)/documents/students/$(sid)).data;
+        return hasUser() && ((me().role == 'student' && s.get('studentEmail','') == myEmail())
+          || (me().role == 'parent' && isParentOf(s))) && sid in classroom().studentIds;
+      }
+      function validPlan(d) {
+        return d.keys().hasOnly(['ayahs','revision','course','unit','direction','by','at'])
+          && d.ayahs is int && d.ayahs >= 0 && d.ayahs <= 6236
+          && d.revision is int && d.revision >= 0 && d.revision <= 31
+          && shortStr(d,'course',120) && shortStr(d,'unit',120) && shortStr(d,'direction',400);
+      }
+      function validReview(d) {
+        return d.keys().hasOnly(['state','next','note','by','at'])
+          && d.state in ['open','closed'] && shortStr(d,'next',10) && shortStr(d,'note',600);
+      }
+      allow read: if section in ['goals','reviews'] && (canSee('students') || assigned());
+      allow get: if section == 'goals' && family();
+      allow create, update: if (can('students') || (assigned() && tEdit('lessons')))
+        && sid in classroom().studentIds && month.matches('[0-9]{4}-(0[1-9]|1[0-2])')
+        && request.resource.data.by == request.auth.uid && request.resource.data.at == request.time
+        && ((section == 'goals' && validPlan(request.resource.data))
+          || (section == 'reviews' && validReview(request.resource.data)));
+    }
     match /attendance/{id} {         // whole-halaqa register: staff and the halaqa's teacher only (families see attendance in /lessons)
       allow read: if canSee('students') || (isTeacher() && resource.data.teacherUid == request.auth.uid);
       allow create, update: if can('students') || (isTeacher() && tEdit('lessons') && request.resource.data.teacherUid == request.auth.uid
