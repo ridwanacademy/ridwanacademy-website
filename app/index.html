@@ -202,6 +202,23 @@ textarea{min-height:90px;resize:vertical}
 .workAnswers input[type=radio],.workStudio input:is([type=radio],[type=checkbox]){flex:none;width:20px;height:20px;min-height:0;margin:0;padding:0;accent-color:#e5b75d}
 .workStudio input:is([type=radio],[type=checkbox]){accent-color:#0f4d32}
 @media(forced-colors:active){.workStudio .mbox :is(select,option,.opts input,.btn.l),.btn[data-work],.workAnswers label{-webkit-text-fill-color:currentColor!important}}
+.ops{padding:clamp(14px,2vw,24px);margin:0 0 18px;border-top:4px solid #166344;min-width:0;overflow-wrap:anywhere}
+.ops h2{margin:0;font-size:1.18rem}.ops small{font-size:12px;color:#516459;line-height:1.6}
+.ops .ophead,.ops .opgroup,.ops .opline{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.ops .ophead,.ops .opline{justify-content:space-between;margin:0 0 12px}.ops .ophead select{width:auto;max-width:100%;margin:0;padding:6px 10px}
+.ops button,.ops .opmark{font:inherit;font-size:13px;font-weight:600;border-radius:10px;padding:9px 12px;border:1px solid #d6e3db;color:#164b35;background:#f7fbf8;cursor:pointer}
+.ops button:hover,.ops button:focus-visible{border-color:#17694c;outline:2px solid #90bbab;outline-offset:1px}
+.ops .optiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin:12px 0}
+.ops .optiles button{text-align:start;line-height:1.4}.ops .optiles b{font-size:24px;display:block;font-variant-numeric:tabular-nums}
+.ops .opmark{cursor:default}.ops .missing,.ops .review{background:#fff3ef;color:#962e21;border-color:#f3d2ca}
+.ops .partial{background:#fff7df;color:#77460b;border-color:#f0dfb0}.ops .done{background:#e4f6ee;color:#0d5638}
+.ops button[aria-pressed=true]{color:white;background:#10543c;border-color:#10543c}
+.ops .opbody{margin:10px 0;max-height:420px;overflow:auto}
+.ops .opline{border-top:1px solid #e3ebe5;padding:11px 0;margin:0;font-size:14px}.ops .opline>div{flex:1 1 185px}
+.ops .opscroll{overflow:auto;margin:0 0 10px}.ops table{width:100%;border-collapse:collapse;font-size:13px}
+.ops td,.ops th{border-bottom:1px solid #e3ebe5;text-align:start;padding:9px}.ops th{background:#edf5ee;color:#174c38}
+.ops[aria-busy=true] .opbody{opacity:.55;pointer-events:none}
+@media(max-width:580px){.ops .optiles{grid-template-columns:repeat(3,minmax(0,1fr))}.ops button,.ops .opmark{padding:8px;font-size:12px}.ops .optiles b{font-size:21px}}
 </style>
 </head>
 <body>
@@ -308,7 +325,7 @@ Object.assign(I.ar,{"an_web": "الجميع + الموقع العام", "an_webO
  "pc_btn":"بطاقة التقدّم","pc_title":"بطاقة تقدّم الطالب","pc_week":"آخر ٧ أيام","pc_month":"هذا الشهر","pc_png":"حفظ كصورة (PNG)","pc_ayahs":"الآيات","pc_latest":"آخر درس","pc_quran":"حفظ القرآن الكريم","pc_done":"تم حفظ الصورة"});
 const t=k=>I[lang][k]??I.en[k]??k;
 // ---- new-version check: an old saved copy offers a one-tap update ----
-const BUILD="20261221.8";
+const BUILD="20261221.9";
 const platformHome="https://ridwanacademy-website.pages.dev/app/";
 const fixedRelease=/^[a-f0-9]{8}\.ridwanacademy-website\.pages\.dev$/i.test(location.hostname);
 const upText=(en,fr,ar)=>lang==="ar"?ar:lang==="fr"?fr:en;
@@ -473,7 +490,7 @@ async function firebaseLayer(){
  const [{initializeApp,deleteApp},A,F]=await Promise.all([import(B+"firebase-app.js"),import(B+"firebase-auth.js"),import(B+"firebase-firestore.js")]);
  const app=initializeApp(CFG),au=A.getAuth(app),db=F.getFirestore(app);
  const snap=d=>({...d.data(),id:d.id});
- api={passTest:async(id,p,n)=>{const b=F.writeBatch(db);b.update(F.doc(db,"listening",id),p);b.set(F.doc(db,"shahada",n.code),n);await b.commit()},list:async(c,w)=>{const ws=!w?[]:Array.isArray(w[0])?w:[w];const q=ws.length?F.query(F.collection(db,c),...ws.map(x=>F.where(x[0],x[1],x[2]))):F.collection(db,c);return (await F.getDocs(q)).docs.map(snap)},
+ api={passTest:async(id,p,n)=>{const b=F.writeBatch(db);b.update(F.doc(db,"listening",id),p);b.set(F.doc(db,"shahada",n.code),n);logActivity(b,"listening",id,"issue");await b.commit()},list:async(c,w)=>{const ws=!w?[]:Array.isArray(w[0])?w:[w];const q=ws.length?F.query(F.collection(db,c),...ws.map(x=>F.where(x[0],x[1],x[2]))):F.collection(db,c);return (await F.getDocs(q)).docs.map(snap)},
   workTime:()=>F.serverTimestamp(),get:async(c,id,strict)=>{try{const d=await F.getDoc(F.doc(db,c,id));return d.exists()?snap(d):null}catch(e){if(strict)throw e;return null}},
   add:async(c,o)=>{if(o.id){await F.setDoc(F.doc(db,c,o.id),o);return o.id}return (await F.addDoc(F.collection(db,c),o)).id},
   set:async(c,id,o)=>F.setDoc(F.doc(db,c,id),o),update:async(c,id,p)=>F.updateDoc(F.doc(db,c,id),p),
@@ -485,6 +502,25 @@ async function firebaseLayer(){
    if(o.quota){const qr=F.doc(db,"quota",uid+"_"+day);const q=await F.getDoc(qr);if(q.exists()&&q.data().n>=o.max)throw new Error(t("msg_limit"));if(q.exists())b.update(qr,{n:F.increment(1)});else b.set(qr,{n:1,day,expireAt:exp})}
    if(o.dm)b.update(F.doc(db,"dms",o.dm),{last:m.text.slice(0,80),lastAt:F.serverTimestamp(),lastBy:m.byName,expireAt:exp});await b.commit()},del:async(c,id)=>F.deleteDoc(F.doc(db,c,id)),addToList:async(c,id,f,v,extra={})=>F.updateDoc(F.doc(db,c,id),{[f]:F.arrayUnion(v),...extra})};
  let cur=null;
+ function logActivity(batch,area,target,action){
+  batch.set(F.doc(F.collection(db,"staffActivity")),{at:F.serverTimestamp(),actor:au.currentUser.uid,area,target,action})
+ }
+ const tracked=new Set(["students","classes","lessons","attendance","homework","workAnswers","listening","trackers","scores"]);
+ for(const action of ["add","set","update","del"]){
+  const base=api[action];
+  api[action]=async(area,...args)=>{
+   if(!tracked.has(area)||!["teacher","principal","admin"].includes(cur?.role)||cur.uid!==au.currentUser?.uid)return base(area,...args);
+   const obj=action==="add"?args[0]:args[1],id=action==="add"?obj.id:args[0];
+   const ref=action==="add"&&!id?F.doc(F.collection(db,area)):F.doc(db,area,id);
+   const batch=F.writeBatch(db);
+   if(action==="del")batch.delete(ref);
+   else if(action==="update")batch.update(ref,obj);
+   else batch.set(ref,obj);
+   logActivity(batch,area,ref.id,action);
+   await batch.commit();
+   if(action==="add")return ref.id
+  }
+ }
  // the profile is remembered on this device so the app opens at once; the fresh copy replaces it a moment later
  const load=async fu=>{if(!fu)return null;const ck="ra-prof-"+fu.uid;let mem=null,memS="";try{memS=localStorage.getItem(ck)||"";mem=memS?JSON.parse(memS):null}catch(e){}
   const fresh=api.get("users",fu.uid).then(p=>{const o=p?{uid:fu.uid,email:fu.email,name:p.name,role:p.role,perms:p.perms||[],editPerms:p.editPerms,tSee:p.tSee,tEdit:p.tEdit}:null;try{o?localStorage.setItem(ck,JSON.stringify(o)):localStorage.removeItem(ck)}catch(e){}return o});
@@ -619,7 +655,7 @@ const syncClock=()=>new Date(LAST_SYNC).toLocaleTimeString(lang==="ar"?"ar":lang
 async function render(){
  if(auth.user()&&(LS.dirty.size||LS.flushing)&&!await lsFlush())return;
  document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
- offTest?.();offTest=null; stopChat();stopLive();const u=auth.user();if(!u){document.getElementById("raPrint")?.dismiss?.();trackerFailed=false;clearTimeout(TR.timer);TR.timer=null;TR.pending=null}document.body.classList.toggle("ro",isRO(u,view));if(!u){loginView();return}
+ opsOff?.();opsOff=null; offTest?.();offTest=null; stopChat();stopLive();const u=auth.user();if(!u){document.getElementById("raPrint")?.dismiss?.();trackerFailed=false;clearTimeout(TR.timer);TR.timer=null;TR.pending=null}document.body.classList.toggle("ro",isRO(u,view));if(!u){loginView();return}
  if(NEXT==="library"){NEXT="";history.replaceState(null,"",location.pathname);location.replace("/library/");return}
  if(/^#shahada=RA-L-[a-zA-Z0-9]+$/.test(location.hash)&&u.role==="admin"){const code=location.hash.slice(9);history.replaceState(null,"",location.pathname);view="certs";setTimeout(()=>ACT.certPrint(code),600)}
  if(/^#nominate=/.test(location.hash)&&["admin","principal","teacher"].includes(u.role)){const [sid,kind,title]=decodeURIComponent(location.hash.slice(10)).split("|");history.replaceState(null,"",location.pathname);view="noms";setTimeout(()=>ACT.nominate(sid,{kind:kind||"book",title:title||""}),600)}
@@ -653,6 +689,7 @@ async function render(){
   m.querySelector("#pwGo").onclick=async()=>{const o=m.querySelector("#pwO").value,n=m.querySelector("#pwN").value,n2=m.querySelector("#pwN2").value,er=m.querySelector("#pwErr");er.textContent="";if(n!==n2){er.textContent=t("pw_mismatch");return}const b=m.querySelector("#pwGo");b.disabled=true;try{await auth.changePw(o,n);m.remove();toast("✓ "+t("pw_done"))}catch(x){er.textContent=x.message;b.disabled=false}}};
  const main=document.getElementById("main");
  try{main.innerHTML=(isRO(u,view)?`<div class="banner">👁️ ${t("viewOnly")}</div>`:"")+(MODE==="demo"?`<div class="banner">${t("demoBanner")} <button class="btn l s" data-reset>${t("resetDemo")}</button></div>`:"")+await VIEWS[view](u)}catch(x){main.innerHTML=`<div class="err">${esc(x.message)}</div>`}
+ if(main.isConnected&&main.querySelector("#ops")&&auth.user()?.uid===u.uid)opsStart(main.querySelector("#ops"),u);
  refreshUnread();
 }
 let STU_SORT="id";
@@ -770,6 +807,7 @@ const VIEWS={attendanceLog:attendanceView,
   ${u.role==="admin"?`<div id="dSu"></div>`:""}
   <div class="stats">${tile(st.length,t("nStudents"),"students","🧒")}${tile(us.length,t("nTeachers"),"teachers","🧑‍🏫")}${tile(cl.length,t("nClasses"),"classes","📚")}${can(u,"fees")?tile(due,t("nDue"),"fees","💳",due?"warnt":""):tile(today.length,t("today"),"","🗓")}</div>
   <div class="qa">${qa.map(([v,ic,l])=>`<button class="btn l" data-v="${v}">${ic} ${esc(l)}</button>`).join("")}</div>
+  ${opsBox(u)}
   <div class="dgrid"><div>
    <section class="card dsec"><h2>🗓 ${t("today")} <span class="chip">${today.length}</span></h2>${today.length?`<div class="list">${today.map(c=>`<div class="item"><div><b>${esc(tm(c)||"—")}</b> · ${esc(c.name)}<div class="muted">${esc(c.teacherName||"")} · ${(c.studentIds||[]).length} 🧒</div></div><span id="td_${esc(c.id)}" class="muted">…</span></div>`).join("")}</div>`:`<p class="empty">${t("noClassesToday")}</p>`}</section>
    <div id="dAbs"></div>
@@ -800,7 +838,7 @@ const VIEWS={attendanceLog:attendanceView,
   return head(t("news"),"",can(u,"news")?`<button class="btn p" data-act="addNews">＋ ${t("add")}</button>`:"")+`<div class="list">${an.sort((a,b)=>b.date.localeCompare(a.date)).map(a=>`<div class="card"><div class="between"><h3>${esc(a.title)}</h3><span class="muted">${esc(a.date)}</span></div><p style="margin:8px 0 0">${esc(a.body)}</p>${can(u,"news")?`<div class="row" style="margin-top:10px"><span class="chip">${esc(a.audience==="web"?"🌐 "+t("an_web"):a.audience==="all"?t("all"):a.audience==="teachers"?t("forTeachers"):a.audience==="students"?t("forStudents"):t("forParents"))}</span>${delBtn("announcements",a.id)}</div>`:""}</div>`).join("")||`<p class="empty">${t("none")}</p>`}</div>`},
  // ---- teacher
  async myClasses(u){await loadHol();const cl=await api.list("classes",["teacherUid","==",u.uid]);const st=await api.list("students",["teacherUids","array-contains",u.uid]);const nm=id=>st.find(s=>s.id===id)?.name||"";
-  return head(`${t("welcome")}, ${esc(u.name.split(" ")[0])}`,t("myClasses"),cl.length?`<button class="btn l" data-act="myWa">🟢 ${t("fx_myWa")}</button>`:"")+(cl.length?todayBlock(u,cl)+holBanner(cl.map(c=>c.id))+searchBar():"")+(cl.length?await myHighlights(u,cl):"")+`<div class="grid">${cl.map(c=>classCard(c,`<div class="sec" style="margin-top:12px"><div class="muted">${t("roster")}</div>${(c.studentIds||[]).map(id=>`<button class="chip" data-act="weekReport" data-id="${esc(id)}" title="${esc(t("wr_title"))}">📄 ${esc(nm(id))}</button>`).join("")}</div><div class="row" style="margin-top:12px">${tEdit(u,"lessons")?`<button class="btn g s" data-att="${esc(c.id)}">🕌 ${t("recLesson")}</button>`:""}${tEdit(u,"notes")?`<button class="btn l s" data-act="addNote" data-id="${esc(c.id)}">📈 ${t("addNote")}</button>`:""}${tEdit(u,"homework")?`<button class="btn l s" data-act="addHw" data-id="${esc(c.id)}">📝 ${t("addHw")}</button>`:""}${tEdit(u,"halaqa")?`<button class="btn l s" data-act="editLink" data-id="${esc(c.id)}">🗓 ${t("fx_editLink2")}</button><button class="btn l s" data-act="cancelClass" data-id="${esc(c.id)}">🚫 ${t("ho_cancel")}</button>`:""}${tEdit(u,"scores")?`<button class="btn l s" data-v="marks" data-mkc="${esc(c.id)}">🎯 ${t("mk_title")}</button>`:""}</div>`)).join("")||`<p class="empty">${u.role==="teacher"?t("waitLink"):t("none")}</p>`}</div>`},
+  return head(`${t("welcome")}, ${esc(u.name.split(" ")[0])}`,t("myClasses"),cl.length?`<button class="btn l" data-act="myWa">🟢 ${t("fx_myWa")}</button>`:"")+opsBox(u)+(cl.length?todayBlock(u,cl)+holBanner(cl.map(c=>c.id))+searchBar():"")+(cl.length?await myHighlights(u,cl):"")+`<div class="grid">${cl.map(c=>classCard(c,`<div class="sec" style="margin-top:12px"><div class="muted">${t("roster")}</div>${(c.studentIds||[]).map(id=>`<button class="chip" data-act="weekReport" data-id="${esc(id)}" title="${esc(t("wr_title"))}">📄 ${esc(nm(id))}</button>`).join("")}</div><div class="row" style="margin-top:12px">${tEdit(u,"lessons")?`<button class="btn g s" data-att="${esc(c.id)}">🕌 ${t("recLesson")}</button>`:""}${tEdit(u,"notes")?`<button class="btn l s" data-act="addNote" data-id="${esc(c.id)}">📈 ${t("addNote")}</button>`:""}${tEdit(u,"homework")?`<button class="btn l s" data-act="addHw" data-id="${esc(c.id)}">📝 ${t("addHw")}</button>`:""}${tEdit(u,"halaqa")?`<button class="btn l s" data-act="editLink" data-id="${esc(c.id)}">🗓 ${t("fx_editLink2")}</button><button class="btn l s" data-act="cancelClass" data-id="${esc(c.id)}">🚫 ${t("ho_cancel")}</button>`:""}${tEdit(u,"scores")?`<button class="btn l s" data-v="marks" data-mkc="${esc(c.id)}">🎯 ${t("mk_title")}</button>`:""}</div>`)).join("")||`<p class="empty">${u.role==="teacher"?t("waitLink"):t("none")}</p>`}</div>`},
  async attendance(u){const cl=await api.list("classes",["teacherUid","==",u.uid]);const cid=window._attClass||cl[0]?.id;const c=cl.find(x=>x.id===cid);if(!c)return head(t("attendance"))+`<p class="empty">${t("none")}</p>`;
   const st=await api.list("students",["teacherUids","array-contains",u.uid]);const date=window._attDate||isoDate();const id=c.id+"_"+date;const ex=await api.get("attendance",id);window._att=ex?.records||Object.fromEntries((c.studentIds||[]).map(s=>[s,"P"]));
   return head(t("attendance"),"")+`<div class="row" style="margin-bottom:14px"><select id="attc" style="max-width:280px">${cl.map(x=>`<option value="${esc(x.id)}" ${x.id===cid?"selected":""}>${esc(x.name)}</option>`).join("")}</select><input id="attd" type="date" value="${esc(date)}" style="max-width:180px"></div>
@@ -1770,11 +1808,11 @@ async function alertsHtml(u){const safe=p=>p.catch(()=>[]);const to=isoDate(),fr
  // 1) absent in the last two recorded lessons
  const by={};L.forEach(d=>{if(attCounted(d.att))(by[d.sid]=by[d.sid]||[]).push(d)});
  for(const [sid,a] of Object.entries(by)){a.sort((x,y)=>y.date.localeCompare(x.date));if(a.length>=2&&a[0].att==="A"&&a[1].att==="A"){let k=0;while(k<a.length&&a[k].att==="A")k++;out.push({ic:"❌",txt:t("al_abs").replace("{n}",nm(sid)).replace("{k}",k),act:`<button class="btn l s" data-act="weekReport" data-id="${esc(sid)}">📄</button>`})}}
- // 2) scheduled lesson days with nothing recorded (last 7 days, not today, skipping holidays)
- const rec=new Set(L.map(d=>d.classId+"|"+d.date));
- for(const c of cl){if(!(c.studentIds||[]).length)continue;const days=new Set(slotsOf(c).map(x=>x[0]));const miss=[];
-  for(let i=1;i<=7;i++){const d=addDay(to,-i);if(d<(c.created||"")||!days.has(dayKey(d))||isHoliday(hol,d,c.id))continue;if(!rec.has(c.id+"|"+d))miss.push(d)}
-  if(miss.length)out.push({ic:"📝",txt:t("al_miss").replace("{c}",c.name).replace("{t}",c.teacherName||"—").replace("{d}",miss.map(d=>t(dayKey(d))+" "+d.slice(8)).join(", "))})}
+
+
+
+
+
  // 3) unpaid this month after the due day
  if(can(u,"fees")&&new Date().getDate()>=FEE_DUE_DAY){const paid=new Set(fe.filter(f=>f.status==="paid").map(f=>f.studentId));const un=st.filter(s=>(s.classIds||[]).length&&!paid.has(s.id));
   if(un.length)out.push({ic:"💳",txt:t("al_fees").replace("{n}",un.length).replace("{m}",monLabel(ym())),act:`<button class="btn l s" data-v="fees">${t("open")}</button>`})}
@@ -1783,6 +1821,160 @@ async function alertsHtml(u){const safe=p=>p.catch(()=>[]);const to=isoDate(),fr
  return `<section class="card dsec"><h2>⚠️ ${t("al_title")} <span class="chip">${out.length}</span></h2><div class="list">${out.slice(0,5).map(row).join("")}</div>${out.length>5?`<details class="dmore"><summary>${t("dsh_all")} (${out.length-5})</summary><div class="list">${out.slice(5,40).map(row).join("")}</div></details>`:""}</section>`}
 const FEE_DUE_DAY=10;
 const isHoliday=(hol,d,cid)=>(hol||[]).some(h=>d>=h.from&&d<=(h.to||h.from)&&(!h.classId||h.classId===cid));
+let opsOff=null;
+function opsAllowed(u){return u.role==="teacher"&&tSee(u,"lessons")||can(u,"students")&&can(u,"classes")}
+function opsBox(u){return opsAllowed(u)?`<section class="card ops" id="ops" aria-label="${t("attendanceLog")}"><div class="muted">${t("attendanceLog")} …</div></section>`:""}
+function opsRows(classes,hol,lessons,registers,start,end,now){
+ const by=new Map(),rows=[],unknown=[];
+ for(const x of combineRoll(lessons,registers)){
+  const k=x.classId+"|"+x.date;if(!by.has(k))by.set(k,new Map());by.get(k).set(x.sid,x)
+ }
+ for(const c of classes){
+  const ids=[...new Set(c.studentIds||[])];if(!ids.length)continue;
+  const tz=c.tzId||myTz||"UTC",slots=slotsOf(c);
+  if(!slots.length){unknown.push(c);continue}
+  for(let day=start;day<=end;day=addDay(day,1)){
+   if(day<String(c.created||"").slice(0,10)||isHoliday(hol,day,c.id))continue;
+   const times=slots.filter(x=>x[0]===dayKey(day)).map(x=>x[1]);if(!times.length)continue;
+   let at;
+   try{
+    at=Math.max(...times.map(hm=>{
+     const [h,m]=hm.split(":").map(Number);if(!(h>=0&&h<24&&m>=0&&m<60))throw Error();
+     const base=Date.parse(day+"T00:00:00Z")+(60*h+m)*60000;
+     const ms=base-tzOff(base-tzOff(base,tz),tz);
+     if(ms+tzOff(ms,tz)!==base)throw Error();
+     return ms
+    }))
+   }catch{if(!unknown.includes(c))unknown.push(c);continue}
+   const data=by.get(c.id+"|"+day),marks=ids.map(id=>data?.get(id));
+   const count=marks.filter(r=>ATT_CODES.includes(r?.att)).length;
+   const absent=marks.filter(r=>r?.att==="A");
+   const conflict=marks.some(r=>r?.conflict);
+   const due=now>=at+3600000;
+   const status=conflict?"review":count===ids.length?"done":!due?"open":count?"partial":"missing";
+   rows.push({c,day,at,due,status,count,total:ids.length,absent,tm:times.join(" / ")+" · "+tz})
+  }
+ }
+ return {rows:rows.sort((a,b)=>b.day.localeCompare(a.day)||a.at-b.at),unknown}
+}
+function opsStart(root,u){
+ const tr=upText,mine=u.role==="teacher",uid=u.uid,off=[],data={},errors=new Set();
+ const words={all:tr("Scheduled","Planifiés","المجدول"),done:tr("Complete","Complets","مكتمل"),missing:tr("Missing","Manquants","غير مسجّل"),partial:tr("Partial","Partiels","ناقص"),open:tr("Not due","À venir","لم يحن بعد"),review:tr("Conflicts","Conflits","تعارض"),abs:tr("Absences","Absences","الغياب"),team:tr("Teacher report","Bilan par enseignant","تقرير المعلمين"),log:tr("Activity history","Historique","سجل النشاط"),work:tr("To grade","À corriger","بانتظار التصحيح")};
+ const help=tr("One register per class day. Missing 60 minutes after the last scheduled start. Based on the current timetable and roster, excluding holidays.","Un registre par classe et par jour. Manquant 60 min après le dernier début prévu. Emploi du temps et effectif actuels, hors congés.","سجل واحد لكل حلقة يوميًا. يُعدّ مفقودًا بعد ساعة من آخر وقت بدء مقرر، وفق الجدول والطلاب الحاليين باستثناء الإجازات.");
+ const heading=mine?tr("My teaching day","Mes cours","يومي الدراسي"):tr("Attendance overview","Suivi des présences","متابعة الحضور");
+ const times=[["day",t("today")],["week",tr("Last 7 days","7 derniers jours","آخر ٧ أيام")],["month",tr("This month","Ce mois","هذا الشهر")],["prev",tr("Last month","Mois dernier","الشهر الماضي")]];
+ let today=isoDate(),period="day",tab="all",person="",active=true,seq=0,limit=6,events=null,logOff,work=null;
+ const alive=()=>active&&root.isConnected&&auth.user()?.uid===uid;
+ const btn=(k,v,label,on=false)=>`<button type="button" data-${k}="${esc(v)}" aria-pressed="${on}">${esc(label)}</button>`;
+ const none=`<p class="muted">${esc(t("none"))}</p>`,unavailable=tr("Could not load this section. Refresh to retry.","Chargement impossible. Actualisez.","تعذر التحميل. حدّث الصفحة.");
+ const key=c=>c.teacherUid||c.teacherName||"?",name=c=>c.teacherName||"—";
+ const teacherNames=()=>new Map(data.classes.map(c=>[key(c),name(c)]));
+ function bounds(){
+  const first=today.slice(0,7)+"-01",last=addDay(first,-1);
+  return period==="prev"?[last.slice(0,7)+"-01",last]:[period==="month"?first:period==="week"?addDay(today,-6):today,today]
+ }
+ const title=()=>heading+" · "+bounds().join(" – ");
+ const table=lines=>`<table><thead><tr>${[t("teacher"),words.all,words.done,words.missing,words.partial,words.review,words.open,words.abs].map(x=>`<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${[...teacherNames()].filter(([id])=>!person||person===id).map(([id,n])=>{
+  const a=lines.filter(x=>key(x.c)===id);
+  return `<tr><td>${esc(n)}</td><td>${a.length}</td>${["done","missing","partial","review","open"].map(k=>`<td>${a.filter(x=>x.status===k).length}</td>`).join("")}<td>${a.reduce((v,x)=>v+x.absent.length,0)}</td></tr>`
+ }).join("")}</tbody></table>`;
+  const more=n=>n>limit?btn("expand","yes",t("dsh_all")+" ("+n+")"):"";
+ let report="",shown=[];
+ function paint(){
+  if(!alive())return;
+  if(errors.size){root.innerHTML=`<b>${heading}</b><p role="alert">${unavailable}</p>`;return}
+  if(!data.classes||!data.holidays||!data.lessons||!data.attendance)return;
+  const [from,to]=bounds(),teachers=teacherNames();
+  if(!teachers.has(person))person="";
+  const {rows,unknown}=opsRows(data.classes.filter(c=>!person||person===key(c)),data.holidays,data.lessons,data.attendance,from,to,Date.now());
+  const tally=k=>k==="all"?rows.length:k==="abs"?rows.reduce((a,x)=>a+x.absent.length,0):rows.filter(x=>x.status===k).length;
+  const pick=["all","done","missing","partial","open","abs",...(tally("review")||tab==="review"?["review"]:[])];
+  shown=rows.filter(x=>tab==="all"||tab===x.status||tab==="abs"&&x.absent.length);
+  const line=(x,i)=>`<div class="opline"><div><b>${esc(x.c.name)}</b> · ${esc(x.day)}<div class="muted">${esc(name(x.c))} · ${esc(x.tm)}</div>${tab==="abs"?esc(x.absent.map(d=>d.studentName||data.students?.find(y=>y.id===d.sid)?.name||d.sid).join(", ")):""}</div><span class="opmark ${x.status}">${words[x.status]} · ${x.count}/${x.total}</span>${!mine||tEdit(u,"lessons")?btn("register",i,t("open")):""}</div>`;
+
+  report=table(rows);
+  let body=shown.slice(0,limit).map(line).join("")+more(shown.length);
+  if(tab==="team")body=`<div class="opscroll">${report}</div>${btn("pdf","yes","PDF · "+words.team)}`;
+  if(tab==="log")body=activity();
+  if(tab==="work")body=grading();
+  const focus=document.activeElement,keep=root.contains(focus)?[...focus.attributes].find(a=>a.name.startsWith("data-")):null;
+  root.innerHTML=`<div class="ophead"><h2>${heading}</h2><div class="opgroup">${times.map(([k,v])=>btn("period",k,v,k===period)).join("")}</div></div>
+  <div class="ophead"><small>${from===to?from:from+" – "+to}</small>${mine?"":`<select data-person="1" aria-label="${esc(t("teacher"))}"><option value="">${tr("All teachers","Tous les enseignants","جميع المعلمين")}</option>${[...teachers].map(([id,n])=>`<option value="${esc(id)}" ${person===id?"selected":""}>${esc(n)}</option>`).join("")}</select>`}</div>
+  <div class="optiles">${pick.map(k=>`<button data-tab="${k}" class="${k}" aria-pressed="${k===tab}"><b>${tally(k)}</b>${words[k]}</button>`).join("")}</div>
+  <div class="opgroup">${["team",...(tSee(u,"homework")?["work"]:[]),...(!mine?["log"]:[])].map(k=>btn("tab",k,words[k],k===tab)).join("")}</div>
+  <div class="opbody">${body||none}</div><small>${help}</small>${unknown.length?`<p>${tr("Check schedule","Horaire à vérifier","تحقّق من الجدول")} · ${unknown.map(c=>esc(c.name)).join(", ")}</p>`:""}`;
+  if(keep)[...root.querySelectorAll("["+keep.name+"]")].find(e=>e.getAttribute(keep.name)===keep.value)?.focus({preventScroll:true})
+ }
+ function activity(){
+  const labels={students:t("students"),lessons:t("lessonReg"),attendance:t("attendanceLog"),homework:t("homework"),workAnswers:t("workReview"),classes:t("classes"),listening:testLabel(),trackers:t("tracker"),scores:t("marks")};
+  const verbs={add:tr("Added","Ajout","إضافة"),set:tr("Saved","Enregistré","حفظ"),update:tr("Updated","Modification","تعديل"),del:tr("Deleted","Suppression","حذف"),issue:tr("Shahada issued","Shahada délivrée","إصدار الشهادة")};
+  const note=tr("Latest 100 staff saves across the academy since tracking started. Date and teacher filters do not apply.","100 dernières actions de l’équipe depuis l’activation, hors filtres.","آخر ١٠٠ عملية حفظ للموظفين منذ التفعيل، دون تصفية.");
+  return `<small>${note}</small>`+(events===false?unavailable:!events?"…":events.slice(0,limit).map(x=>`<div class="opline"><div><b>${esc(data.people?.find(y=>y.id===x.actor)?.name||x.actor)}</b> · ${esc(verbs[x.action])} · ${esc(labels[x.area])}<div class="muted">${esc(new Date(x.at).toLocaleString(lang))}</div><small dir="ltr">${esc(x.target)}</small></div></div>`).join("")+more(events.length)||none)
+ }
+ function grading(){
+  if(work===false)return unavailable;
+  if(!work)return "…";
+  const list=work.filter(x=>!person||x.h.teacherUid===person);
+  return `<small>${tr("All dates · Pending submissions","Toutes dates · Copies en attente","جميع التواريخ · تسليمات بانتظار التصحيح")} · ${list.reduce((n,x)=>n+x.n,0)}</small>`+(list.slice(0,limit).map(x=>`<div class="opline"><div><b>${esc(x.h.title)}</b> · ${esc(x.h.className)}<div class="muted">${words.work} · ${x.n}</div></div><button data-work="review" data-id="${esc(x.h.id)}">${t("workReview")}</button></div>`).join("")+more(list.length)||none)
+ }
+ let workSeq=0;
+ async function loadWork(){
+  const token=++workSeq;work=null;
+  try{
+   api.clearCache?.();
+   const hw=(await api.list("homework",mine?["teacherUid","==",uid]:null)).filter(h=>h.work&&(!mine||data.classes.some(c=>c.id===h.classId)));
+   const replies=mine?(await Promise.all([...new Set(hw.map(h=>h.classId))].map(cid=>api.list("workAnswers",[["teacherUid","==",uid],["classId","==",cid]])))).flat():hw.length?await api.list("workAnswers"):[];
+   if(token!==workSeq||!alive())return;
+   work=hw.map(h=>({h,n:replies.filter(a=>a.workId===h.id&&a.mark==null&&h.studentIds?.includes(a.sid)).length})).filter(x=>x.n)
+  }catch{if(token===workSeq)work=false}
+  paint()
+ }
+ function logs(){
+  if(mine||logOff)return;
+  api.list("users").then(p=>{data.people=p.map(x=>({id:x.id,name:x.name}));paint()}).catch(()=>{});
+  logOff=api.watch("staffActivity",100,x=>{events=x;paint()},()=>{events=false;paint()})
+ }
+ root.addEventListener("graded",()=>{if(tab==="work"&&alive())loadWork()});
+ root.onchange=e=>{if(e.target.matches("[data-person]")){person=e.target.value;limit=6;paint()}};
+ root.onclick=e=>{
+  const b=e.target.closest("button");if(!b||!alive())return;
+  const a=b.dataset;
+  if(a.work)return;
+  if(a.pdf){printDoc(title(),report+`<p>${esc(help)}</p>`);return}
+  if(a.register!=null){
+   const x=shown[+a.register];if(!x)return;
+   if(!mine)return ACT.openLesson(x.c.id+"|"+x.day);
+   if(tEdit(u,"lessons")){LS.cid=x.c.id;LS.date=x.day;view="lessonReg";api.clearCache?.();render();window.scrollTo(0,0)}
+   return
+  }
+  if(a.expand)limit=Infinity;
+  else{limit=6;if(a.period){period=a.period;tab="all";subscribe();return}if(a.tab){tab=a.tab;if(tab==="log")logs();if(tab==="work")loadWork()}}
+  paint()
+ };
+ let periodOff=[];
+ function subscribe(){
+  const gen=++seq;periodOff.forEach(f=>f());periodOff=[];
+  const [from,to]=bounds();
+  for(const col of ["lessons","attendance"]){delete data[col];errors.delete(col)}
+  root.setAttribute("aria-busy","true");root.innerHTML=`<b>${heading}</b> …`;
+  const q=mine?["teacherUid","==",uid]:[["date",">=",from],["date","<=",to]];
+  for(const col of ["lessons","attendance"]){
+   periodOff.push(api.watchCol(col,q,rows=>{
+    if(gen!==seq||!alive())return;
+    data[col]=rows.filter(x=>x.date>=from&&x.date<=to);
+    if(data.lessons&&data.attendance)root.removeAttribute("aria-busy");
+    api.clearCache?.();paint()
+   },()=>{if(gen===seq){errors.add(col);root.removeAttribute("aria-busy");paint()}}))
+  }
+ }
+ opsOff=()=>{active=false;seq++;off.forEach(f=>f());periodOff.forEach(f=>f());logOff?.();clearInterval(timer)};
+ const timer=setInterval(()=>{if(!alive()||document.hidden)return;if(today!==isoDate()){today=isoDate();subscribe()}else if(tab!=="log"&&tab!=="work"&&!root.contains(document.activeElement))paint()},60000);
+ for(const col of ["classes","holidays","students"]){
+  const q=!mine||col==="holidays"?null:col==="classes"?["teacherUid","==",uid]:["teacherUids","array-contains",uid];
+  off.push(api.watchCol(col,q,rows=>{data[col]=rows;paint()},()=>{errors.add(col);paint()}))
+ }
+ subscribe()
+}
 // lessons taught per teacher per month (from the lesson register)
 let HRS_M="";
 ACT.hours=async()=>{if(!HRS_M)HRS_M=ym();const [y,mo]=HRS_M.split("-").map(Number);const nx=new Date(y,mo,1),next=nx.getFullYear()+"-"+String(nx.getMonth()+1).padStart(2,"0");
@@ -2090,7 +2282,7 @@ async function workReview(id){
  r.insertAdjacentHTML("beforeend",workAnswers(w,a.answers,true)+'<p>'+wx("Multiple-choice points","Points QCM","درجات الاختيار")+' · '+auto+' / '+w.questions.reduce((n,q)=>n+(q.choices.length?Number(q.points):0),0)+'</p>');
  if(!edit){r.insertAdjacentHTML("beforeend",'<p>'+esc(a.feedback)+'</p>');return}
  const f=document.createElement("form");r.append(f);f.innerHTML='<label>'+wx("Final mark","Note finale","الدرجة النهائية")+' / '+Number(w.total)+'<input type="number" required min="0" max="'+Number(w.total)+'" step="0.5" value="'+(a.mark!=null?Number(a.mark):(written?"":auto))+'"></label><label>'+wx("Feedback","Commentaire","التعليق")+'<textarea dir="auto" maxlength="2000">'+esc(a.feedback)+'</textarea></label><button class="btn p">'+wx("Release result","Publier la note","نشر النتيجة")+'</button><p role="status"></p>';
- f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector("button"),msg=f.querySelector("p");b.disabled=true;try{const mark=+f.querySelector("input").value;await api.update("workAnswers",a.id,{mark,feedback:f.querySelector("textarea").value});a.mark=mark;stats.innerHTML=formStats(all,w);r.querySelector("span").textContent=mark+" / "+Number(w.total);msg.textContent="✓ "+t("saved")}catch(x){msg.textContent=x.message}finally{b.disabled=false}}
+ f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector("button"),msg=f.querySelector("p");b.disabled=true;try{const mark=+f.querySelector("input").value;await api.update("workAnswers",a.id,{mark,feedback:f.querySelector("textarea").value});a.mark=mark;document.getElementById("ops")?.dispatchEvent(new Event("graded"));stats.innerHTML=formStats(all,w);r.querySelector("span").textContent=mark+" / "+Number(w.total);msg.textContent="✓ "+t("saved")}catch(x){msg.textContent=x.message}finally{b.disabled=false}}
  })
 }
 function workLaunch(){return '<div class="row" style="margin:12px 0;gap:8px;flex-wrap:wrap"><button class="btn p" data-work="quiz">＋ '+t("workQuiz")+'</button><button class="btn l" data-work="task">＋ '+t("workTask")+'</button></div>'}

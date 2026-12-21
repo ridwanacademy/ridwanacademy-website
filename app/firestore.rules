@@ -73,6 +73,16 @@ service cloud.firestore {
         && request.resource.data.get('schedule', '') is string && request.resource.data.get('schedule', '').size() <= 200
         && request.resource.data.get('days', []) is list && request.resource.data.get('days', []).size() <= 7);
     }
+    match /staffActivity/{event} {
+      allow read: if canSee('students');
+      allow create: if (isStaff() || isTeacher())
+        && request.resource.data.keys().hasOnly(['at','actor','area','target','action'])
+        && request.resource.data.actor == request.auth.uid
+        && request.resource.data.at == request.time
+        && request.resource.data.area in ['students','classes','lessons','attendance','homework','workAnswers','listening','trackers','scores']
+        && request.resource.data.action in ['add','set','update','del','issue']
+        && request.resource.data.target is string && request.resource.data.target.size() <= 1500;
+    }
     match /attendance/{id} {         // whole-halaqa register: staff and the halaqa's teacher only (families see attendance in /lessons)
       allow read: if canSee('students') || (isTeacher() && resource.data.teacherUid == request.auth.uid);
       allow create, update: if can('students') || (isTeacher() && tEdit('lessons') && request.resource.data.teacherUid == request.auth.uid
