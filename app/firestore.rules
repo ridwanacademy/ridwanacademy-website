@@ -138,7 +138,7 @@ service cloud.firestore {
     }
     function listeningCert(code,d) {
       let a = get(/databases/$(db)/documents/listening/$(d.listeningId)).data;
-      return code == 'RA-L-' + d.listeningId && d.code == code && isTeacher()
+      return code == 'RA-L-' + d.listeningId && d.code == code && (isTeacher() || isAdmin())
         && a.examiner == request.auth.uid && a.state == 'scheduled'
         && getAfter(/databases/$(db)/documents/listening/$(d.listeningId)).data.state == 'passed'
         && d.studentId == a.sid && d.studentName == a.studentName && d.title == a.title
@@ -269,7 +269,7 @@ service cloud.firestore {
         return (canSee('students') || (isTeacher() && c.teacherUid == request.auth.uid))
           && d.sid in c.studentIds && d.studentName == s.name && d.className == c.name
           && d.studentEmail != '' && d.studentEmail == s.studentEmail.lower()
-          && e.role in ['teacher','principal'] && d.examinerName == e.name
+          && e.role in ['teacher','principal','admin'] && d.examinerName == e.name
           && d.kind in ['juz','book','level','semester','other']
           && (d.kind != 'juz' || (d.juz is int && d.juz >= 1 && d.juz <= 30))
           && d.title.size() > 0 && shortStr(d,'title',120) && shortStr(d,'titleAr',120)
@@ -277,7 +277,7 @@ service cloud.firestore {
       }
       function change(d, old) {
         let keys = d.diff(old).affectedKeys();
-        let assigned = isTeacher() && old.examiner == request.auth.uid;
+        let assigned = (isTeacher() || isAdmin()) && old.examiner == request.auth.uid;
         let manager = canSee('students') || (isTeacher() && old.by == request.auth.uid && ownClass(old));
         return old.state in ['scheduled','practice'] && (
           ((manager || assigned) && keys.hasOnly(['state','at']) && d.state == 'scheduled'
