@@ -90,6 +90,36 @@ service cloud.firestore {
       allow create: if can('students') || (isTeacher() && tEdit('notes') && request.resource.data.teacherUid == request.auth.uid);
       allow update, delete: if can('students') || (isTeacher() && tEdit('notes') && resource.data.teacherUid == request.auth.uid);
     }
+    // Individual quiz and assignment attempts. Keys stay in staff-only homework.
+    match /workAnswers/{attempt} {
+      function ownWork(a) {
+        return hasUser() && me().role == 'student' && a.uid == request.auth.uid;
+      }
+      function workTeacher(a) {
+        return isTeacher() && tSee('homework') && a.teacherUid == request.auth.uid
+          && get(/databases/$(db)/documents/classes/$(a.classId)).data.teacherUid == request.auth.uid;
+      }
+      function assigned(a) {
+        let h = get(/databases/$(db)/documents/homework/$(a.workId)).data;
+        let c = get(/databases/$(db)/documents/classes/$(a.classId)).data;
+        return h.classId == a.classId && h.teacherUid == a.teacherUid && c.teacherUid == a.teacherUid
+          && a.sid in h.studentIds && a.sid in c.studentIds
+          && get(/databases/$(db)/documents/students/$(a.sid)).data.studentEmail == myEmail()
+          && request.time.toMillis() < h.work.deadline
+          && a.answers.size() == h.work.questions.size();
+      }
+      allow read: if canSee('students') || ownWork(resource.data) || workTeacher(resource.data);
+      allow create: if ownWork(request.resource.data)
+        && request.resource.data.keys().hasOnly(['uid','sid','workId','classId','teacherUid','answers','submitted'])
+        && attempt == request.resource.data.workId + '_' + request.resource.data.sid
+        && request.resource.data.answers is list && request.resource.data.answers.size() <= 30
+        && request.resource.data.submitted == request.time && assigned(request.resource.data);
+      allow update: if (isAdmin() || (workTeacher(resource.data) && tEdit('homework')))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mark','feedback'])
+        && request.resource.data.feedback is string && request.resource.data.feedback.size() <= 2000
+        && request.resource.data.mark is number && request.resource.data.mark >= 0
+        && request.resource.data.mark <= get(/databases/$(db)/documents/homework/$(resource.data.workId)).data.work.total;
+    }
     match /homework/{id} {           // families read their own copy in /pub
       allow read: if canSee('students') || (isTeacher() && resource.data.teacherUid == request.auth.uid);
       allow create: if can('students') || (isTeacher() && tEdit('homework') && request.resource.data.teacherUid == request.auth.uid
