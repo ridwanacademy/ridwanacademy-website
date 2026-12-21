@@ -186,6 +186,22 @@ textarea{min-height:90px;resize:vertical}
 @media print{.top,nav,.tabs,.btn{display:none!important}}
 /* older browsers (e.g. older Samsung Internet) without light-dark(): use the light colours */
 @supports not (color:light-dark(#000,#fff)){:root{--bg:#faf6ec;--bg2:#f2ebd9;--card:#fff;--ink:#16261d;--soft:#5a6a60;--line:#e6dcc3;--gold2:#9c7520}}
+
+/* The form editor uses light cards even when the device uses dark mode. */
+.workStudio .mbox{color-scheme:light;--bg:#fff;--card:#fff;--ink:#153629;--soft:#455f52;--line:#829c90;--bad:#9d271c}
+.workStudio .mbox :is(select,option,.opts input:not([type=radio]),.btn.l),
+.btn[data-work],.workAnswers label:has(input[type=radio]){
+ background:#0f4d32;color:#fff;-webkit-text-fill-color:#fff;border-color:#0f4d32
+}
+.workStudio .opts input:not([type=radio])::placeholder{color:#e0f2e8;-webkit-text-fill-color:#e0f2e8;opacity:1}
+.workStudio :is(select,option){color-scheme:dark}
+.workStudio .opts input:not([type=radio]){caret-color:white}
+.workStudio .mbox :is(input,select,textarea,button):focus-visible,.btn[data-work]:focus-visible,.workAnswers label:focus-within{outline:3px solid #d79c22;outline-offset:2px}
+.workAnswers label:has(input[type=radio]){display:flex;align-items:center;gap:12px;min-height:46px;margin:8px 0;padding:10px 14px;border-radius:10px;cursor:pointer;overflow-wrap:anywhere}
+.workAnswers label:has(input:checked){background:#083320;box-shadow:inset 0 0 0 3px #e5b75d}
+.workAnswers input[type=radio],.workStudio input:is([type=radio],[type=checkbox]){flex:none;width:20px;height:20px;min-height:0;margin:0;padding:0;accent-color:#e5b75d}
+.workStudio input:is([type=radio],[type=checkbox]){accent-color:#0f4d32}
+@media(forced-colors:active){.workStudio .mbox :is(select,option,.opts input,.btn.l),.btn[data-work],.workAnswers label{-webkit-text-fill-color:currentColor!important}}
 </style>
 </head>
 <body>
@@ -292,7 +308,7 @@ Object.assign(I.ar,{"an_web": "الجميع + الموقع العام", "an_webO
  "pc_btn":"بطاقة التقدّم","pc_title":"بطاقة تقدّم الطالب","pc_week":"آخر ٧ أيام","pc_month":"هذا الشهر","pc_png":"حفظ كصورة (PNG)","pc_ayahs":"الآيات","pc_latest":"آخر درس","pc_quran":"حفظ القرآن الكريم","pc_done":"تم حفظ الصورة"});
 const t=k=>I[lang][k]??I.en[k]??k;
 // ---- new-version check: an old saved copy offers a one-tap update ----
-const BUILD="20261221.4";
+const BUILD="20261221.5";
 const platformHome="https://ridwanacademy-website.pages.dev/app/";
 const fixedRelease=/^[a-f0-9]{8}\.ridwanacademy-website\.pages\.dev$/i.test(location.hostname);
 const upText=(en,fr,ar)=>lang==="ar"?ar:lang==="fr"?fr:en;
@@ -1890,7 +1906,7 @@ const desc=document.createElement("textarea");desc.rows=2;desc.dir="auto";desc.m
 function workFields(w){
  return '<p style="white-space:pre-wrap" dir="auto">'+esc(w.description)+'</p>'+w.questions.map((q,i)=>{
  const required=q.required!==false?"required":"",attr=' name="a'+i+'" '+required;
- return '<fieldset style="margin:16px 0;border:1px solid #9ab9aa;border-radius:14px;padding:14px;min-width:0"><legend dir="auto">'+(i+1)+'. '+esc(q.text)+' ('+Number(q.points)+')'+(required?' *':'')+'</legend>'+(q.choices.length?q.choices.map((v,j)=>'<label dir="auto" style="display:flex;align-items:center;gap:10px;padding:8px"><input style="width:auto;margin:0" type="radio" '+attr+' value="'+j+'">'+esc(v)+'</label>').join("")+(required?"":'<label><input style="width:auto" type="radio" '+attr+' value=""> — </label>'):q.type===2?'<input dir="auto" maxlength="300" '+attr+'>':'<textarea rows="4" maxlength="3000" dir="auto" '+attr+'></textarea>')+'</fieldset>'}).join("")
+ return '<fieldset class="workAnswers" style="margin:16px 0;border:1px solid #9ab9aa;border-radius:14px;padding:14px;min-width:0"><legend dir="auto">'+(i+1)+'. '+esc(q.text)+' ('+Number(q.points)+')'+(required?' *':'')+'</legend>'+(q.choices.length?q.choices.map((v,j)=>'<label dir="auto"><input type="radio" '+attr+' value="'+j+'">'+esc(v)+'</label>').join("")+(required?"":'<label><input type="radio" '+attr+' value=""> — </label>'):q.type===2?'<input dir="auto" maxlength="300" '+attr+'>':'<textarea rows="4" maxlength="3000" dir="auto" '+attr+'></textarea>')+'</fieldset>'}).join("")
 }
 function formStats(all,w){
  const n=all.length,graded=all.filter(a=>a.mark!=null),mean=graded.length?(graded.reduce((total,a)=>total+a.mark,0)/graded.length).toFixed(1)+" / "+Number(w.total):"—";
