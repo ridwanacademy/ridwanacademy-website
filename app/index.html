@@ -290,7 +290,7 @@ Object.assign(I.ar,{"an_web": "الجميع + الموقع العام", "an_webO
  "pc_btn":"بطاقة التقدّم","pc_title":"بطاقة تقدّم الطالب","pc_week":"آخر ٧ أيام","pc_month":"هذا الشهر","pc_png":"حفظ كصورة (PNG)","pc_ayahs":"الآيات","pc_latest":"آخر درس","pc_quran":"حفظ القرآن الكريم","pc_done":"تم حفظ الصورة"});
 const t=k=>I[lang][k]??I.en[k]??k;
 // ---- new-version check: an old saved copy offers a one-tap update ----
-const BUILD="202612200420";
+const BUILD="202612211420";
 let UPD_AT=0;function checkUpdate(){if(Date.now()-UPD_AT<12e4)return;UPD_AT=Date.now();fetch("/app/?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(h=>{const m=h.match(/BUILD\s*=\s*"([^"]+)"/);if(m&&m[1]!==BUILD){let tried="";try{tried=sessionStorage.getItem("ra-upd")||""}catch(e){}
   if(tried!==m[1]&&!updBusy()){try{sessionStorage.setItem("ra-upd",m[1])}catch(e){}updNow();return}   // nobody is typing: update by itself
   if(!document.getElementById("updBar")){const b=document.createElement("button");b.id="updBar";b.className="updbar";b.textContent="🔄 "+t("upd_ready");b.onclick=()=>{b.textContent="⏳";updNow()};document.body.appendChild(b)}}}).catch(()=>{})}
@@ -511,6 +511,7 @@ function stopLive(){if(LIVE_UNSUB){try{LIVE_UNSUB()}catch(e){}LIVE_UNSUB=null}}
 const syncClock=()=>new Date(LAST_SYNC).toLocaleTimeString(lang==="ar"?"ar":lang,{hour:"2-digit",minute:"2-digit"});
 // ============ shell ============
 async function render(){
+ if(auth.user()&&(LS.dirty.size||LS.flushing)&&!await lsFlush())return;
  document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
  stopChat();stopLive();const u=auth.user();document.body.classList.toggle("ro",isRO(u,view));if(!u){loginView();return}
  if(NEXT==="library"){NEXT="";history.replaceState(null,"",location.pathname);location.replace("/library/");return}
@@ -525,7 +526,7 @@ async function render(){
  <nav class="tabs">${(([pri,rest])=>pri.map(([k,i])=>`<button data-v="${k}" ${k===view?'aria-current="page"':""}><span class="ic">${i}</span>${t(k)}</button>`).join("")+(rest.length?`<button id="moreBtn" ${rest.some(n=>n[0]===view)?'aria-current="page"':""}><span class="ic">${(rest.find(n=>n[0]===view)||[])[1]||"☰"}</span>${rest.some(n=>n[0]===view)?t(view):t("more")}</button>`:""))(splitNav(nav))}</nav>`;
  document.getElementById("moreBtn")?.addEventListener("click",()=>{const o=document.querySelector(".msheet");if(o)o.remove();else moreSheet()});
  document.getElementById("out").onclick=async()=>{await auth.signOut();render()};
- const rfB=document.getElementById("refBtn");if(rfB)rfB.onclick=async()=>{rfB.disabled=true;rfB.innerHTML='<span class="spin">🔄</span>';try{if(LS.dirty.size)await lsFlush();if(TR.timer)await saveTracker()}catch(e){}api.clearCache&&api.clearCache();HOL=null;MKS=null;LS.trk={};LS.grd={};LAST_SYNC=Date.now();await render();toast("🔄 "+t("rf_done"))};
+ const rfB=document.getElementById("refBtn");if(rfB)rfB.onclick=async()=>{rfB.disabled=true;rfB.innerHTML='<span class="spin">🔄</span>';try{if((LS.dirty.size||LS.flushing)&&!await lsFlush()){rfB.disabled=false;rfB.textContent="↻";return}if(TR.timer)await saveTracker()}catch(e){}api.clearCache&&api.clearCache();HOL=null;MKS=null;LS.trk={};LS.grd={};LAST_SYNC=Date.now();await render();toast("🔄 "+t("rf_done"))};
  const gsB=document.getElementById("gsBtn");if(gsB)gsB.onclick=()=>gSearch(u);
  if(window._q){const qv=window._q;window._q="";setTimeout(()=>{const qi=document.getElementById("q");if(qi){qi.value=qv;applySearch()}},400)}
  const pwB=document.getElementById("pwBtn");if(pwB)pwB.onclick=()=>{const m=info("🔑 "+t("pw_change"),`<label>${t("pw_old")}<input id="pwO" type="password" autocomplete="current-password" dir="ltr"></label><label>${t("pw_new")}<input id="pwN" type="password" autocomplete="new-password" dir="ltr" minlength="8"></label><label>${t("pw_new2")}<input id="pwN2" type="password" autocomplete="new-password" dir="ltr"></label><p class="muted" style="font-size:13px">${t("pw_rule")}</p><div class="err" id="pwErr" role="alert"></div>`,`<button type="button" class="btn p" id="pwGo">${t("save")}</button>`);
@@ -629,11 +630,19 @@ const VIEWS={
  async noms(u){return nomsView(u)},
  async hof(u){return hofView(u)},
  // ---- parent
- async children(u){await loadHol();SEEN_HOME=getSeen("home");setTimeout(()=>setSeen("home"),3000);const em=u.email.toLowerCase();const trs=await api.list("trackers",["parentEmails","array-contains",em]);const [st,cl,at,no,hw,ce,fe]=await Promise.all([u.role==="student"?api.list("students",["studentEmail","==",em]):api.list("students",["parentEmails","array-contains",em]),api.list("pub",["parentEmails","array-contains",em]).catch(()=>[]),Promise.resolve([]),api.list("notes",["parentEmails","array-contains",em]),Promise.resolve([]),api.list("certificates",["parentEmails","array-contains",em]),u.role==="student"?Promise.resolve([]):api.list("fees",["parentEmails","array-contains",em])]);let LSN=[];try{LSN=await api.list("lessons",["parentEmails","array-contains",em])}catch(e){}
+ async children(u){await loadHol();SEEN_HOME=getSeen("home");setTimeout(()=>setSeen("home"),3000);const em=u.email.toLowerCase();
+ const failed=new Set(),initial={};
+ const read=async col=>{try{const rows=await api.list(col,["parentEmails","array-contains",em]);initial[col]=rows;return rows}catch(e){failed.add(col);return []}};
+ const [st,trs,published,no,ce,fe,LSN]=await Promise.all([u.role==="student"?learnerProfiles(em):read("students"),read("trackers"),read("pub"),read("notes"),read("certificates"),u.role==="student"?[]:read("fees"),read("lessons")]);
+ let cl=published;
+ if(u.role==="student"){try{cl=await ownClassCopies(em,st,published)}catch{failed.add("pub")}}
+ const at=[],hw=[];
+ const labels={trackers:t("tracker"),pub:t("homework")+" / "+t("classes"),notes:t("lastNotes"),certificates:t("certs"),fees:t("fees"),lessons:t("lx_recent"),students:t("children")};
+ const warn=failed.size?'<div role="alert" class="err">'+learnerText("Could not load","Chargement impossible","تعذر تحميل")+' · '+[...failed].map(k=>esc(labels[k])).join(" · ")+'</div>':"";
   const TC={};for(const s0 of st)TC[s0.id]=await parentTrackerCards(s0.id,trs);
   const FM={};for(const s0 of st){try{const f=await famMonthly(u,s0.id,LSN);const cur=f.per.find(x=>x.r.tot!=null||x.r.pts);if(cur)FM[s0.id]=cur}catch(e){}}
-  const isStu=u.role==="student";
-  return head(`${t("welcome")}, ${esc(u.name.split(" ")[0])}`,isStu?t("myLearning"):t("children"))+(st.map(s=>{const myc=cl.filter(p=>p.kind==="class"&&p.sid===s.id).map(p=>({id:p.classId,...p.data}));const recs=LSN.filter(x=>x.sid===s.id&&attCounted(x.att)).map(x=>x.att);const rate=recs.length?Math.round(100*recs.filter(attended).length/recs.length):null;
+  const isStu=u.role==="student";watchLearning(u,em,initial);
+  return warn+head(`${t("welcome")}, ${esc(u.name.split(" ")[0])}`,isStu?t("myLearning"):t("children"))+(st.map(s=>{const myc=cl.filter(p=>p.kind==="class"&&p.sid===s.id).map(p=>({id:p.classId,...p.data}));const recs=LSN.filter(x=>x.sid===s.id&&attCounted(x.att)).map(x=>x.att);const rate=recs.length?Math.round(100*recs.filter(attended).length/recs.length):null;
    return `<div class="sec"><h2>🧒 ${esc(s.name)} <span class="muted" style="font-size:14px;font-weight:400">· ${esc(s.programs||"")}</span></h2><div class="grid">
    ${famLights(LSN.filter(x=>x.sid===s.id),FM[s.id])}
    ${nextCard(myc,LSN.filter(x=>x.sid===s.id))}
@@ -774,7 +783,7 @@ function grSummary(G,cur){const c={ex:0,vg:0,gd:0,nr:0};Object.values(G||{}).for
  return `<div class="row" style="gap:6px;margin:6px 0">${["ex","vg","gd","nr"].filter(k=>c[k]).map(k=>`<span class="gtag ${GR_C[k]}">${esc(t("gr_"+k))}: ${c[k]}</span>`).join("")}</div>${weak.length?`<div class="muted" style="font-size:13px">🔁 ${t("gr_weak")}: ${esc(weak.slice(0,8).join("، "))}${weak.length>8?" …":""}</div>`:""}`}
 async function trackerView(u,readOnly){
  const em=u.email.toLowerCase();
- let st=can(u,"tracker")?await api.list("students"):u.role==="teacher"?await api.list("students",["teacherUids","array-contains",u.uid]):u.role==="student"?await api.list("students",["studentEmail","==",em]):await api.list("students",["parentEmails","array-contains",em]);
+ let st=can(u,"tracker")?await api.list("students"):u.role==="teacher"?await api.list("students",["teacherUids","array-contains",u.uid]):u.role==="student"?await learnerProfiles(em):await api.list("students",["parentEmails","array-contains",em]);
  if(!st.length)return head(t("tracker"))+`<p class="empty">${t("none")}</p>`;
  if(!st.some(s=>s.id===TR.sid))TR.sid=st[0].id;
  const s=st.find(x=>x.id===TR.sid);TR.student=s;
@@ -803,7 +812,7 @@ const dayKey=d=>DAYS[(new Date(d+"T12:00:00").getDay()+6)%7];
 const LS={cid:null,date:null,recs:{},hist:[],stu:{},cls:null,dirty:new Set(),t:null,note:"",flushing:null};
 const LSS={cid:null,per:"month",sid:null};
 async function lsClasses(u,own){const cl=(u.role==="teacher"||(own&&u.role==="principal"))?await api.list("classes",["teacherUid","==",u.uid]):await api.list("classes");return cl.sort((a,b)=>(b.teacherUid===u.uid)-(a.teacherUid===u.uid)||a.name.localeCompare(b.name,undefined,{numeric:true}))}
-async function lsHist(u,c){const w=u.role==="teacher"?[["classId","==",c.id],["teacherUid","==",u.uid]]:["classId","==",c.id];try{return (await api.list("lessons",w)).sort((a,b)=>a.date.localeCompare(b.date))}catch(e){return []}}
+async function lsHist(u,c){const w=u.role==="teacher"?[["classId","==",c.id],["teacherUid","==",u.uid]]:["classId","==",c.id];return (await api.list("lessons",w)).sort((a,b)=>a.date.localeCompare(b.date))}
 async function lsStudents(u,c){const st=u.role==="teacher"?await api.list("students",["teacherUids","array-contains",u.uid]):await api.list("students");return Object.fromEntries(st.filter(s=>(c.studentIds||[]).includes(s.id)).map(s=>[s.id,s]))}
 const surOpts=v=>`<option value="">${t("lx_surah")}</option>`+SURAH_LA.map((n,i)=>`<option value="${i+1}" ${+v===i+1?"selected":""}>${i+1} · ${esc(lang==="ar"?SURAH_AR[i]:n)}</option>`).join("");
 const rateOpts=v=>`<option value="">${t("lx_rating")}…</option>`+RATES.map(([k])=>`<option value="${k}" ${v===k?"selected":""}>${t("lx_r_"+k)}</option>`).join("");
@@ -857,13 +866,13 @@ async function lsTracker(s,r){const u=auth.user();
  else if(r.v&&r.v.s1&&r.v.r){const id=s.id+"_quran";const d=await api.get("trackers",id,true);if(d){const grades={...(d.grades||{})};const v1=+r.v.s1,v2=+(r.v.s2||r.v.s1);for(let x=Math.min(v1,v2);x<=Math.max(v1,v2);x++)grades[x]={g:r.v.r,d:isoDate()};const {id:_i,...rest}=d;await api.set("trackers",id,{...rest,grades,updated:isoDate(),updatedBy:u.name})}}
  if(r.q&&r.q.st){const id=s.id+"_qaidah";const d=await api.get("trackers",id,true);const items={...(d?.items||{})};const k=+r.q.st;for(let j=1;j<k;j++)items[j]="done";if(items[k]!=="done")items[k]="inprogress";
   await api.set("trackers",id,{studentId:s.id,studentName:s.name,curId:"qaidah",items,updated:isoDate(),updatedBy:u.name,teacherUids:s.teacherUids||[],parentEmails:viewers(s)})}}
-async function lsFlush(opts={}){clearTimeout(LS.t);if(LS.flushing){try{await LS.flushing}catch(e){}}
+async function lsFlush(opts={}){clearTimeout(LS.t);while(LS.flushing){try{await LS.flushing}catch(e){}}
  const run=(async()=>{const ids=new Set(LS.dirty);LS.dirty.clear();
   if(opts.all&&LS.cls){for(const sid of LS.cls.studentIds||[]){const r=LS.recs[sid];if(r&&(r.att||(r.n&&r.n.s1)||(r.v&&r.v.s1)||(r.q&&r.q.st)||r.c))ids.add(sid)}}
   const list=[...ids];if(!list.length||!LS.cls)return true;
   const u=auth.user(),c=LS.cls,date=LS.date,tu=c.teacherUid||u.uid;const el=()=>document.getElementById("lsave");
   setSyncBar("saving");
-  try{for(const sid of list){const s=LS.stu[sid],r=LS.recs[sid];if(!s||!r)continue;const id=`${c.id}_${date}_${sid}`;
+  try{for(const sid of list){const s=LS.stu[sid],r=LS.recs[sid];if(!s||!r)throw Error(t("none"));const id=`${c.id}_${date}_${sid}`;
     const doc={classId:c.id,className:c.name,date,sid,studentName:s.name,teacherUid:tu,teacherName:c.teacherName||u.name,parentEmails:viewers(s),att:r.att||"",n:r.n||{},v:r.v||{},q:r.q||{},c:r.c||"",note:LS.note||"",by:u.name};
     await api.set("lessons",id,doc);const i=LS.hist.findIndex(d=>d.id===id);if(i>=0)LS.hist[i]={...doc,id};else LS.hist.push({...doc,id});
     try{await lsTracker(s,r)}catch(e){console.warn("tracker",e)}}
@@ -884,8 +893,8 @@ async function lessonClick(b){const [a,x,k]=b.dataset.lx.split("|");
    if(L.length){s1=Math.max(...L);ay=1}else{const M=Object.keys(it).filter(k=>it[k]==="memorised"||it[k]==="strong").map(Number);if(M.length){s1=Math.min(...M)-1;ay=1}}}
   if(!s1){toast(t("lx_noEarlier"));return}if(s1<1||s1>114)return;
   const r=lsRec(x);r.n={...r.n,s1,a1:ay,s2:s1,a2:""};if(!r.att)r.att="P";lsMark(x);const card=b.closest(".lcard");card.outerHTML=lsCard(x);const inp=document.querySelector(`.lcard[data-sid="${x}"] [data-lf="${x}|n|a2"]`);if(inp)inp.focus();return}
- if(a==="day"){await lsFlush();api.clearCache&&api.clearCache();LS.date=addDay(LS.date,+x);render();return}
- if(a==="today"){await lsFlush();api.clearCache&&api.clearCache();LS.date=isoDate();render();return}
+ if(a==="day"){if(!await lsFlush()){const d=document.getElementById("ldate");if(d)d.value=LS.date;return}api.clearCache&&api.clearCache();LS.date=addDay(LS.date,+x);render();return}
+ if(a==="today"){if(!await lsFlush()){const d=document.getElementById("ldate");if(d)d.value=LS.date;return}api.clearCache&&api.clearCache();LS.date=isoDate();render();return}
  if(a==="copy"){const c=LS.cls;const lines=[`🕌 ${c.name} · ${LS.date}`,LS.note?`📝 ${LS.note}`:""].filter(Boolean);for(const sid of c.studentIds||[]){const s=LS.stu[sid],r=LS.recs[sid];if(!s||!r)continue;const d={...r,date:""};
    lines.push(`• ${s.name}: ${r.att?t("lx_att"+r.att):"–"}${r.n&&r.n.s1?" · 📖 "+rngTxt(r.n)+(r.n.r?" ("+t("lx_r_"+r.n.r)+")":""):""}${r.v&&r.v.s1?" · 🔁 "+rngTxt(r.v)+(r.v.r?" ("+t("lx_r_"+r.v.r)+")":""):""}${r.q&&r.q.st?" · 🔤 "+tx3(QAIDAH[r.q.st-1]):""}${r.c?" · "+r.c:""}`)}
   try{await navigator.clipboard.writeText(lines.join("\n"));toast(t("copied"))}catch(e){info(t("lx_copy"),`<textarea readonly style="width:100%;min-height:200px">${esc(lines.join("\n"))}</textarea>`)}return}
@@ -1480,7 +1489,7 @@ function apEdit(c,H){const cur=apAt(H,isoDate()),u=auth.user();
 async function progressView(u){const S=await mkSettings();if(!PG.month)PG.month=monthsBack(1)[0];const months=monthsBack(12);
  const msel=`<select id="pgM" style="width:auto">${months.map(m=>`<option value="${m}" ${m===PG.month?"selected":""}>${esc(monLabel(m))}</option>`).join("")}</select>`;
  const wire=(fn)=>setTimeout(()=>{const ms=document.getElementById("pgM");if(ms)ms.onchange=()=>{PG.month=ms.value;render()};const cs=document.getElementById("pgC");if(cs)cs.onchange=()=>{PG.cid=cs.value;render()};fn&&fn()},0);
- if(u.role==="parent"||u.role==="student"){const em=u.email.toLowerCase();const st=await (u.role==="student"?api.list("students",["studentEmail","==",em]):api.list("students",["parentEmails","array-contains",em]));let L=[];try{L=await api.list("lessons",["parentEmails","array-contains",em])}catch(e){}
+ if(u.role==="parent"||u.role==="student"){const em=u.email.toLowerCase();const st=await (u.role==="student"?learnerProfiles(em):api.list("students",["parentEmails","array-contains",em]));let L=[];try{L=await api.list("lessons",["parentEmails","array-contains",em])}catch(e){}
   const [sc,rw]=await Promise.all([api.list("scores",["parentEmails","array-contains",em]).catch(()=>[]),api.list("rewards",["parentEmails","array-contains",em]).catch(()=>[])]);const D={scores:sc,rewards:rw,lessons:L};
   const AP=await apLoad(L.map(d=>d.classId));const P={};st.forEach(s=>P[s.id]=pgStu(s.id,D,PG.month,S,AP));
   wire(()=>document.querySelectorAll("[data-pgpr]").forEach(b=>b.onclick=()=>{const s=st.find(x=>x.id===b.dataset.pgpr);pgOpen(s.name,PG.month,P[s.id],S)}));
@@ -1535,10 +1544,57 @@ const msgMax=u=>u.role==="admin"?1e9:(u.role==="teacher"||u.role==="principal")?
 function stopChat(){if(MS.unsub){try{MS.unsub()}catch(e){}MS.unsub=null}}
 const seenKey=k=>"ra-seen-"+(auth.user()?.uid||"")+"-"+k;const getSeen=k=>{try{return +(localStorage.getItem(seenKey(k))||0)}catch(e){return 0}};const setSeen=k=>{try{localStorage.setItem(seenKey(k),Date.now())}catch(e){}};
 const hhmm=ms=>{const d=new Date(ms),now=new Date();const tm=d.toLocaleTimeString(lang==="ar"?"ar":lang,{hour:"2-digit",minute:"2-digit"});return d.toDateString()===now.toDateString()?tm:d.toLocaleDateString(lang==="ar"?"ar":lang,{day:"numeric",month:"short"})+" "+tm};
+
+// The class roster is private. Resolve only the signed-in learner's own
+// published class copies, including when a list query is unavailable.
+const learnerText=(en,fr,ar)=>lang==="ar"?ar:lang==="fr"?fr:en;
+async function learnerProfiles(em){
+ let error;
+ try{const rows=await api.list("students",["studentEmail","==",em]);if(rows.length)return rows}catch(e){error=e}
+ const id=/^(\d{2}-\d{2}-\d{3})(?:\.r\d+)?@students\.ridwanacademy\.com$/.exec(em);
+ if(id){const row=await api.get("students","st_"+id[1],true);if(row&&row.studentEmail===em)return [row]}
+ if(error)throw error;return [];
+}
+async function ownClassCopies(em,profiles,rows){
+ const out=rows.slice();
+ await Promise.all(profiles.flatMap(s=>(s.classIds||[]).map(async cid=>{
+ if(typeof cid!=="string"||!cid||cid.includes("/")||out.some(x=>x.kind==="class"&&x.sid===s.id&&x.classId===cid))return;
+ const p=await api.get("pub","c_"+cid+"_"+s.id,true).catch(()=>null);
+ if(p&&p.sid===s.id&&p.classId===cid&&p.kind==="class"&&p.parentEmails?.includes(em))out.push(p);
+ })));return out;
+}
+async function studentClasses(em){
+ let rows=[],failed=false;
+ try{rows=await api.list("pub",["parentEmails","array-contains",em])}catch(e){failed=true}
+ const profiles=await learnerProfiles(em);
+ const data=await ownClassCopies(em,profiles,rows);
+ const classes=data.filter(p=>p.kind==="class"&&profiles.some(s=>s.id===p.sid&&(s.classIds||[]).includes(p.classId)));
+ if(!classes.length&&(failed||profiles.some(s=>s.classIds?.length)))throw Error(learnerText("Class messages could not load. Refresh or contact the academy.","Discussions indisponibles. Actualisez ou contactez l’académie.","تعذر تحميل رسائل الحلقة. حدّث الصفحة أو تواصل مع الأكاديمية."));
+ return classes;
+}
+function watchLearning(u,em,initial){
+ if(!api.watchCol||!["children","myLearning"].includes(view)||auth.user()?.uid!==u.uid)return;
+ stopLive();let timer,active=true;
+ const ids=rows=>JSON.stringify(rows.slice().sort((a,b)=>a.id.localeCompare(b.id)));
+ const main=document.getElementById("main");
+ const off=Object.entries(initial).map(([col,rows])=>{
+ const original=ids(rows);
+ return api.watchCol(col,["parentEmails","array-contains",em],latest=>{
+ if(!active||ids(latest)===original)return;
+ api.clearCache?.();clearTimeout(timer);timer=setTimeout(()=>{
+ if(!active||auth.user()?.uid!==u.uid||!main?.isConnected)return;
+ if(!document.querySelector(".modal,.msheet")&&!updBusy()&&document.visibilityState==="visible"){render();return}
+ if(!main.querySelector("[data-reload-family]")){
+ const b=document.createElement("button");b.className="btn p";b.dataset.reloadFamily="1";b.textContent=learnerText("Show new updates","Afficher les nouveautés","عرض التحديثات");b.onclick=()=>render();main.prepend(b)}
+ },600)
+ },()=>{if(active&&main?.isConnected&&!main.querySelector("[data-sync-warning]")){const el=document.createElement("p");el.dataset.syncWarning="1";el.textContent=learnerText("Live updates paused. Refresh to retry.","Actualisation interrompue. Réessayez.","توقفت التحديثات المباشرة. أعد تحميل الصفحة.");main.prepend(el)}})
+ });
+ LIVE_UNSUB=()=>{active=false;clearTimeout(timer);off.forEach(fn=>fn())};
+}
 async function myThreads(u){const em=u.email.toLowerCase();const T={cls:[],dms:[]};
  if(u.role==="admin"||u.role==="teacher"||u.role==="principal"){const cl=u.role==="admin"?await api.list("classes"):await api.list("classes",["teacherUid","==",u.uid]);
   T.cls=cl.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})).map(c=>({id:c.id,name:c.name,sub:c.teacherName||"",write:true,teacherUid:c.teacherUid||"",teacherName:c.teacherName||"",ids:c.studentIds||[],sids:[]}))}
- else{const pb=(await api.list("pub",["parentEmails","array-contains",em]).catch(()=>[])).filter(x=>x.kind==="class");const by={};
+ else{const pb=u.role==="student"?await studentClasses(em):(await api.list("pub",["parentEmails","array-contains",em])).filter(x=>x.kind==="class");const by={};
   for(const p of pb){const o=by[p.classId]||(by[p.classId]={id:p.classId,name:p.data?.name||"",sub:p.data?.teacherName||"",write:u.role==="student",teacherUid:p.teacherUid||"",teacherName:p.data?.teacherName||"",ids:[],sids:[]});o.sids.push(p.sid)}T.cls=Object.values(by)}
  try{T.dms=u.role==="admin"?await api.list("dms"):u.role==="parent"?await api.list("dms",["parentEmails","array-contains",em]):u.role==="student"?[]:await api.list("dms",["staffUid","==",u.uid])}catch(e){T.dms=[]}
  T.dms.sort((a,b)=>tsMs(b.lastAt)-tsMs(a.lastAt));MS.T=T;return T}
@@ -1578,7 +1634,7 @@ Object.assign(ACT,{
  untag:i=>{MS.tags.splice(+i,1);drawTags()},
  sendMsg:async(id,b)=>{const u=auth.user(),th=MS.th,ta=document.getElementById("mtext");if(!th||!ta)return;const text=ta.value.trim();if(!text)return;if(text.length>500){toast(t("msg_long"));return}
   const m={text,by:u.uid,byName:u.name,role:u.role,tags:MS.tags.filter(g=>text.includes("@"+g.n)).slice(0,10)};if(u.role==="student"&&(th.sids||[])[0])m.sid=th.sids[0];
-  b.disabled=true;try{await api.post(th.path,m,{dm:th.kind==="dm"?th.id:null,quota:u.role!=="admin",max:msgMax(u)});ta.value="";ta.dispatchEvent(new Event("input"));MS.tags=[];drawTags();quotaLine(u)}catch(e){toast(/limit|permission|insufficient/i.test(e.message||e.code||"")?t("msg_limit"):(e.message||String(e)))}finally{b.disabled=false}},
+  b.disabled=true;try{await api.post(th.path,m,{dm:th.kind==="dm"?th.id:null,quota:u.role!=="admin",max:msgMax(u)});ta.value="";ta.dispatchEvent(new Event("input"));MS.tags=[];drawTags();quotaLine(u)}catch(e){toast(/permission|insufficient/i.test(e.message||e.code||"")?learnerText("Message not sent. Please check class access with the academy.","Message non envoyé. Vérifiez votre accès avec l’académie.","لم تُرسل الرسالة. راجع صلاحية الحلقة مع الأكاديمية."):(e.message||String(e)))}finally{b.disabled=false}},
  delMsg:async id=>{if(!confirm(t("msg_delQ")))return;try{await api.del(MS.th.path,id)}catch(e){toast(e.message)}},
  newDm:async()=>{const u=auth.user(),em=u.email.toLowerCase();
   if(u.role==="parent"){const kids=await api.list("students",["parentEmails","array-contains",em]);if(!kids.length){toast(t("none"));return}
@@ -1602,7 +1658,7 @@ async function startDm(k,staffUid,staffName,staffRole){const id=k.id+"_"+staffUi
 // ============ events ============
 document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.lx){lessonClick(b);return}
- if(b.dataset.v&&LS.dirty.size)await lsFlush();
+ if((b.dataset.v||b.dataset.lang||b.dataset.att)&&(LS.dirty.size||LS.flushing)&&!await lsFlush())return;
  if(b.dataset.v&&TR.timer)await saveTracker();
  if(b.dataset.lang&&auth.user()){setLang(b.dataset.lang);return}
  if(b.dataset.trs)TR.sid=b.dataset.trs;
@@ -1624,7 +1680,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
 });
 document.addEventListener("input",e=>{if(e.target.dataset&&e.target.dataset.lf&&e.target.tagName!=="SELECT")lessonField(e);if(e.target.id==="lnote"){LS.note=e.target.value;Object.keys(LS.recs).forEach(lsMark)}});
 window.addEventListener("pagehide",()=>{if(LS.dirty.size)lsFlush();if(TR.timer)saveTracker()});
-document.addEventListener("change",async e=>{if(e.target.dataset&&e.target.dataset.lf&&e.target.tagName==="SELECT"){lessonField(e);return}if(e.target.id==="lcls"){await lsFlush();api.clearCache&&api.clearCache();LS.cid=e.target.value;render();return}if(e.target.id==="ldate"&&e.target.value){await lsFlush();api.clearCache&&api.clearCache();LS.date=e.target.value;render();return}if(e.target.id==="lscls"){api.clearCache&&api.clearCache();LSS.cid=e.target.value;LSS.sid=null;render();return}if(e.target.id==="lsper"){api.clearCache&&api.clearCache();LSS.per=e.target.value;render();return}if(e.target.id==="hwcls"){HW_CID=e.target.value;render();return}if(e.target.id==="fcls"){FEES.cid=e.target.value;render();return}if(e.target.id==="trs"){if(TR.timer)await saveTracker();TR.sid=e.target.value;render()}if(e.target.id==="attc"){window._attClass=e.target.value;render()}if(e.target.id==="attd"){window._attDate=e.target.value;render()}});
+document.addEventListener("change",async e=>{if(e.target.dataset&&e.target.dataset.lf&&e.target.tagName==="SELECT"){lessonField(e);return}if(e.target.id==="lcls"){if(!await lsFlush()){e.target.value=LS.cid;return}api.clearCache&&api.clearCache();LS.cid=e.target.value;render();return}if(e.target.id==="ldate"&&e.target.value){if(!await lsFlush()){const d=document.getElementById("ldate");if(d)d.value=LS.date;return}api.clearCache&&api.clearCache();LS.date=e.target.value;render();return}if(e.target.id==="lscls"){api.clearCache&&api.clearCache();LSS.cid=e.target.value;LSS.sid=null;render();return}if(e.target.id==="lsper"){api.clearCache&&api.clearCache();LSS.per=e.target.value;render();return}if(e.target.id==="hwcls"){HW_CID=e.target.value;render();return}if(e.target.id==="fcls"){FEES.cid=e.target.value;render();return}if(e.target.id==="trs"){if(TR.timer)await saveTracker();TR.sid=e.target.value;render()}if(e.target.id==="attc"){window._attClass=e.target.value;render()}if(e.target.id==="attd"){window._attDate=e.target.value;render()}});
 window.addEventListener("offline",()=>{if(view==="lessonReg")setSyncBar("offline")});
 window.addEventListener("online",()=>{if(view==="lessonReg"){if(LS.dirty.size)lsFlush();else setSyncBar("synced")}});
 
