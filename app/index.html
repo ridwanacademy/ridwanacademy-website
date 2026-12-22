@@ -229,6 +229,7 @@ textarea{min-height:90px;resize:vertical}
 .acMeters>div,.acCourse,.acPrivate{background:#fff;border:1px solid #d7e7da;border-radius:12px;padding:12px;font-size:14px}
 .acCourse,.acPrivate,.acInside .row{margin-top:10px}.acPrivate{border-inline-start:4px solid #b68132}.acPrivate p,.acPlan p{white-space:pre-wrap}
 .acAnalysis{margin-top:12px}.acStudent[hidden]{display:none}
+.p4links,.p4bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.p4links{justify-content:center;display:none}@media(max-width:960px){.p4links{display:flex}}.p4bar select{max-width:100%}.p4day:first-child{border-top:4px solid #148259}.p4day p,.p4set{border-top:1px solid #adcaba;padding-top:10px}.p4list{max-height:50vh;overflow:auto}.p4item{display:flex;align-items:center;gap:12px;cursor:pointer;padding:10px;overflow-wrap:anywhere}.p4item small{display:block}.p4item input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#126244}#p4feed button[aria-pressed=true]{background:#10583e;color:white}#p4feed .opline{overflow-wrap:anywhere;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -335,7 +336,7 @@ Object.assign(I.ar,{"an_web": "الجميع + الموقع العام", "an_webO
  "pc_btn":"بطاقة التقدّم","pc_title":"بطاقة تقدّم الطالب","pc_week":"آخر ٧ أيام","pc_month":"هذا الشهر","pc_png":"حفظ كصورة (PNG)","pc_ayahs":"الآيات","pc_latest":"آخر درس","pc_quran":"حفظ القرآن الكريم","pc_done":"تم حفظ الصورة"});
 const t=k=>I[lang][k]??I.en[k]??k;
 // ---- new-version check: an old saved copy offers a one-tap update ----
-const BUILD="20261222.1";
+const BUILD="20261222.2";
 const platformHome="https://ridwanacademy-website.pages.dev/app/";
 const fixedRelease=/^[a-f0-9]{8}\.ridwanacademy-website\.pages\.dev$/i.test(location.hostname);
 const upText=(en,fr,ar)=>lang==="ar"?ar:lang==="fr"?fr:en;
@@ -575,7 +576,8 @@ function moreSheet(){const u=auth.user();if(!u)return;const [,rest]=splitNav(nav
  m.innerHTML=`<div class="mpanel" role="dialog" aria-label="${esc(t("more"))}"><div class="mgrip"></div><div class="mgrid">${rest.map(([k,i])=>`<button data-v="${k}" ${k===view?'aria-current="page"':""}><span class="ic">${i}</span>${t(k)}</button>`).join("")}${isIdEmail(u.email)?"":`<button data-pw="1"><span class="ic">🔑</span>${t("pw_change")}</button>`}</div></div>`;
  m.addEventListener("click",e=>{if(e.target===m)m.remove();if(e.target.closest("[data-pw]")){m.remove();document.getElementById("pwBtn")?.click()}});document.body.appendChild(m);paintUnread()}
 const P_OPEN=["library"];   // pages every Principal has, whatever is ticked
-const navFor=u=>{let n=u.role==="principal"?NAV.admin.filter(([k])=>P_OPEN.includes(k)||can(u,permOf(k))):(NAV[u.role]||[]);if(u.role==="teacher")n=n.filter(([k])=>!T_NAV[k]||T_NAV[k](u));if(u.role==="principal")n=[n[0],["messages","💬"],...n.slice(1).filter(([k])=>k!=="noms"&&k!=="hof"),["noms","🏅"],["hof","🏆"]];if(u.role==="admin"||u.role==="principal")n=[...n,["reports","🗒️"]];if(u.teaches&&(u.role==="admin"||u.role==="principal"))n=[n[0],...TEACH_NAV,...n.slice(1)];if(u.role==="principal"&&u.teaches&&!n.some(x=>x[0]==="progress"))n.splice(n.findIndex(x=>x[0]==="reports"),0,["progress","📈"]);const seen=new Set();return n.filter(x=>!seen.has(x[0])&&seen.add(x[0]))};
+Object.assign(I.en,{centre:"Notifications",revisionWeek:"Revision planner"});Object.assign(I.fr,{centre:"Notifications",revisionWeek:"Révisions"});Object.assign(I.ar,{centre:"الإشعارات",revisionWeek:"خطة المراجعة"});
+const navFor=u=>{let n=u.role==="principal"?NAV.admin.filter(([k])=>P_OPEN.includes(k)||can(u,permOf(k))):(NAV[u.role]||[]);if(u.role==="teacher")n=n.filter(([k])=>!T_NAV[k]||T_NAV[k](u));if(u.role==="principal")n=[n[0],["messages","💬"],...n.slice(1).filter(([k])=>k!=="noms"&&k!=="hof"),["noms","🏅"],["hof","🏆"]];if(u.role==="admin"||u.role==="principal")n=[...n,["reports","🗒️"]];if(u.teaches&&(u.role==="admin"||u.role==="principal"))n=[n[0],...TEACH_NAV,...n.slice(1)];if(u.role==="principal"&&u.teaches&&!n.some(x=>x[0]==="progress"))n.splice(n.findIndex(x=>x[0]==="reports"),0,["progress","📈"]);n=[...n,["centre","🔔"]];if(["student","parent","admin"].includes(u.role)||u.role==="teacher"&&tSee(u,"tracker")&&tSee(u,"lessons")||u.role==="principal"&&(u.teaches||can(u,"students")&&can(u,"tracker")))n.push(["revisionWeek","🔁"]);const seen=new Set();return n.filter(x=>!seen.has(x[0])&&seen.add(x[0]))};
 const toast=m=>{const d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)};
 function setLang(l){lang=l;try{localStorage.setItem("ra-lang",l)}catch(e){}document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";render()}
 const langBtns=()=>`<div class="langs" role="group" aria-label="Language">${["en","fr","ar"].map(l=>`<button data-lang="${l}" aria-pressed="${l===lang}">${l==="ar"?"ع":l.toUpperCase()}</button>`).join("")}</div>`;
@@ -674,7 +676,7 @@ async function render(){
  if((u.role==="admin"||u.role==="principal")&&u.teaches===undefined){try{u.teaches=(await api.list("classes",["teacherUid","==",u.uid])).length>0}catch(e){u.teaches=false}}
  const nav=navFor(u);if(!view||!nav.some(n=>n[0]===view))view=nav[0][0];
  app.innerHTML=`<header class="top"><img src="../assets/logo-64.png" alt=""><div><b>${t("appName")}</b><small>${t("platform")}</small></div><span class="sp"></span><span id="instSlot">${installBtn()}</span>${langBtns()}<button class="out" id="refBtn" title="${esc(t("rf_btn"))}" aria-label="${esc(t("rf_btn"))}">🔄</button>${u.role!=="student"?`<button class="out" id="gsBtn" title="${esc(t("gs_title"))}" aria-label="${esc(t("gs_title"))}">🔍</button>`:""}${isIdEmail(u.email)?"":`<button class="out" id="pwBtn" title="${esc(t("pw_change"))}">🔑</button>`}<button class="out" id="out">${t("logout")}</button></header>
- ${versionLine()}<div id="testNotice" aria-live="polite"></div><div class="layout"><nav class="side"><div class="who"><b>${esc(u.name)}</b>${isIdEmail(u.email)?"ID "+esc(u.email.split("@")[0].split(".")[0]):esc(u.email)}<br><span class="role">${t(u.role)}</span></div>${nav.map(([k,i])=>`<button data-v="${k}" ${k===view?'aria-current="page"':""}><span>${i}</span>${t(k)}</button>`).join("")}</nav>
+ ${versionLine()}<div class="p4links">${nav.filter(([k])=>["centre","revisionWeek"].includes(k)).map(([k,i])=>`<button class="btn l s" data-v="${k}">${i} ${t(k)}</button>`).join("")}</div><div id="testNotice" aria-live="polite"></div><div class="layout"><nav class="side"><div class="who"><b>${esc(u.name)}</b>${isIdEmail(u.email)?"ID "+esc(u.email.split("@")[0].split(".")[0]):esc(u.email)}<br><span class="role">${t(u.role)}</span></div>${nav.map(([k,i])=>`<button data-v="${k}" ${k===view?'aria-current="page"':""}><span>${i}</span>${t(k)}</button>`).join("")}</nav>
  <main id="main"><div class="empty">…</div></main></div>
  <nav class="tabs">${(([pri,rest])=>pri.map(([k,i])=>`<button data-v="${k}" ${k===view?'aria-current="page"':""}><span class="ic">${i}</span>${t(k)}</button>`).join("")+(rest.length?`<button id="moreBtn" ${rest.some(n=>n[0]===view)?'aria-current="page"':""}><span class="ic">${(rest.find(n=>n[0]===view)||[])[1]||"☰"}</span>${rest.some(n=>n[0]===view)?t(view):t("more")}</button>`:""))(splitNav(nav))}</nav>`;
  testNotice(u); document.getElementById("moreBtn")?.addEventListener("click",()=>{const o=document.querySelector(".msheet");if(o)o.remove();else moreSheet()});
@@ -779,7 +781,7 @@ function attendanceView(u){
  '<section class="card" id="rollView"><div class="row" style="display:flex;flex-wrap:wrap;align-items:end;gap:10px"><label>'+t("lx_from")+'<input id="rollFrom" type="date" value="'+esc(from)+'"></label><label>'+t("lx_to")+'<input id="rollTo" type="date" value="'+esc(to)+'"></label><label>'+t("classes")+'<select id="rollClass"></select></label><label>'+who+' / '+t("student")+'<input id="rollFind" type="search"></label><button class="btn l" id="rollRetry">↻ '+tr("Refresh","Actualiser","تحديث")+'</button><button id="rollPDF" class="btn p" disabled>🖨 PDF</button></div><div id="rollRows" style="overflow:auto;margin-top:16px">…</div></section>'
 }
 
-const VIEWS={attendanceLog:attendanceView,
+const VIEWS={centre:centreView,revisionWeek:revisionView,attendanceLog:attendanceView,
  // ---- overseer
  async dash(u){const safe=p=>p.catch(()=>[]);const [st,cl,us,fe,no]=await Promise.all([safe(api.list("students")),safe(api.list("classes")),teachers(),can(u,"fees")?safe(api.list("fees")):Promise.resolve([]),safe(api.list("notes"))]);
   const tk=todayKey(),todayD=isoDate();const tm=c=>(slotsOf(c).find(x=>x[0]===tk)||[])[1]||c.time||"";
@@ -2334,6 +2336,199 @@ function watchLearning(u,em,initial){
  LIVE_UNSUB=()=>{active=false;clearTimeout(timer);off.forEach(fn=>fn())};
 }
 const wx=learnerText;
+const p4=learnerText;
+const bankTitle=()=>p4("Question bank","Banque de questions","بنك الأسئلة");
+const bankPath=u=>"questionBanks/"+u.uid+"/items";
+function bankPick(pool,count,random=false){
+ const found=new Map();
+ for(const q of pool){
+  const key=q.text.trim().toLowerCase().replace(/\s+/g," ");
+  if(key&&!found.has(key))found.set(key,q)
+ }
+ const all=[...found.values()];
+ if(random)for(let i=all.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[all[j],all[i]]=[all[i],all[j]]}
+ return all.slice(0,count)
+}
+async function openBank(u,insert){
+ api.clearCache?.();
+ const sets=await api.list(bankPath(u));if(auth.user()?.uid!==u.uid)return;
+ const modal=mkModal(`<div class="between"><h2>${bankTitle()}</h2><button class="btn l" type="button" data-x>${t("close")}</button></div>
+ <p class="muted">${p4("Private to you. Save a set from the quiz editor. Adding questions creates a draft.","Espace privé. Enregistrez un lot depuis l’éditeur. Les questions ajoutées restent en brouillon.","خاص بك. احفظ مجموعة من محرر الاختبارات. تضاف الأسئلة إلى المسودة فقط.")}</p>
+ <input type="search" placeholder="${p4("Search by topic or question","Sujet ou question","ابحث بالموضوع أو السؤال")}">
+ <div class="p4bar"><input type="number" aria-label="${p4("Questions","Questions","الأسئلة")}" value="5" min="1" max="30" style="width:72px">
+ <button class="btn g" data-draw>${p4("Draw random questions","Tirage aléatoire","اختيار عشوائي")}</button><button class="btn p" data-pick>${p4("Add selected","Ajouter la sélection","إضافة المحدد")}</button></div>
+ <div role="status"></div><div class="p4list"></div>`,"wide");
+ const list=modal.querySelector(".p4list"),search=modal.querySelector("input"),hint=modal.querySelector("[role=status]"),picked=new Set();
+ let visible=[];
+ function paint(){
+  visible=[];list.replaceChildren();
+  const q=fold(search.value.trim());
+  for(const set of sets){
+   const group=set.questions.filter(x=>fold(set.topic+" "+x.text).includes(q));if(!group.length)continue;
+   visible.push(...group);
+   const section=document.createElement("section");section.className="p4set";
+   section.innerHTML=`<div class="between"><b>${esc(set.topic)} · ${group.length}</b><button class="btn l s">${p4("Delete set","Supprimer le lot","حذف المجموعة")}</button></div>`;
+   section.querySelector("button").onclick=async e=>{
+    if(!confirm(t("del")+" · "+set.topic+"?"))return;
+    const b=e.currentTarget;b.disabled=true;
+    try{await api.del(bankPath(u),set.id);sets.splice(sets.indexOf(set),1);set.questions.forEach(x=>picked.delete(x));paint()}catch(x){b.disabled=false;hint.textContent=x.message}
+   };
+   for(const item of group){
+    const l=document.createElement("label");l.className="p4item";l.innerHTML=`<input type="checkbox"><span dir="auto">${esc(item.text)}<small>${esc(item.points)} · ${esc(item.key||"—")}</small></span>`;
+    const cb=l.querySelector("input");cb.checked=picked.has(item);
+    cb.onchange=()=>{if(cb.checked)picked.add(item);else picked.delete(item);count()};section.append(l)
+   }
+   list.append(section)
+  }
+  if(!visible.length)list.textContent=t("none");count()
+ }
+ function count(){hint.textContent=p4("Selected","Sélection","المحدد")+" · "+picked.size+" / "+visible.length}
+ function use(random){
+  const n=random?Number(modal.querySelector("input[type=number]").value):picked.size;
+  if(!Number.isInteger(n)||n<1||n>30){hint.textContent="1 – 30";return}
+  const qs=bankPick(random?visible:[...picked],n,random);
+  if(qs.length!==n){hint.textContent=p4("Unique questions available","Questions distinctes disponibles","الأسئلة الفريدة المتاحة")+" · "+qs.length;return}
+  try{if(auth.user()?.uid!==u.uid)throw Error(t("login"));insert(qs);modal.remove()}catch(x){hint.textContent=x.message}
+ }
+ search.oninput=paint;modal.querySelector("[data-draw]").onclick=()=>use(true);modal.querySelector("[data-pick]").onclick=()=>use(false);paint()
+}
+function bankTools(f,u,rows,add,read,bad){
+ const group=document.createElement("div");group.className="p4bar";
+ group.innerHTML=`<button type="button" class="btn l">📚 ${bankTitle()}</button><button type="button" class="btn l">${p4("Save set privately","Enregistrer en privé","حفظ المجموعة الخاصة")}</button><small role="status"></small>`;
+ f.querySelector("details").after(group);
+ const [open,save,hint]=group.children;
+ open.onclick=()=>openBank(u,qs=>{
+  if(rows.children.length+qs.length>30)throw Error("Max 30");
+  qs.forEach(q=>add(q));f.querySelector("details").open=false
+ }).catch(bad);
+ save.onclick=async()=>{
+  save.disabled=true;
+  try{
+   const {questions}=read();
+   if(questions.some(q=>!(q.points>0)||!Number.isFinite(q.points)))throw Error(p4("Check points","Vérifiez les points","تحقق من الدرجات"));
+   if(auth.user()?.uid!==u.uid)throw Error(t("login"));
+   await api.add(bankPath(u),{topic:f.elements.topic.value.trim(),questions,created:api.workTime()});
+   hint.textContent="✓ "+t("saved")+" · "+questions.length
+  }catch(x){bad(x)}finally{save.disabled=false}
+ }
+ return open
+}
+function revisionWeek(lessons,track,start){
+ const topics=new Map(),dates=Array.from({length:7},(_,i)=>addDay(start,i));
+ const add=(label,day,priority,why)=>{
+  if(!label)return;
+  const old=topics.get(label);
+  if(!old||old.priority<priority||old.priority===priority&&day>old.day)topics.set(label,{label,day,priority,why})
+ };
+ const L=lessons.filter(x=>x.date&&x.date<=start&&!["A","E"].includes(x.att)).sort((a,b)=>b.date.localeCompare(a.date));
+ const last=new Map(),done=new Map(),weak=p4("More practice","À renforcer","يحتاج إلى تثبيت"),recent=p4("Recent Hifz","Hifz récent","الحفظ الأخير");
+ for(const x of L){
+  const v=x.v;
+  if(v?.s1&&!last.has(+v.s1))last.set(+v.s1,x.date);
+  if(v?.s1&&!done.has(rngTxt(v)))done.set(rngTxt(v),x.date);
+  for(const p of [x.v,x.n]){
+   if(!p?.s1||!SURAH_AY[+p.s1-1]||!+p.a1)continue;
+   const label=rngTxt(p);
+   if((done.get(label)||"")>x.date)continue;
+   if(p.r==="nr")add(label,x.date,4,weak);
+   else if(p===x.n)add(label,x.date,x.date>=addDay(start,-7)?3:1,recent)
+  }
+ }
+ for(let i=114;i>=1;i--){
+  if(!["memorised","strong"].includes(track?.items?.[i]))continue;
+  const d=last.get(i)||"",needs=track.grades?.[i]?.g==="nr";
+  add(sNm(i),d,needs?4:2,needs?weak:d?t("rv_last")+" "+d:t("rv_never"))
+ }
+ const list=[...topics.values()].sort((a,b)=>b.priority-a.priority||(a.priority===2?a.day.localeCompare(b.day):b.day.localeCompare(a.day)));
+ if(!list.length)return [];
+ const latest=L.find(x=>x.n?.s1&&x.n.a1),newest=latest&&rngTxt(latest.n);
+ const weekly=[...new Set(L.filter(x=>x.date>=addDay(start,-6)&&x.n?.s1&&x.n.a1).map(x=>rngTxt(x.n)))];
+ let pos=0;
+ return dates.map((day,i)=>{
+  const picks=[];
+  if(!i&&newest)picks.push({label:newest,why:latest.date===addDay(start,-1)?p4("Yesterday’s lesson","Leçon d’hier","درس الأمس"):p4("Latest lesson","Dernière leçon","آخر درس")});
+  if(dayKey(day)==="Fri"&&weekly.length)for(const label of weekly)if(!picks.some(p=>p.label===label))picks.push({label,why:p4("Weekly review","Révision hebdomadaire","المراجعة الأسبوعية")});
+  for(let tries=0;tries<list.length&&picks.length<2;tries++){
+   const x=list[pos++%list.length];if(!picks.some(p=>p.label===x.label))picks.push(x)
+  }
+  return {day,picks}
+ })
+}
+let revChoice={};
+async function revisionView(u){
+ const family=["student","parent"].includes(u.role),em=u.email.toLowerCase(),all=can(u,"students")&&can(u,"tracker");
+ const people=family?u.role==="student"?await learnerProfiles(em):await api.list("students",["parentEmails","array-contains",em]):await api.list("students",all?null:["teacherUids","array-contains",u.uid]);
+ const s=people.find(x=>revChoice.uid===u.uid&&x.id===revChoice.id)||people[0];
+ if(!s)return head(t("revisionWeek"))+`<p class="empty">${t("none")}</p>`;
+ const [lessons,tracks]=await Promise.all([api.list("lessons",family?["parentEmails","array-contains",em]:all?["sid","==",s.id]:["teacherUid","==",u.uid]),api.list("trackers",family?["parentEmails","array-contains",em]:all?["studentId","==",s.id]:["teacherUids","array-contains",u.uid])]);
+ const plan=revisionWeek(lessons.filter(x=>x.sid===s.id),tracks.find(x=>x.studentId===s.id&&x.curId==="quran"),isoDate());
+ const title=t("revisionWeek")+" · "+s.name;
+ const paper=plan.map(x=>`<section class="card p4day"><h3>${t(dayKey(x.day))} · ${x.day}</h3>${x.picks.map(y=>`<p><b>${esc(y.label)}</b><br><small>${esc(y.why)}</small></p>`).join("")}</section>`).join("");
+ setTimeout(()=>{
+  const pick=document.getElementById("revWho");if(!pick||auth.user()?.uid!==u.uid)return;
+  pick.onchange=()=>{revChoice={uid:u.uid,id:pick.value};render()};
+  const print=document.getElementById("revPaper");if(print)print.onclick=()=>printDoc(title,paper)
+ },0);
+ return head(t("revisionWeek"),p4("Suggested practice for the next seven days. Follow your teacher’s instructions first.","Suggestions pour sept jours. Suivez en priorité les consignes de votre professeur.","مقترحات لسبعة أيام. اتبع تعليمات معلمك أولًا."),`<div class="p4bar"><select id="revWho" aria-label="${t("student")}">${people.map(x=>`<option value="${esc(x.id)}" ${s.id===x.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select>${plan.length?'<button class="btn g" id="revPaper">PDF</button>':""}</div>`)+`<div class="grid">${paper||`<p class="empty">${p4("A plan appears after a passage or memorised surah is recorded.","Enregistrez un passage ou une sourate mémorisée pour commencer.","تظهر الخطة بعد تسجيل مقطع أو سورة محفوظة.")}</p>`}</div>`
+}
+async function centreView(u){
+ const items=[],em=u.email.toLowerCase(),family=["parent","student"].includes(u.role),mine=["parentEmails","array-contains",em],own=["teacherUid","==",u.uid],staff=can(u,"students"),nav=new Set(navFor(u).map(n=>n[0]));
+ let failed=false;
+ const read=(col,q)=>api.list(col,q).catch(()=>{failed=true;return []});
+ const put=(id,category,title,sub,page,stamp,action="",target="")=>{
+  const key="p4:"+id;
+  items.push({key,category,title,sub,page:nav.has(page)?page:"",stamp,action,target,seen:!!getSeen(key)})
+ };
+ const [news,tests,jobs,answers,grades]=await Promise.all([
+  read("announcements"),
+  u.role==="parent"?[]:read("listening",u.role==="student"?["studentEmail","==",em]:["examiner","==",u.uid]),
+  family?read("pub",mine):nav.has("homework")?read("homework",staff?null:own):[],
+  u.role==="student"?read("workAnswers",["uid","==",u.uid]):[],
+  family?read("exams",mine):[]
+ ]);
+ if(auth.user()?.uid!==u.uid)return "";
+ for(const n of news)if(["all","web",u.role+"s"].includes(n.audience)||can(u,"news"))put("news"+n.id+n.date,"news",n.title,n.date,"news",tsMs(n.date));
+ for(const x of tests)if(["scheduled","practice"].includes(x.state)||x.at>Date.now()-7*86400000)put("test"+x.id+x.state+x.at,"noms",x.studentName+" · "+x.title,testState(x)+" · "+testWhen(x)+" · "+x.examinerName,"noms",Math.min(Date.now(),x.at));
+ for(const x of grades)put("exam"+x.id+x.date,"progress",x.studentName+" · "+x.subject,x.date+" · "+x.mark+" / "+x.outOf,"progress",tsMs(x.date));
+ const todo=p4("Due","À rendre","موعد التسليم"),graded=p4("Graded","Corrigé","تم التصحيح");
+ if(family){
+  for(const j of jobs.filter(x=>x.kind==="hw")){
+   const h=j.data,a=answers.find(y=>y.workId===j.refId&&y.sid===j.sid),take=u.role==="student"&&h.work;
+   const detail=a?(a.mark!=null?graded+" · "+a.mark+" / "+h.work?.total:p4("Submitted","Remis","تم التسليم")):todo+" · "+(h.due||"—");
+   put("task"+j.id+(a?.mark!=null?"graded":a?"sent":h.due),"homework",h.title,detail+" · "+(h.className||""),u.role==="student"?"myLearning":"children",a?tsMs(a.submitted):tsMs(h.created),take?"take":"",j.id)
+  }
+ }else if(jobs.some(h=>h.work)&&tSee(u,"homework")){
+  const all=staff?await read("workAnswers"):(await Promise.all([...new Set(jobs.filter(x=>x.work).map(x=>x.classId))].map(cid=>read("workAnswers",[own,["classId","==",cid]])))).flat();
+  for(const h of jobs.filter(h=>h.work)){
+   const pending=all.filter(a=>a.workId===h.id&&a.mark==null);
+   if(pending.length)put("grade"+h.id+pending.length+Math.max(...pending.map(x=>tsMs(x.submitted))),"homework",h.title,p4("Ready to grade","À corriger","بانتظار التصحيح")+" · "+pending.length+" · "+h.className,"homework",Math.max(...pending.map(x=>tsMs(x.submitted))),"review",h.id)
+  }
+ }
+ await refreshUnread(true);
+ if(auth.user()?.uid!==u.uid)return "";
+ if(UNREAD&&nav.has("messages"))put("messages","messages",t("messages"),t("newMsgs").replace("{n}",UNREAD),"messages",Date.now());
+ items.sort((a,b)=>Number(a.seen)-Number(b.seen)||b.stamp-a.stamp);
+ const fresh=p4("New","Nouveau","جديد"),allText=p4("All","Tout","الكل");
+ const tabs=[["*",allText],["new",fresh],...[...new Set(items.map(x=>x.category))].map(k=>[k,t(k)])];
+ setTimeout(()=>{
+  const box=document.getElementById("p4feed");if(!box||auth.user()?.uid!==u.uid)return;
+  let mode="*";
+  function draw(){
+   const matches=(x,k)=>k==="*"||k==="new"&&!x.seen||x.category===k;
+   box.innerHTML=`<div class="opgroup">${tabs.map(([k,v])=>`<button data-mode4="${k}" aria-pressed="${mode===k}">${esc(v)} · ${items.filter(x=>matches(x,k)).length}</button>`).join("")}</div>`+items.map((x,i)=>!matches(x,mode)?"":`<div class="opline"><div><small>${x.seen?"":"● "+fresh+" · "}${t(x.category)}</small><div><b dir="auto">${esc(x.title)}</b></div>${esc(x.sub)}</div>${x.page||x.action?`<button data-read4="${i}" ${x.action?`data-work="${x.action}" data-id="${esc(x.target)}"`:`data-v="${x.page}"`}>${t("open")}</button>`:""}${!x.seen&&x.category!=="messages"?`<button data-seen4="${i}">${p4("Mark read","Marquer comme lu","تحديد كمقروء")}</button>`:""}</div>`).join("");
+   if(!items.some(x=>matches(x,mode)))box.insertAdjacentHTML("beforeend",`<p class="empty">${t("none")}</p>`)
+  }
+  box.onclick=e=>{
+   const b=e.target.closest("button");if(!b||auth.user()?.uid!==u.uid)return;
+   const {mode4,seen4,read4}=b.dataset;
+   if(mode4){mode=mode4;draw();return}
+   const x=items[Number(seen4??read4)];
+   if(x&&x.category!=="messages"){setSeen(x.key);x.seen=true;if(seen4!=null)draw();else if(x.action)setTimeout(draw,0)}
+  };draw()
+ },0);
+ return head("🔔 "+t("centre"),p4("Read status is saved on this device. Open chats to clear unread messages.","Lecture enregistrée sur cet appareil. Ouvrez les conversations pour lire les messages.","تُحفظ حالة القراءة على هذا الجهاز. افتح المحادثات لقراءة الرسائل."),`<button class="btn l" data-v="centre">↻ ${t("rf_btn")}</button>`)+(failed?`<p role="alert">${acUnavailable()}</p>`:"")+'<section class="ops card" id="p4feed"></section>'
+}
+
 function workAllowed(u){return u.role==="admin"||u.role==="teacher"&&tSee(u,"homework")&&tEdit(u,"homework")||u.role==="principal"&&canEdit(u,"students")&&canEdit(u,"classes")}
 function workCopy(w){return {description:w.description||"",kind:w.kind,total:Number(w.total),deadline:w.deadline,questions:w.questions.map(q=>({text:q.text,choices:q.choices,points:Number(q.points),type:q.type??(q.choices.length?0:3),required:q.required!==false}))}}
 function workGen(topic,raw,quiz){
@@ -2353,7 +2548,7 @@ async function workSync(h){
  const s=people[sid];if(!s||!s.studentEmail)continue;
  await api.set("pub","h_"+h.id+"_"+sid,{kind:"hw",classId:h.classId,refId:h.id,sid,teacherUid:h.teacherUid,parentEmails:h.work?[s.studentEmail?.trim().toLowerCase()].filter(Boolean):viewers(s),data:pubHw(h)})}
 }
-async function workBuild(kind){
+async function workBuild(kind,fromBank=false){
  const u=auth.user();if(!workAllowed(u))return;
  const cl=(await mkClasses(u)).filter(c=>c.teacherUid&&c.studentIds?.length);if(!cl.length)return toast(t("none"));
  const quiz=kind==="quiz",m=mkModal('<button class="btn l s" data-x>× '+t("cancel")+'</button><h2>'+t(quiz?"workQuiz":"workTask")+'</h2><form><div class="row"><label>'+t("cls")+'<select name="group">'+cl.map(c=>'<option value="'+esc(c.id)+'" '+(c.id===HW_CID||HW_CID==="all"&&c.id===MK.cid?"selected":"")+'>'+esc(c.name)+'</option>').join("")+'</select></label><label>'+t("dueDate")+' · Riyadh<input name="due" type="date" required value="'+addDay(isoDate(),7)+'"></label></div><label>'+wx("Title or lesson topic","Titre ou sujet","العنوان أو موضوع الدرس")+'<input name="topic" required maxlength="140" dir="auto"></label><details open><summary>'+wx("Generate questions","Générer des questions","توليد الأسئلة")+'</summary><p class="muted">'+wx("One question | answer per line. A quiz uses other answers as distractors. For a writing assignment, you can leave this blank and use the topic.","Une question | réponse par ligne. Les autres réponses servent de choix. Pour un devoir écrit, le sujet suffit.","سؤال | جواب في كل سطر. تُستخدم الإجابات الأخرى كخيارات. للواجب الكتابي يكفي الموضوع.")+'</p><textarea dir="auto" rows="4" maxlength="15000" placeholder="2 + 2 | 4&#10;3 + 3 | 6"></textarea><button type="button" class="btn l" id="wg">'+wx("Generate & append","Générer et ajouter","توليد وإضافة")+'</button></details><div id="wrows"></div><div class="row"><button type="button" class="btn l" id="wc">＋ '+wx("Multiple choice","Choix multiple","اختيار متعدد")+'</button><button type="button" class="btn l" id="wt">＋ '+wx("Written answer","Réponse écrite","إجابة كتابية")+'</button></div><p role="alert"></p><div class="row"><button type="button" class="btn l" id="wp">PDF</button><button class="btn p" type="submit">'+wx("Assign to class","Distribuer à la classe","إرسال للحلقة")+'</button></div></form>');
@@ -2398,6 +2593,7 @@ const desc=document.createElement("textarea");desc.rows=2;desc.dir="auto";desc.m
  f.querySelector("#wc").onclick=()=>add({text:"",choices:["",""],points:1,key:""})?.querySelector(".prompt").focus();
  f.querySelector("#wt").onclick=()=>add({text:"",choices:[],points:5,key:""})?.querySelector(".prompt").focus();
  count();
+ const libraryButton=bankTools(f,u,rows,add,read,bad);if(fromBank)libraryButton.click();
   f.querySelector("#wp").onclick=()=>{if(f.reportValidity())try{printDoc(f.elements.topic.value,workPaper(read()))}catch(e){bad(e)}};
  let saved;
  f.onsubmit=async e=>{e.preventDefault();const btn=f.querySelector('[type="submit"]');btn.disabled=true;
@@ -2460,9 +2656,9 @@ async function workReview(id){
  f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector("button"),msg=f.querySelector("p");b.disabled=true;try{const mark=+f.querySelector("input").value;await api.update("workAnswers",a.id,{mark,feedback:f.querySelector("textarea").value});a.mark=mark;document.getElementById("ops")?.dispatchEvent(new Event("graded"));stats.innerHTML=formStats(all,w);r.querySelector("span").textContent=mark+" / "+Number(w.total);msg.textContent="✓ "+t("saved")}catch(x){msg.textContent=x.message}finally{b.disabled=false}}
  })
 }
-function workLaunch(){return '<div class="row" style="margin:12px 0;gap:8px;flex-wrap:wrap"><button class="btn p" data-work="quiz">＋ '+t("workQuiz")+'</button><button class="btn l" data-work="task">＋ '+t("workTask")+'</button></div>'}
+function workLaunch(){return '<div class="row" style="margin:12px 0;gap:8px;flex-wrap:wrap"><button class="btn p" data-work="quiz">＋ '+t("workQuiz")+'</button><button class="btn l" data-work="task">＋ '+t("workTask")+'</button><button class="btn l" data-work="bank">📚 '+bankTitle()+'</button></div>'}
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-work]");if(!workEnabled||!b||b.disabled)return;b.disabled=true;
- try{const k=b.dataset.work;if(k==="take")await workTake(b.dataset.id);else if(k==="review")await workReview(b.dataset.id);else await workBuild(k)}catch(x){toast("⚠ "+x.message)}finally{b.disabled=false}});
+ try{const k=b.dataset.work;if(k==="take")await workTake(b.dataset.id);else if(k==="review")await workReview(b.dataset.id);else if(k==="bank")await workBuild("quiz",true);else await workBuild(k)}catch(x){toast("⚠ "+x.message)}finally{b.disabled=false}});
 
 async function myThreads(u){const em=u.email.toLowerCase();const T={cls:[],dms:[]};
  if(u.role==="admin"||u.role==="teacher"||u.role==="principal"){const cl=u.role==="admin"?await api.list("classes"):await api.list("classes",["teacherUid","==",u.uid]);

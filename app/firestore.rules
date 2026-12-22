@@ -127,6 +127,19 @@ service cloud.firestore {
       allow update, delete: if can('students') || (isTeacher() && tEdit('notes') && resource.data.teacherUid == request.auth.uid);
     }
     // Individual quiz and assignment attempts. Keys stay in staff-only homework.
+    match /questionBanks/{owner}/items/{id} {
+      function bankOwner() {
+        return hasUser() && owner == request.auth.uid
+          && (isAdmin() || (me().role == 'teacher' && tSee('homework') && tEdit('homework'))
+            || (can('students') && can('classes')));
+      }
+      allow read, delete: if bankOwner();
+      allow create: if bankOwner()
+        && request.resource.data.keys().hasOnly(['topic','questions','created'])
+        && request.resource.data.topic is string && request.resource.data.topic.size() <= 140
+        && request.resource.data.questions is list && request.resource.data.questions.size() > 0
+        && request.resource.data.questions.size() <= 30 && request.resource.data.created == request.time;
+    }
     match /workAnswers/{attempt} {
       function ownWork(a) {
         return hasUser() && me().role == 'student' && a.uid == request.auth.uid;
