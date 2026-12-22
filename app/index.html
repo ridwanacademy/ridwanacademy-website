@@ -234,6 +234,7 @@ textarea{min-height:90px;resize:vertical}
 .r6[open]{border-top:3px solid #207357}.r6>label{display:flex;align-items:center;gap:10px;margin:10px 0}.r6 input[type=checkbox]{width:18px;height:18px;accent-color:#145c45}.r6 input[type=date]{max-width:100%;min-width:0}.r6 button{margin-top:8px}.r6 button:disabled{opacity:.5;cursor:default}.r6 summary{color:inherit}.r6 [role=status]{font-weight:600}
 .week7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}.week7>b{font-size:12px;overflow-wrap:anywhere}.week7 button{border:1px solid #dbe8df;border-radius:9px;min-height:54px;background:#f6faf8;color:#244737;cursor:pointer;padding:3px;font:600 14px system-ui}.week7 button:disabled{opacity:1;cursor:default}.week7 button small{display:block;font-size:11px}.week7 .has7{background:#146348;color:white}.week7 .off7{background:#ffedbc;color:#70400c}.week7 .now7{outline:2px solid #d49a2d;outline-offset:1px}.desk7 summary{font-weight:700;cursor:pointer;padding:8px 0}.desk7 article,#cal7 article{overflow-wrap:anywhere}.tiles7{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px}.tiles7>div{font-size:13px;background:#edf6f1;color:#214e3b;padding:12px;border-radius:12px}.tiles7 b{display:block;font-size:22px;direction:ltr;text-align:match-parent}.issue7{border-inline-start:3px solid #ca8b29;padding-inline-start:10px}.desk7 textarea{min-height:100px}.desk7 article[hidden]{display:none}@media(max-width:530px){.week7{gap:3px}.week7 button{font-size:12px;min-height:44px}.tiles7{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .revLine{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 0;border-top:1px solid #b9cebf}.revLine>span{font-weight:600}#revTracker summary{cursor:pointer;padding:10px 0}#revTracker .p4bar{align-items:end}#revTracker .p4bar label{max-width:100%}#revTracker .tiles7 b{font-size:18px}.lcard{scroll-margin-top:88px}
+#familyDesk .fgrid td:first-child{min-width:185px;max-width:240px;white-space:normal}#familyDesk .fgrid td{min-width:126px;vertical-align:middle}.paySlip{display:block;padding:10px;border-radius:10px;color:#124d37;background:#e4f5e9;border:1px solid #bfdcca;cursor:pointer;white-space:nowrap;margin:3px auto}.paySlip small{display:block;margin-top:5px}.payRoster{max-height:200px;overflow:auto;padding:8px;border:1px solid #b9cdc3;border-radius:12px;margin:8px 0}.payRoster label:not([hidden]){display:flex;gap:10px;align-items:center;padding:7px;margin:0;cursor:pointer}.payRoster label[hidden]{display:none}.payRoster input[type=checkbox]{width:20px;height:20px;accent-color:#136548;flex:none}.payRoster label:has(input:disabled){opacity:.6}.payPicked{padding:10px;border-radius:9px;background:#e4f5e9;color:#104733;margin-bottom:12px;overflow-wrap:anywhere}.payPair{display:grid;grid-template-columns:1fr 1fr;gap:14px;background:#f3f8f5;color:#173927;padding:12px;border-radius:12px;margin:8px 0}.payPair label{min-width:0}.payPair input,.payPair select{width:100%;min-width:0;background:white;color:#173927}#familyPay .rcpt{border:1px solid #acc9b6;padding:14px;margin:10px 0;border-radius:10px}.rcpt td{padding:6px;text-align:start;overflow-wrap:anywhere}@media(max-width:540px){.payPair{grid-template-columns:1fr;gap:4px}#familyDesk .fgrid td:first-child{min-width:135px}}
 </style>
 </head>
 <body>
@@ -340,7 +341,7 @@ Object.assign(I.ar,{"an_web": "الجميع + الموقع العام", "an_webO
  "pc_btn":"بطاقة التقدّم","pc_title":"بطاقة تقدّم الطالب","pc_week":"آخر ٧ أيام","pc_month":"هذا الشهر","pc_png":"حفظ كصورة (PNG)","pc_ayahs":"الآيات","pc_latest":"آخر درس","pc_quran":"حفظ القرآن الكريم","pc_done":"تم حفظ الصورة"});
 const t=k=>I[lang][k]??I.en[k]??k;
 // ---- new-version check: an old saved copy offers a one-tap update ----
-const BUILD="20261222.7";
+const BUILD="20261222.8";
 const platformHome="https://ridwanacademy-website.pages.dev/app/";
 const fixedRelease=/^[a-f0-9]{8}\.ridwanacademy-website\.pages\.dev$/i.test(location.hostname);
 const upText=(en,fr,ar)=>lang==="ar"?ar:lang==="fr"?fr:en;
@@ -519,7 +520,11 @@ function demoLayer(){
  if(!S){S=seed();S.v7=1;}
  const persist=()=>{try{localStorage.setItem("ra-demo",JSON.stringify(S))}catch(e){}};persist();const W={};
  const match=(o,w)=>!w||(Array.isArray(w[0])?w.every(x=>match(o,x)):w[1]==="=="?o[w[0]]===w[2]:w[1]===">="?(o[w[0]]||"")>=w[2]:w[1]==="<"?(typeof w[2]==="string"?(o[w[0]]||"")<w[2]:(+o[w[0]]||0)<+w[2]):Array.isArray(o[w[0]])&&o[w[0]].includes(w[2]));
- api={passTest:async(id,p,n)=>{await api.update("listening",id,p);await api.set("shahada",n.code,n)},list:async(c,w)=>(S[c]||[]).filter(o=>match(o,w)).map(o=>({...o})),workTime:()=>Date.now(),get:async(c,id)=>{const o=(S[c]||[]).find(x=>x.id===id);return o?{...o}:null},
+ api={familyCommit:async(writes,uid)=>{
+ if(auth.user()?.uid!==uid||!canFees(auth.user()))throw Error(t("viewOnly"));
+ payCheck(writes.map(w=>S.fees.find(f=>f.id===w.id)),writes);
+ S.fees=[...S.fees.filter(f=>!writes.some(w=>w.id===f.id)),...writes.map(w=>({id:w.id,...w.data}))];persist()
+ },passTest:async(id,p,n)=>{await api.update("listening",id,p);await api.set("shahada",n.code,n)},list:async(c,w)=>(S[c]||[]).filter(o=>match(o,w)).map(o=>({...o})),workTime:()=>Date.now(),get:async(c,id)=>{const o=(S[c]||[]).find(x=>x.id===id);return o?{...o}:null},
   add:async(c,o)=>{const id=o.id||c[0]+Math.random().toString(36).slice(2,8);(S[c]=S[c]||[]).push({...o,id});persist();return id},
   set:async(c,id,o)=>{S[c]=(S[c]||[]).filter(x=>x.id!==id);S[c].push({...o,id});persist()},
   update:async(c,id,p)=>{const o=(S[c]||[]).find(x=>x.id===id);if(o)Object.assign(o,p);persist()},
@@ -542,7 +547,19 @@ async function firebaseLayer(){
  const [{initializeApp,deleteApp},A,F]=await Promise.all([import(B+"firebase-app.js"),import(B+"firebase-auth.js"),import(B+"firebase-firestore.js")]);
  const app=initializeApp(CFG),au=A.getAuth(app),db=F.getFirestore(app);
  const snap=d=>({...d.data(),id:d.id});
- api={passTest:async(id,p,n)=>{const b=F.writeBatch(db);b.update(F.doc(db,"listening",id),p);b.set(F.doc(db,"shahada",n.code),n);logActivity(b,"listening",id,"issue");await b.commit()},list:async(c,w)=>{const ws=!w?[]:Array.isArray(w[0])?w:[w];const q=ws.length?F.query(F.collection(db,c),...ws.map(x=>F.where(x[0],x[1],x[2]))):F.collection(db,c);return (await F.getDocs(q)).docs.map(snap)},
+ api={familyCommit:async(writes,uid)=>{
+ if(au.currentUser?.uid!==uid||!canFees(auth.user()))throw Error(t("viewOnly"));
+ await F.runTransaction(db,async tx=>{
+  const refs=writes.map(w=>F.doc(db,"fees",w.id));
+  const prev=await Promise.all(refs.map(ref=>tx.get(ref)));
+  payCheck(prev.map(d=>d.exists()?d.data():null),writes);
+  const people=await Promise.all(writes.slice(1).map(w=>tx.get(F.doc(db,"students",w.data.studentId))));
+  const rows=people.map(d=>{if(!d.exists())throw Error(payWords().conflict);return d.data()});
+  if(!same(payAccess(rows),writes[0].data.parentEmails)||au.currentUser?.uid!==uid)throw Error(payWords().conflict);
+  rows.forEach((s,i)=>{const v=writes[i+1].data;if(s.name!==v.studentName||!same(s.teacherUids,v.teacherUids)||!same(s.parentEmails,v.parentEmails))throw Error(payWords().conflict)});
+  writes.forEach((w,i)=>tx.set(refs[i],w.data))
+ })
+ },passTest:async(id,p,n)=>{const b=F.writeBatch(db);b.update(F.doc(db,"listening",id),p);b.set(F.doc(db,"shahada",n.code),n);logActivity(b,"listening",id,"issue");await b.commit()},list:async(c,w)=>{const ws=!w?[]:Array.isArray(w[0])?w:[w];const q=ws.length?F.query(F.collection(db,c),...ws.map(x=>F.where(x[0],x[1],x[2]))):F.collection(db,c);return (await F.getDocs(q)).docs.map(snap)},
   workTime:()=>F.serverTimestamp(),get:async(c,id,strict)=>{try{const d=await F.getDoc(F.doc(db,c,id));return d.exists()?snap(d):null}catch(e){if(strict)throw e;return null}},
   add:async(c,o)=>{if(o.id){await F.setDoc(F.doc(db,c,o.id),o);return o.id}return (await F.addDoc(F.collection(db,c),o)).id},
   set:async(c,id,o)=>F.setDoc(F.doc(db,c,id),o),update:async(c,id,p)=>F.updateDoc(F.doc(db,c,id),p),
@@ -937,7 +954,7 @@ const VIEWS={cal7:calendar7,course7,desk7,own7:desk7,insights:focusView,centre:c
    <div class="card"><h3>📄 ${t("wr_title")}</h3><p class="muted">${t("wr_help")}</p><div class="row" style="gap:8px"><button class="btn g" data-act="progCard" data-id="${esc(s.id)}">🪪 ${t("pc_btn")}</button><button class="btn l" data-act="weekReport" data-id="${esc(s.id)}">📄 ${t("wr_open")}</button><button class="btn l" data-act="reportCard" data-id="${esc(s.id)}">🎓 ${t("ex_card")}</button></div></div>
    ${TC[s.id]?`<div class="card"><h3>📖 ${t("trackTitle")}</h3>${TC[s.id]}<button class="btn l s" style="margin-top:10px" data-v="tracker" data-trs="${esc(s.id)}">${t("open")}</button></div>`:""}
    <div class="card"><h3>${t("attRate")}</h3><b style="font-size:34px;color:var(--ok)">${rate==null?"—":rate+"%"}</b><div class="muted">${recs.length} 🗓</div>${streakHtml(LSN.filter(x=>x.sid===s.id))}
-   ${isStu?"":`<h3 style="margin-top:14px">${t("feesStatus")}</h3><div class="list">${fe.filter(f=>f.studentId===s.id).map(f=>`<div class="item"><span>${esc(monLabel(f.month))} · ${esc(f.amount)} ${esc(f.cur||"")}</span><span class="row" style="gap:6px"><span class="pill ${f.status==="paid"?"ok":"bad"}">${t(f.status)}</span>${f.status==="paid"&&f.receiptNo?`<button class="btn l s" data-rcpt="${esc(f.receiptNo)}">🧾</button>`:""}</span></div>`).join("")||`<span class="muted">${t("none")}</span>`}</div>`}</div>
+   ${isStu?"":`<h3 style="margin-top:14px">${t("feesStatus")}</h3><div class="list">${fe.filter(f=>f.studentId===s.id).map(f=>`<div class="item"><span>${esc(monLabel(f.month))} · ${f.familyPayment?payWords().family:esc(f.amount)+" "+esc(f.cur||"")}</span><span class="row" style="gap:6px"><span class="pill ${f.status==="paid"?"ok":"bad"}">${t(f.status)}</span>${f.status==="paid"&&f.receiptNo?`<button class="btn l s" data-rcpt="${esc(f.receiptNo)}">🧾</button>`:""}</span></div>`).join("")||`<span class="muted">${t("none")}</span>`}</div>`}</div>
    ${(()=>{const L=LSN.filter(x=>x.sid===s.id).sort((a,b)=>b.date.localeCompare(a.date));return L.length?`<div class="card"><h3>🕌 ${t("lx_recent")}</h3><div class="list">${L.slice(0,6).map(d=>(SEEN_HOME&&d.date>isoOf(SEEN_HOME)?`<div class="newdot">🆕</div>`:"")+lsLine(d)).join("")}${L.length>6?`<details><summary>${t("more")} (${L.length-6})</summary>${L.slice(6).map(lsLine).join("")}</details>`:""}</div></div>`:""})()}
    <div class="card"><h3>${t("lastNotes")}</h3><div class="list">${no.filter(n=>n.studentId===s.id).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4).map(n=>`<div class="item"><div><span class="muted">${esc(n.date)} · ${esc(teachLabel(n))}</span><div>${esc([n.lesson,n.memo].filter(Boolean).join(" — "))}</div><div class="muted">${esc(n.note)}</div></div>${n.grade?`<span class="pill ok">${esc(n.grade)}</span>`:""}</div>`).join("")||`<span class="muted">${t("none")}</span>`}</div></div>
    <div class="card"><h3>${t("homework")}</h3><div class="list">${cl.filter(p=>p.kind==="hw"&&p.sid===s.id).map(p=>({...p.data,copyId:p.id})).map(h=>`<div class="item"><div>${esc(h.title)}<div class="muted">${t("dueDate")} ${esc(h.due)}</div></div>${workEnabled&&h.work&&isStu?`<button class="btn p s" data-work="take" data-id="${esc(h.copyId)}">${t("workOpen")}</button>`:""}${safeUrl(h.link)?`<a class="btn l s" href="${esc(safeUrl(h.link))}" target="_blank" rel="noopener">${t("open")}</a>`:""}</div>`).join("")||`<span class="muted">${t("none")}</span>`}</div></div>
@@ -963,7 +980,7 @@ async function rebuildLinks(){const api=SAFE_API;const [ts,us,cl,st]=await Promi
   const pe=[...new Set(st.filter(s=>(c.studentIds||[]).includes(s.id)).flatMap(viewers))];if(!same(pe,c.parentEmails))p.parentEmails=pe;if(Object.keys(p).length){Object.assign(c,p);await api.update("classes",c.id,p)}}
  for(const s of st){const mine=cl.filter(c=>(c.studentIds||[]).includes(s.id));const ci=mine.map(c=>c.id),tu=[...new Set(mine.map(c=>c.teacherUid).filter(Boolean))];if(!same(ci,s.classIds)||!same(tu,s.teacherUids)){s.classIds=ci;s.teacherUids=tu;await api.update("students",s.id,{classIds:ci,teacherUids:tu})}}
  const S=Object.fromEntries(st.map(x=>[x.id,x])),CM=Object.fromEntries(cl.map(c=>[c.id,c]));
- try{for(const f of await api.list("fees")){const s=S[f.studentId];if(!s)continue;const tu=s.teacherUids||[],pe=s.parentEmails||[];if(!same(tu,f.teacherUids)||!same(pe,f.parentEmails))await api.update("fees",f.id,{teacherUids:tu,parentEmails:pe})}}catch(e){}
+ try{const finance=await api.list("fees");for(const f of finance){if(f.status==="familyReceipt"){const members=finance.filter(x=>x.receiptNo===f.receiptNo&&x.status==="paid").map(x=>S[x.studentId]).filter(Boolean);const allowed=members.length===f.count?payAccess(members):[];const keep=(f.parentEmails||[]).filter(e=>allowed.includes(e));if(!same(keep,f.parentEmails))await api.update("fees",f.id,{parentEmails:keep});continue}const s=S[f.studentId];if(!s)continue;const tu=s.teacherUids||[],pe=s.parentEmails||[];if(!same(tu,f.teacherUids)||!same(pe,f.parentEmails))await api.update("fees",f.id,{teacherUids:tu,parentEmails:pe})}}catch(e){}
  try{const pubs=await api.list("pub");const want={};const hw=await api.list("homework").catch(()=>[]);
   for(const c of cl)for(const sid of c.studentIds||[]){const x=S[sid];if(x)want[`c_${c.id}_${sid}`]={kind:"class",classId:c.id,refId:c.id,sid,teacherUid:c.teacherUid||"",parentEmails:viewers(x),data:pubClass(c)}}
   for(const h of hw){const c=CM[h.classId];if(c&&c.teacherUid&&h.teacherUid!==c.teacherUid)await api.update("homework",h.id,{teacherUid:c.teacherUid});for(const sid of h.studentIds||[]){const x=S[sid];if(x)want[`h_${h.id}_${sid}`]={kind:"hw",classId:h.classId,refId:h.id,sid,teacherUid:(c&&c.teacherUid)||h.teacherUid||"",parentEmails:h.work?[x.studentEmail?.trim().toLowerCase()].filter(Boolean):viewers(x),data:pubHw(h)}}}
@@ -1278,34 +1295,183 @@ const FEES={year:new Date().getFullYear(),cid:"all"};
 const monLabel=m=>{if(!m)return "";const [y,mo]=m.split("-").map(Number);try{return new Date(y,mo-1,1).toLocaleDateString(lang==="ar"?"ar":lang,{month:"long",year:"numeric"})}catch(e){return m}};
 const monShort=(y,mo)=>{try{return new Date(y,mo-1,1).toLocaleDateString(lang==="ar"?"ar":lang,{month:"short"})}catch(e){return mo}};
 const canFees=u=>canEdit(u,"fees");
+const payUnits=["USD","EUR","GNF","SLE"];
+function payWords(){
+ const x=learnerText;
+ return {family:x("Family payment","Paiement familial","دفعة عائلية"),families:x("Families","Familles","العائلات"),guardian:x("Family / guardian","Famille / tuteur","العائلة / ولي الأمر"),newFamily:x("New family","Nouvelle famille","عائلة جديدة"),choose:x("Select the students covered by this payment","Sélectionnez les élèves concernés","اختر الطلاب المشمولين بالدفعة"),paid:x("Amount paid","Montant payé","المبلغ المدفوع"),received:x("Amount received","Montant reçu","المبلغ المستلم"),gross:x("Fee before discount","Frais avant remise","الرسوم قبل الخصم"),discount:x("Family discount","Remise familiale","الخصم العائلي"),net:x("After discount","Après remise","بعد الخصم"),save:x("Save & issue receipt","Enregistrer et délivrer le reçu","حفظ وإصدار الإيصال"),month:x("Fee month","Mois de scolarité","شهر الرسوم"),conflict:x("Payment already recorded or details changed. Refresh and check the register.","Paiement déjà enregistré ou données modifiées. Actualisez et vérifiez le registre.","سُجّل الدفع أو تغيّرت البيانات. حدّث السجل وتحقق منه."),invalid:x("Select students and check both amounts. Paid must equal the fee less the discount.","Sélectionnez les élèves et vérifiez les montants. Le paiement doit correspondre aux frais après remise.","اختر الطلاب وتحقق من المبالغ. يجب أن يساوي المدفوع الرسوم بعد الخصم."),manual:x("Enter the final amount paid and what the academy received. No automatic exchange rate.","Saisissez le montant final payé et le montant reçu par l’académie. Aucun taux automatique.","أدخل المبلغ المدفوع بعد الخصم وما استلمته الأكاديمية. لا يوجد تحويل تلقائي."),shared:x("One total for all selected students. Only guardians linked to every selected student can view the full family receipt.","Un total pour tous les élèves sélectionnés. Seuls les tuteurs liés à tous ces élèves peuvent consulter le reçu familial complet.","المجموع لكل الطلاب المحددين. يرى الإيصال العائلي الكامل أولياء الأمور المرتبطون بجميع الطلاب المحددين فقط."),studentCopy:x("Individual payment confirmation","Confirmation individuelle","تأكيد دفع فردي"),preview:x("Review payment","Vérifier le paiement","مراجعة الدفعة"),other:x("Other students","Autres élèves","طلاب آخرون"),group:x("Family total","Total familial","مجموع العائلة")}
+}
+function payOpts(val){
+ const x=learnerText;
+ const labels=[x("US dollar","Dollar US","دولار أمريكي"),x("Euro","Euro","يورو"),x("Guinean franc","Franc guinéen","فرنك غيني"),x("Leone","Leone","ليون سيراليوني")];
+ return payUnits.map((k,i)=>`<option value="${k}" ${k===val?"selected":""}>${k} · ${labels[i]}</option>`).join("")
+}
+function payMinor(v,unit){
+ const s=String(v??"").trim().replace(",",".");
+ if(!payUnits.includes(unit)||!/^\d{1,12}(\.\d{1,2})?$/.test(s))return NaN;
+ const [whole,dec=""]=s.split(".");
+ if(unit==="GNF")return +dec?NaN:+whole;
+ return +whole*100+Number(dec.padEnd(2,"0"))
+}
+function payMajor(n,k){return k==="GNF"?String(n):(n/100).toFixed(2)}
+function payFmt(v,k){return Number(v).toLocaleString("en-US",{maximumFractionDigits:2})+" "+k}
+function payMath(v){
+ const k=v.paidCur,paid=payMinor(v.paid,k),got=payMinor(v.received,v.receivedCur),off=payMinor(v.discount||"0",k),gross=v.gross?payMinor(v.gross,k):paid+off;
+ if(![paid,got,off,gross].every(Number.isSafeInteger)||paid<=0||got<=0||gross-off!==paid||off<0||gross>99999999999999)throw Error(payWords().invalid);
+ return {paid:payMajor(paid,k),paidCur:k,received:payMajor(got,v.receivedCur),receivedCur:v.receivedCur,discount:payMajor(off,k),gross:payMajor(gross,k)}
+}
+function payAccess(st){
+ const emails=s=>(s.parentEmails||[]).map(e=>String(e).trim().toLowerCase()).filter(e=>e&&!isIdEmail(e)&&!st.some(x=>x.studentEmail?.toLowerCase()===e));
+ return st.length?[...new Set(emails(st[0]))].filter(e=>st.every(s=>emails(s).includes(e))):[]
+}
+function payBuild(u,students,v,rno,familyId){
+ const w=payWords(),guardian=v.guardian.trim();
+ if(!guardian||guardian.length>120||!students.length||students.length>60||new Set(students.map(s=>s.id)).size!==students.length||!/^\d{4}-(0[1-9]|1[0-2])$/.test(v.month)||!v.paidOn||v.paidOn>isoDate())throw Error(w.invalid);
+ const sums=payMath(v),common={month:v.month,paidOn:v.paidOn,method:v.method,receiptNo:rno,updated:isoDate(),familyPayment:true};
+ const master={...common,...sums,familyId,guardian,by:u.name||"",note:v.note||"",status:"familyReceipt",count:students.length,parentEmails:payAccess(students),teacherUids:[]};
+ const entries=students.map(s=>({id:s.id+"_"+v.month,data:{...common,studentId:s.id,studentName:s.name,code:s.code||"",teacherUids:s.teacherUids||[],classIds:s.classIds||[],parentEmails:s.parentEmails||[],status:"paid",amount:"",cur:""}}));
+ return [{id:"familyreceipt_"+rno,data:master},...entries]
+}
+function payCheck(prev,writes){
+ const w=payWords();
+ if(prev.some((x,i)=>x&&(i===0||x.status!=="due"||x.studentId!==writes[i].data.studentId||x.month!==writes[i].data.month)))throw Error(w.conflict)
+}
+function familyLines(master,fs){
+ const w=payWords(),full=master&&fs.length===master.count,f=fs[0];
+ const lines=[[t("fx_rno"),f.receiptNo],[w.month,monLabel(f.month)],[t("fx_date"),f.paidOn+" · "+t("fx_"+f.method)]];
+ if(full)lines.push([w.guardian,master.guardian]);
+ fs.forEach((s,i)=>lines.push([t("student")+" "+(i+1),[studentLabel(s),s.code].filter(Boolean).join(" · ")]));
+ if(full)lines.push([w.gross,payFmt(master.gross,master.paidCur)],[w.discount,payFmt(master.discount,master.paidCur)],[w.paid,payFmt(master.paid,master.paidCur)],[w.received,payFmt(master.received,master.receivedCur)],[t("fx_by"),displayPerson(master.by)]);
+ else lines.push([t("fees"),t("paid")]);
+ if(full&&master.note)lines.push([t("fx_note"),master.note]);
+ return lines
+}
+function familyReceipt(master,fs){
+ const w=payWords(),lines=familyLines(master,fs),title=master&&fs.length===master.count?w.family:w.studentCopy;
+ const html=`<div class="rcpt" dir="${lang==="ar"?"rtl":"ltr"}"><div class="p4bar"><img src="/assets/logo-192.png" width="52" alt=""><h3>Ridwan Online Academy</h3></div><h3>${t("fx_receipt")} · ${title}</h3><table style="width:100%">${lines.map(([k,v])=>`<tr><td>${esc(k)}</td><td dir="auto">${[w.paid,w.received].includes(k)?`<b>${esc(v)}</b>`:esc(v)}</td></tr>`).join("")}</table><p>${esc(t("fx_thanks"))}</p></div>`;
+ const txt=["Ridwan Online Academy · "+title,...lines.map(x=>x.join(" — ")),t("fx_thanks")].join("\n");
+ return {html,txt}
+}
+function familyCollected(fe,students,month){
+ const ids=new Set(students.map(s=>s.id)),out={},seen=new Set();
+ const add=(k,n)=>{if(Number.isFinite(+n))out[k]=Math.round(((out[k]||0)+Number(n))*100)/100};
+ for(const f of fe)if(f.month===month&&f.status==="paid"&&ids.has(f.studentId)){
+  if(!f.familyPayment)add(f.cur||"",f.amount);
+  else if(!seen.has(f.receiptNo)){
+   seen.add(f.receiptNo);
+   const m=fe.find(x=>x.status==="familyReceipt"&&x.receiptNo===f.receiptNo);
+   if(m&&fe.filter(x=>x.receiptNo===f.receiptNo&&x.status==="paid"&&ids.has(x.studentId)).length===m.count)add(m.receivedCur,m.received)
+  }
+ }
+ return out
+}
+function familyGroups(fe){
+ const groups=new Map();
+ for(const m of fe.filter(x=>x.status==="familyReceipt").sort((a,b)=>b.paidOn.localeCompare(a.paidOn))){
+  if(!groups.has(m.familyId))groups.set(m.familyId,{id:m.familyId,guardian:m.guardian,ids:new Set(),receipts:[]});
+  const g=groups.get(m.familyId);g.receipts.push(m);
+  for(const r of fe)if(r.studentId&&r.receiptNo===m.receiptNo&&r.status==="paid")g.ids.add(r.studentId)
+ }
+ return [...groups.values()].sort((a,b)=>a.guardian.localeCompare(b.guardian))
+}
+function familyPanel(u,st,fe,months){
+ const w=payWords(),groups=familyGroups(fe),Y=FEES.year;
+ const month=Y===+ym().slice(0,4)?ym():months[0];
+ const names=g=>[...g.ids].map(id=>stuLabel(st.find(s=>s.id===id))).filter(Boolean).join(" · ");
+ const rows=groups.map((g,i)=>`<tr><td><strong>${esc(g.guardian)}</strong><div class="muted">${esc(names(g))}</div><button class="btn l s" data-fam="${i}">＋ ${w.family}</button></td>${months.map(mo=>{
+ const rs=g.receipts.filter(x=>x.month===mo);
+ return `<td>${rs.map(x=>`<button class="paySlip" data-rcpt="${esc(x.receiptNo)}"><b>${payFmt(x.paid,x.paidCur)}</b><small>↓ ${payFmt(x.received,x.receivedCur)}</small></button>`).join("")||`<button class="btn l s" aria-label="${esc(g.guardian+" "+mo)}" data-fam="${i}" data-period="${mo}">＋</button>`}</td>`
+ }).join("")}</tr>`).join("");
+ on7("familyDesk",u,root=>{
+  root.onclick=e=>{const b=e.target.closest("[data-fam]");if(b&&auth.user()?.uid===u.uid)familyForm(u,st,fe,groups[Number(b.dataset.fam)],b.dataset.period||month)};
+  root.querySelector("input").oninput=e=>{const q=fold(e.target.value);root.querySelectorAll("tbody tr").forEach(tr=>tr.hidden=!fold(tr.cells[0].textContent).includes(q))}
+ });
+ return `<section id="familyDesk" class="card"><div class="between"><h2>${w.families} · ${Y}</h2><button class="btn p" data-fam="-1">＋ ${w.family}</button></div><p class="muted">${w.shared}</p><input type="search" placeholder="${esc(t("search"))} · ${w.guardian}" ${rows?"":"hidden"}><div style="overflow:auto"><table class="tbl fgrid"><thead><tr><th>${w.guardian}</th>${months.map((mo,i)=>`<th>${esc(monShort(Y,i+1))}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>${rows?"":`<p>${learnerText("Choose Family payment to start a family register.","Choisissez Paiement familial pour créer votre registre.","اختر دفعة عائلية لبدء سجل العائلات.")}</p>`}</section>`
+}
+function familyForm(u,st,fe,group,month,sid=""){
+ if(!canFees(u)||auth.user()?.uid!==u.uid)return;
+ const tr=learnerText,w=payWords(),last=group?.receipts[0],preferred=last?.paidCur||"USD",order=[...st].sort((a,b)=>Number(!!group?.ids.has(b.id))-Number(!!group?.ids.has(a.id))||a.name.localeCompare(b.name));
+ const amount=(k,label,req=false)=>`<label>${label}<input name="${k}" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" ${req?"required":""}></label>`;
+ const money=(k,label,unit)=>`<div class="payPair">${amount(k,label,true)}<label>${t("fx_cur")}<select name="${k}Cur">${payOpts(unit)}</select></label></div>`;
+ const m=mkModal(`<div class="between"><h2>${w.family}</h2><button class="btn l" data-x>${t("cancel")}</button></div>
+ <form id="familyPay"><div class="f5pick"><label>${w.guardian}<input name="guardian" required maxlength="120" dir="auto" value="${esc(group?.guardian||"")}"></label><label>${w.month}<input type="month" name="month" required value="${month}"></label></div>
+ <h3>${w.choose}</h3><input type="search" name="findStudent" placeholder="${esc(t("search"))}"><div class="payRoster">${order.map(s=>`<label><input type="checkbox" name="member" value="${esc(s.id)}" ${sid===s.id||!sid&&group?.ids.has(s.id)?"checked":""}><span>${esc(stuLabel(s))} <small>${esc(s.code||"")}</small></span><small></small></label>`).join("")}</div>
+ <div class="payPicked" role="status"></div>
+ <div class="f5pick">${amount("gross",w.gross)}${amount("discount",w.discount)}</div><p class="muted" id="payCalc"></p>
+ ${money("paid",w.paid,preferred)}${money("received",w.received,last?.receivedCur||"GNF")}<p class="muted">${w.manual} <bdi>535000 → 535,000 GNF</bdi></p>
+ <div class="f5pick"><label>${t("fx_date")}<input name="paidOn" type="date" value="${isoDate()}" max="${isoDate()}" required></label><label>${t("fx_method")}<select name="method">${["cash","mobile","bank","other"].map(k=>`<option value="${k}">${t("fx_"+k)}</option>`).join("")}</select></label></div>
+ <label>${t("fx_note")}<input name="note" maxlength="250"></label><p>${w.shared}</p>
+ <div role="alert" class="err"></div><div class="payReview"></div><button type="submit" class="btn p">${w.preview}</button></form>`,"wide");
+ const f=m.querySelector("form"),fields=f.elements,el=k=>fields.namedItem(k),members=[...f.querySelectorAll("[name=member]")],out=f.querySelector(".payPicked"),error=f.querySelector('[role=alert]'),preview=f.querySelector(".payReview"),submit=f.querySelector('[type=submit]');
+ let pending=null;
+ const selected=()=>members.flatMap((b,i)=>b.checked&&!b.disabled?[order[i]]:[]);
+ function refresh(){
+  pending=null;preview.replaceChildren();submit.textContent=w.preview;error.textContent="";
+  const mo=el("month").value;
+  members.forEach((b,i)=>{
+   b.disabled=fe.some(x=>x.studentId===b.value&&x.month===mo&&x.status==="paid");
+   if(b.disabled)b.checked=false;
+   b.parentElement.lastElementChild.textContent=b.disabled?t("paid"):group?.ids.has(b.value)?"★":""
+  });
+  const a=selected();out.textContent=a.length+" · "+a.map(s=>stuLabel(s)+(s.code?" ("+s.code+")":"")).join(" · ");
+  const k=el("paidCur").value,off=payMinor(el("discount").value||"0",k),paid=payMinor(el("paid").value,k),gross=el("gross").value?payMinor(el("gross").value,k):paid+off;
+  f.querySelector("#payCalc").textContent=w.discount+" · "+k+"  |  "+w.net+" · "+(Number.isFinite(gross)&&gross>=off?payFmt(payMajor(gross-off,k),k):"—");
+  submit.disabled=!a.length
+ }
+ el("findStudent").oninput=e=>{const q=fold(e.target.value);members.forEach((b,i)=>{const s=order[i];b.parentElement.hidden=!fold([s.name,s.nameAr,stuLabel(s),s.code].join(" ")).includes(q)})};
+ f.oninput=e=>{if(e.target!==el("findStudent"))refresh()};f.onchange=e=>{if(e.target!==el("findStudent"))refresh()};refresh();
+ f.onsubmit=async e=>{
+  e.preventDefault();if(submit.disabled)return;
+  error.textContent="";
+  try{
+   if(auth.user()?.uid!==u.uid||!canFees(auth.user()))throw Error(t("viewOnly"));
+   const v=Object.fromEntries(new FormData(f)),a=selected(),fingerprint=JSON.stringify([v,a.map(s=>s.id)]);
+   if(!pending||pending.key!==fingerprint){
+    const rno="RF-"+v.paidOn.replace(/-/g,"")+"-"+crypto.randomUUID().slice(0,12).toUpperCase(),familyId=group?.id||crypto.randomUUID();
+    const writes=payBuild(u,a,v,rno,familyId);
+    const details=familyReceipt(writes[0].data,writes.slice(1).map(x=>x.data));
+    preview.innerHTML=`<h3>${w.preview}</h3>`+details.html+`<p>${tr("Full receipt access · linked guardians","Accès au reçu complet · tuteurs liés","الوصول للإيصال الكامل · أولياء الأمور المرتبطون")} · ${writes[0].data.parentEmails.length}</p>`;
+    pending={key:fingerprint,writes,rno};submit.textContent=w.save;preview.scrollIntoView({block:"nearest"});return
+   }
+   const {writes,rno}=pending;
+   if(!confirm(w.save+"?\n"+v.guardian+" · "+v.month+"\n"+a.map(stuLabel).join(" · ")+"\n"+w.paid+" · "+payFmt(v.paid,v.paidCur)+"\n"+w.received+" · "+payFmt(v.received,v.receivedCur)))return;
+   submit.disabled=true;f.inert=true;
+   await api.familyCommit(writes,u.uid);
+   api.clearCache?.();m.remove();if(auth.user()?.uid!==u.uid)return;
+   FEES.year=Number(v.month.slice(0,4));toast(t("saved"));await render();await showReceipt(rno)
+  }catch(x){error.textContent=x.message;submit.disabled=false;f.inert=false;error.scrollIntoView({block:"nearest"})}
+ }
+}
 async function feeStudents(u){return u.role==="teacher"?await api.list("students",["teacherUids","array-contains",u.uid]):await api.list("students")}
 async function feeList(u,extra){const w=u.role==="teacher"?["teacherUids","array-contains",u.uid]:u.role==="parent"?["parentEmails","array-contains",u.email.toLowerCase()]:null;const ws=[...(extra?[extra]:[]),...(w?[w]:[])];return api.list("fees",ws.length?(ws.length===1?ws[0]:ws):undefined)}
-async function feesView(u){const ed=canFees(u);const [st,fe,cl]=await Promise.all([feeStudents(u),feeList(u),u.role==="teacher"?api.list("classes",["teacherUid","==",u.uid]):api.list("classes")]);
+async function feesView(u){const ed=canFees(u);const [st,fe,cl]=await Promise.all([feeStudents(u),feeList(u),u.role==="teacher"?api.list("classes",["teacherUid","==",u.uid]):can(u,"classes")?api.list("classes"):[]]);
  cl.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));if(FEES.cid!=="all"&&!cl.some(c=>c.id===FEES.cid))FEES.cid="all";
  const list=st.filter(s=>FEES.cid==="all"||(s.classIds||[]).includes(FEES.cid)).sort((a,b)=>(a.code||"~").localeCompare(b.code||"~")||a.name.localeCompare(b.name));
  const Y=FEES.year,months=[...Array(12)].map((_,i)=>`${Y}-${String(i+1).padStart(2,"0")}`),cm=ym();const F={};fe.forEach(f=>F[f.studentId+"|"+f.month]=f);
- const paidNow=list.filter(s=>F[s.id+"|"+cm]?.status==="paid");const coll={};paidNow.forEach(s=>{const f=F[s.id+"|"+cm];const k=f.cur||"";coll[k]=(coll[k]||0)+(+f.amount||0)});
- const cell=(s,m)=>{const f=F[s.id+"|"+m];const cls=f?(f.status==="paid"?"paid":"due"):"";const lab=f?(f.status==="paid"?"✓":"✗"):"·";const dis=!ed&&!(f&&f.status==="paid");return `<td><button class="fcell ${cls}" ${dis?"disabled":""} data-fee="${esc(s.id)}|${m}" title="${esc(monLabel(m))}">${lab}</button></td>`};
+ const paidNow=list.filter(s=>F[s.id+"|"+cm]?.status==="paid");const coll=familyCollected(fe,list,cm);
+ const cell=(s,m)=>{const f=F[s.id+"|"+m];const cls=f?(f.status==="paid"?"paid":"due"):"";const lab=f?(f.status==="paid"?"✓":"✗"):"·";const dis=!ed&&!(f&&f.status==="paid");return `<td><button class="fcell ${cls}" ${dis?"disabled":""} ${f?.familyPayment?`data-rcpt="${esc(f.receiptNo)}"`:`data-fee="${esc(s.id)}|${m}"`} title="${esc(monLabel(m))}">${lab}</button></td>`};
  setTimeout(()=>{const b=document.querySelector(`.fcell[data-fee$="|${cm}"]`);if(b)b.scrollIntoView({inline:"center",block:"nearest"});window.scrollTo(0,0)},60);
  return head("💳 "+t("fees"),ed?"":"👁️ "+t("fx_legendRO"))+searchBar()+`<div class="card" style="margin-bottom:12px"><div class="row" style="gap:10px;align-items:end">
   <label style="flex:1;min-width:180px">${t("cls")}<select id="fcls"><option value="all">${t("fx_all")}</option>${cl.map(c=>`<option value="${esc(c.id)}" ${FEES.cid===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}</select></label>
   <div class="row" style="gap:6px;align-items:center"><button class="btn l s" data-fy="-1">‹</button><b style="font-size:18px">${Y}</b><button class="btn l s" data-fy="1">›</button></div></div>
-  ${cm.startsWith(String(Y))?`<div class="row" style="gap:16px;margin-top:10px"><span><b>${paidNow.length}/${list.length}</b> ${t("fx_paidN")}</span><span>${t("fx_coll")}: <b>${Object.entries(coll).map(([k,v])=>v+" "+k).join(" · ")||"0"}</b></span></div>`:""}</div>
+  ${cm.startsWith(String(Y))?`<div class="row" style="gap:16px;margin-top:10px"><span><b>${paidNow.length}/${list.length}</b> ${t("fx_paidN")}</span><span>${t("fx_coll")} ${FEES.cid!=="all"?learnerText("(whole receipts only)","(reçus complets uniquement)","(إيصالات كاملة فقط)"):""}: <b>${Object.entries(coll).map(([k,v])=>esc(v+" "+k)).join(" · ")||"0"}</b></span></div>`:""}</div>
+  ${can(u,"fees")&&ed?familyPanel(u,st,fe,months):""}
   <p class="muted">${ed?t("fx_legend"):t("fx_legendRO")}</p>
   <div class="card" style="overflow-x:auto;padding:8px"><table class="tbl fgrid"><thead><tr><th>${t("student")}</th>${months.map((m,i)=>`<th>${esc(monShort(Y,i+1))}</th>`).join("")}</tr></thead><tbody>${list.map(s=>`<tr><td><b>${esc(stuLabel(s))}</b>${ed&&cm.startsWith(String(Y))&&F[s.id+"|"+cm]?.status!=="paid"?` <button class="lnk" data-act="feeRemind" data-id="${esc(s.id)}" title="${esc(t("fr_title"))}">🔔</button>`:""}<div class="muted" style="font-size:12px">${esc([s.code,s.fee?s.fee+" "+(s.cur||"")+" "+t("fx_pm"):""].filter(Boolean).join(" · "))}</div></td>${months.map(m=>cell(s,m)).join("")}</tr>`).join("")||`<tr><td colspan="13">${t("none")}</td></tr>`}</tbody></table></div>`}
 async function feeCell(key){const u=auth.user();const [sid,m]=key.split("|");const ed=canFees(u);const st=(await feeStudents(u)).find(x=>x.id===sid);if(!st)return;
  const fe=await feeList(u,["studentId","==",sid]);const f=fe.find(x=>x.month===m);
+ if(f?.familyPayment){await showReceipt(f.receiptNo);return}
  if(!ed){if(f&&f.status==="paid"&&f.receiptNo)showReceipt(f.receiptNo);return}
  const Y=+m.slice(0,4);const months=[...Array(12)].map((_,i)=>`${Y}-${String(i+1).padStart(2,"0")}`);const paid=new Set(fe.filter(x=>x.status==="paid").map(x=>x.month));
  const m0=document.createElement("div");m0.className="modal";
- m0.innerHTML=`<div class="mbox"><h2>💳 ${esc(stuLabel(st))}</h2><div class="muted">${esc(st.code||"")}</div><form id="feeF" style="display:grid;gap:10px;margin-top:10px">
+ m0.innerHTML=`<div class="mbox"><h2>💳 ${esc(stuLabel(st))}</h2><div class="muted">${esc(st.code||"")}</div>${can(u,"fees")&&f?.status!=="paid"?`<button type="button" id="openFamily" class="btn p">＋ ${payWords().family}</button>`:""}<form id="feeF" style="display:grid;gap:10px;margin-top:10px">
   <label>${t("fx_months")}<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${months.map((x,i)=>`<label class="chip" style="cursor:pointer"><input type="checkbox" name="mo" value="${x}" ${x===m||(f&&f.receiptNo&&fe.some(y=>y.receiptNo===f.receiptNo&&y.month===x))?"checked":""} ${paid.has(x)&&x!==m&&!(f&&fe.some(y=>y.receiptNo===f.receiptNo&&y.month===x))?"disabled":""}> ${esc(monShort(Y,i+1))}${paid.has(x)?" ✓":""}</label>`).join("")}</div></label>
   <div class="row" style="gap:10px"><label style="flex:1">${t("fx_amount")}<input name="amount" type="number" step="any" min="0" value="${esc(f?.amount??st.fee??"")}"></label><label style="width:110px">${t("fx_cur")}<input name="cur" list="curL" value="${esc(f?.cur||st.cur||"")}"></label></div>
-  <datalist id="curL">${["£","€","$","SAR","GNF","¥","CFA"].map(x=>`<option value="${x}">`).join("")}</datalist>
+  <datalist id="curL">${[...payUnits,"£","€","$","SAR","¥","CFA"].map(x=>`<option value="${x}">`).join("")}</datalist>
   <div class="row" style="gap:10px"><label style="flex:1">${t("fx_date")}<input name="paidOn" type="date" value="${esc(f?.paidOn||isoDate())}"></label><label style="flex:1">${t("fx_method")}<select name="method">${["cash","bank","mobile","other"].map(k=>`<option value="${k}" ${f?.method===k?"selected":""}>${t("fx_"+k)}</option>`).join("")}</select></label></div>
   <label>${t("fx_note")}<input name="note" value="${esc(f?.note||"")}"></label>
   <div class="row" style="gap:8px;justify-content:flex-end;flex-wrap:wrap">${f?`<button type="button" class="btn l" data-fx="clear">${t("fx_clear")}</button>`:""}<button type="button" class="btn l" data-fx="due">${t("fx_unpaid")}</button><button type="button" class="btn l" data-fx="x">${t("cancel")}</button><button type="submit" class="btn p">${t("fx_save")}</button></div></form></div>`;
  document.body.appendChild(m0);const fm=m0.querySelector("#feeF");const close=()=>m0.remove();
+ const toFamily=m0.querySelector("#openFamily");if(toFamily)toFamily.onclick=async()=>{try{const [students,fees]=await Promise.all([feeStudents(u),feeList(u)]);const groups=familyGroups(fees).filter(g=>g.ids.has(sid));close();familyForm(u,students,fees,groups.length===1?groups[0]:null,m,sid)}catch(x){toast(x.message)}};
  const base=()=>({studentId:st.id,studentName:st.name,code:st.code||"",classIds:st.classIds||[],teacherUids:st.teacherUids||[],parentEmails:st.parentEmails||[],by:u.name,updated:isoDate()});
  m0.addEventListener("click",async e=>{if(e.target===m0)close();const a=e.target.dataset&&e.target.dataset.fx;if(!a)return;
   if(a==="x"){close();return}
@@ -1321,17 +1487,17 @@ function receiptHtml(fs){const f=fs[0],tot=fs.reduce((a,x)=>a+(+x.amount||0),0);
  <tr><td>${t("fx_amount")}</td><td>${esc(f.amount)} ${esc(f.cur||"")}${fs.length>1?" × "+fs.length:""}</td></tr><tr><td>${t("fx_total")}</td><td><b style="font-size:18px">${tot} ${esc(f.cur||"")}</b></td></tr>
  <tr><td>${t("fx_date")}</td><td>${esc(f.paidOn)} · ${t("fx_"+(f.method||"cash"))}</td></tr><tr><td>${t("fx_by")}</td><td>${esc(f.by||"")}</td></tr>${f.note?`<tr><td>${t("fx_note")}</td><td>${esc(f.note)}</td></tr>`:""}</table>
  <p style="margin:12px 0 0;text-align:center;color:#0f4d32;font-weight:700">${esc(t("fx_thanks"))}</p></div>`}
-async function showReceipt(rno){const u=auth.user();let fs=[];try{fs=(await feeList(u,["receiptNo","==",rno])).filter(x=>x.status==="paid").sort((a,b)=>a.month.localeCompare(b.month))}catch(e){}if(!fs.length)return;
- let wa="";try{const s=(await feeStudents(u)).find(x=>x.id===fs[0].studentId);wa=waDigits(s?.parentWa)}catch(e){}
- const txt=receiptText(fs),html=receiptHtml(fs);
- const tot=fs.reduce((a,x)=>a+(+x.amount||0),0);const cmsg=t("fx_cMsg").replace("{amt}",tot+" "+(fs[0].cur||"")).replace("{stu}",fs[0].studentName).replace("{mon}",fs.map(x=>monLabel(x.month)).join(", ")).replace("{rno}",fs[0].receiptNo);
- const kind=`<div class="row" style="gap:6px;margin-bottom:10px"><button type="button" class="btn p s" data-rk="c">✅ ${t("fx_confirm")}</button><button type="button" class="btn l s" data-rk="r">🧾 ${t("fx_full")}</button></div><textarea id="rTxt" readonly style="width:100%;min-height:110px;margin-bottom:10px">${esc(cmsg)}</textarea>`;
+async function showReceipt(rno){const u=auth.user();let fs=[],master;try{const matches=await feeList(u,["receiptNo","==",rno]);master=matches.find(x=>x.status==="familyReceipt");fs=matches.filter(x=>x.status==="paid").sort((a,b)=>a.month.localeCompare(b.month))}catch(e){toast(e.message);return}if(!fs.length||auth.user()?.uid!==u.uid)return;const family=fs[0].familyPayment;
+ let wa="";if(!family)try{const s=(await feeStudents(u)).find(x=>x.id===fs[0].studentId);wa=waDigits(s?.parentWa)}catch(e){}
+ if(auth.user()?.uid!==u.uid)return;const {txt,html}=family?familyReceipt(master,fs):{txt:receiptText(fs),html:receiptHtml(fs)};
+ const tot=fs.reduce((a,x)=>a+(+x.amount||0),0);const cmsg=family?txt:t("fx_cMsg").replace("{amt}",tot+" "+(fs[0].cur||"")).replace("{stu}",fs[0].studentName).replace("{mon}",fs.map(x=>monLabel(x.month)).join(", ")).replace("{rno}",fs[0].receiptNo);
+ const kind=family?`<textarea id="rTxt" readonly hidden>${esc(cmsg)}</textarea>`:`<div class="row" style="gap:6px;margin-bottom:10px"><button type="button" class="btn p s" data-rk="c">✅ ${t("fx_confirm")}</button><button type="button" class="btn l s" data-rk="r">🧾 ${t("fx_full")}</button></div><textarea id="rTxt" readonly style="width:100%;min-height:110px;margin-bottom:10px">${esc(cmsg)}</textarea>`;
  const m=info(t("fx_receipt"),kind+html,`<button type="button" class="btn l" id="rPrint">🖨️ ${t("fx_pdf")}</button><a class="btn g" id="rWa" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(cmsg)}">🟢 ${t("fx_sendWa")}</a>${navigator.share?`<button type="button" class="btn l" id="rShare">📤 ${t("fx_share")}</button>`:""}<button type="button" class="btn l" id="rCopy">📋 ${t("copy")}</button>`);
  let cur=cmsg;const setK=k=>{cur=k==="c"?cmsg:txt;m.querySelector("#rTxt").value=cur;m.querySelector("#rWa").href=`https://wa.me/${wa}?text=${encodeURIComponent(cur)}`;m.querySelectorAll("[data-rk]").forEach(b=>b.className="btn "+(b.dataset.rk===k?"p":"l")+" s")};
  m.querySelectorAll("[data-rk]").forEach(b=>b.onclick=()=>setK(b.dataset.rk));
  const sh=m.querySelector("#rShare");if(sh)sh.onclick=async()=>{try{await navigator.share({title:t("fx_rTitle")+" "+fs[0].receiptNo,text:cur})}catch(e){}};
  m.querySelector("#rCopy").onclick=async()=>{try{await navigator.clipboard.writeText(cur);toast(t("copied"))}catch(e){}};
- m.querySelector("#rPrint").onclick=()=>{const w=popDoc();if(!w){window.print();return}w.document.write(`<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${esc(fs[0].receiptNo)}</title><style>body{font-family:system-ui,sans-serif;margin:24px}.rcpt{border:2px solid #0f4d32;border-radius:14px;padding:20px;max-width:640px;margin:auto}.rcpt h3{margin:0}.rcpt table{width:100%;border-collapse:collapse;margin-top:12px}.rcpt td{padding:6px 2px;border-bottom:1px dashed #ccc}.rcpt td:first-child{color:#555;width:38%}</style></head><body>${html.replace('/assets/logo-192.png',location.origin+'/assets/logo-192.png')}<script>onload=()=>setTimeout(()=>print(),300)<\/script></body></html>`);w.document.close()}}
+ m.querySelector("#rPrint").onclick=()=>{if(family){printDoc(t("fx_receipt")+" · "+rno,html);return}const w=popDoc();if(!w){window.print();return}w.document.write(`<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${esc(fs[0].receiptNo)}</title><style>body{font-family:system-ui,sans-serif;margin:24px}.rcpt{border:2px solid #0f4d32;border-radius:14px;padding:20px;max-width:640px;margin:auto}.rcpt h3{margin:0}.rcpt table{width:100%;border-collapse:collapse;margin-top:12px}.rcpt td{padding:6px 2px;border-bottom:1px dashed #ccc}.rcpt td:first-child{color:#555;width:38%}</style></head><body>${html.replace('/assets/logo-192.png',location.origin+'/assets/logo-192.png')}<script>onload=()=>setTimeout(()=>print(),300)<\/script></body></html>`);w.document.close()}}
 async function saveTracker(snap){clearTimeout(TR.timer);TR.timer=null;const d=snap||TR.pending;TR.pending=null;const s=d?.s||TR.student,cid=d?.cid||TR.cid,items=d?.items||TR.items,grades=d?.grades||TR.grades||{};const u=auth.user();if(!s||!u)return;
  try{await api.set("trackers",s.id+"_"+cid,{studentId:s.id,studentName:s.name,curId:cid,items,grades,updated:isoDate(),updatedBy:u.name,teacherUids:s.teacherUids||[],parentEmails:viewers(s)});trackerFailed=false;toast(t("saved"))}catch(e){trackerFailed=true;if(!TR.pending)TR.pending=d||{s,cid,items,grades};toast("⚠️ "+(e.message||e.code||"Save failed"))}}
 function queueTracker(){TR.pending={s:TR.student,cid:TR.cid,items:{...TR.items},grades:{...(TR.grades||{})}};clearTimeout(TR.timer);TR.timer=setTimeout(()=>saveTracker(),700)}
