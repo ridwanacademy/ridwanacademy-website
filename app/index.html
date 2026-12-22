@@ -232,6 +232,7 @@ textarea{min-height:90px;resize:vertical}
 .p4links,.p4bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.p4links{justify-content:center;display:none}@media(max-width:960px){.p4links{display:flex}}.p4bar select{max-width:100%}.p4day:first-child{border-top:4px solid #148259}.p4day p,.p4set{border-top:1px solid #adcaba;padding-top:10px}.p4list{max-height:50vh;overflow:auto}.p4item{display:flex;align-items:center;gap:12px;cursor:pointer;padding:10px;overflow-wrap:anywhere}.p4item small{display:block}.p4item input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#126244}#p4feed button[aria-pressed=true]{background:#10583e;color:white}#p4feed .opline{overflow-wrap:anywhere;flex-wrap:wrap}
 .f5pick,.f5grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}.f5pick select{width:100%}.f5extra{margin-top:8px}.f5extra summary,#f5wrap summary{cursor:pointer;padding:8px 0;font-weight:600}.f5extra label{display:block;margin-top:6px}.f5matrix{display:grid;grid-template-columns:1.55fr repeat(4,1fr);gap:5px;align-items:stretch;margin:14px 0;font-size:13px;text-align:center}.f5matrix b{align-self:center;text-align:start;overflow-wrap:anywhere}.f5matrix small{display:block;font-size:12px}.f5matrix button{border:0;color:#fff;background:#145c45;border-radius:8px;padding:5px 1px;cursor:pointer;font-size:12px}.f5cell{display:grid;align-items:center;min-height:54px;border-radius:8px;color:#103e30;background:linear-gradient(to top,#a5e0c5 var(--pct),#f1f5f3 var(--pct));font-weight:700}.f5tip{border-inline-start:3px solid #26916d;padding-inline-start:12px;margin-top:14px}.f5alerts button{display:block;text-align:start;width:100%;padding:12px;border:1px solid #ecd9ac;border-radius:9px;background:#fffaea;color:#583a08;margin-bottom:6px;cursor:pointer}#f5wrap{overflow-wrap:anywhere}#f5wrap .card{min-width:0} @media(max-width:1100px){.f5grid,.f5pick{grid-template-columns:minmax(0,1fr)}}@media(max-width:480px){.f5matrix{gap:3px;font-size:11px}.f5matrix button{font-size:10px}.f5grid>.card{padding:10px}}
 .r6[open]{border-top:3px solid #207357}.r6>label{display:flex;align-items:center;gap:10px;margin:10px 0}.r6 input[type=checkbox]{width:18px;height:18px;accent-color:#145c45}.r6 input[type=date]{max-width:100%;min-width:0}.r6 button{margin-top:8px}.r6 button:disabled{opacity:.5;cursor:default}.r6 summary{color:inherit}.r6 [role=status]{font-weight:600}
+.week7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}.week7>b{font-size:12px;overflow-wrap:anywhere}.week7 button{border:1px solid #dbe8df;border-radius:9px;min-height:54px;background:#f6faf8;color:#244737;cursor:pointer;padding:3px;font:600 14px system-ui}.week7 button:disabled{opacity:1;cursor:default}.week7 button small{display:block;font-size:11px}.week7 .has7{background:#146348;color:white}.week7 .off7{background:#ffedbc;color:#70400c}.week7 .now7{outline:2px solid #d49a2d;outline-offset:1px}.desk7 summary{font-weight:700;cursor:pointer;padding:8px 0}.desk7 article,#cal7 article{overflow-wrap:anywhere}.tiles7{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px}.tiles7>div{font-size:13px;background:#edf6f1;color:#214e3b;padding:12px;border-radius:12px}.tiles7 b{display:block;font-size:22px;direction:ltr;text-align:match-parent}.issue7{border-inline-start:3px solid #ca8b29;padding-inline-start:10px}.desk7 textarea{min-height:100px}.desk7 article[hidden]{display:none}@media(max-width:530px){.week7{gap:3px}.week7 button{font-size:12px;min-height:44px}.tiles7{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -338,7 +339,7 @@ Object.assign(I.ar,{"an_web": "الجميع + الموقع العام", "an_webO
  "pc_btn":"بطاقة التقدّم","pc_title":"بطاقة تقدّم الطالب","pc_week":"آخر ٧ أيام","pc_month":"هذا الشهر","pc_png":"حفظ كصورة (PNG)","pc_ayahs":"الآيات","pc_latest":"آخر درس","pc_quran":"حفظ القرآن الكريم","pc_done":"تم حفظ الصورة"});
 const t=k=>I[lang][k]??I.en[k]??k;
 // ---- new-version check: an old saved copy offers a one-tap update ----
-const BUILD="20261222.4";
+const BUILD="20261222.5";
 const platformHome="https://ridwanacademy-website.pages.dev/app/";
 const fixedRelease=/^[a-f0-9]{8}\.ridwanacademy-website\.pages\.dev$/i.test(location.hostname);
 const upText=(en,fr,ar)=>lang==="ar"?ar:lang==="fr"?fr:en;
@@ -580,7 +581,8 @@ function moreSheet(){const u=auth.user();if(!u)return;const [,rest]=splitNav(nav
 const P_OPEN=["library"];   // pages every Principal has, whatever is ticked
 Object.assign(I.en,{centre:"Notifications",revisionWeek:"Revision planner"});Object.assign(I.fr,{centre:"Notifications",revisionWeek:"Révisions"});Object.assign(I.ar,{centre:"الإشعارات",revisionWeek:"خطة المراجعة"});
 Object.assign(I.en,{insights:"Learning insights"});Object.assign(I.fr,{insights:"Suivi des progrès"});Object.assign(I.ar,{insights:"متابعة التعلّم"});
-const navFor=u=>{let n=u.role==="principal"?NAV.admin.filter(([k])=>P_OPEN.includes(k)||can(u,permOf(k))):(NAV[u.role]||[]);if(u.role==="teacher")n=n.filter(([k])=>!T_NAV[k]||T_NAV[k](u));if(u.role==="principal")n=[n[0],["messages","💬"],...n.slice(1).filter(([k])=>k!=="noms"&&k!=="hof"),["noms","🏅"],["hof","🏆"]];if(u.role==="admin"||u.role==="principal")n=[...n,["reports","🗒️"]];if(u.teaches&&(u.role==="admin"||u.role==="principal"))n=[n[0],...TEACH_NAV,...n.slice(1)];if(u.role==="principal"&&u.teaches&&!n.some(x=>x[0]==="progress"))n.splice(n.findIndex(x=>x[0]==="reports"),0,["progress","📈"]);n=[...n,["centre","🔔"]];if(["student","parent","admin"].includes(u.role)||u.role==="teacher"&&tSee(u,"tracker")&&tSee(u,"lessons")||u.role==="principal"&&(u.teaches||can(u,"students")&&can(u,"tracker"))){if(u.role!=="principal"||u.teaches||can(u,"classes"))n.push(["insights","📊"]);n.push(["revisionWeek","🔁"])};const seen=new Set();return n.filter(x=>!seen.has(x[0])&&seen.add(x[0]))};
+Object.assign(I.en,{cal7:"Academic calendar",course7:"Interactive curriculum",desk7:"Academic supervision",own7:"My teaching"});Object.assign(I.fr,{cal7:"Calendrier scolaire",course7:"Programme interactif",desk7:"Suivi pédagogique",own7:"Mon enseignement"});Object.assign(I.ar,{cal7:"التقويم الدراسي",course7:"المنهج التفاعلي",desk7:"الإشراف الأكاديمي",own7:"تدريسي"});
+const navFor=u=>{let n=u.role==="principal"?NAV.admin.filter(([k])=>P_OPEN.includes(k)||can(u,permOf(k))):(NAV[u.role]||[]);if(u.role==="teacher")n=n.filter(([k])=>!T_NAV[k]||T_NAV[k](u));if(u.role==="principal")n=[n[0],["messages","💬"],...n.slice(1).filter(([k])=>k!=="noms"&&k!=="hof"),["noms","🏅"],["hof","🏆"]];if(u.role==="admin"||u.role==="principal")n=[...n,["reports","🗒️"]];if(u.teaches&&(u.role==="admin"||u.role==="principal"))n=[n[0],...TEACH_NAV,...n.slice(1)];if(u.role==="principal"&&u.teaches&&!n.some(x=>x[0]==="progress"))n.splice(n.findIndex(x=>x[0]==="reports"),0,["progress","📈"]);n=[...n,["centre","🔔"]];if(["student","parent","admin"].includes(u.role)||u.role==="teacher"&&tSee(u,"tracker")&&tSee(u,"lessons")||u.role==="principal"&&(u.teaches||can(u,"students")&&can(u,"tracker"))){if(u.role!=="principal"||u.teaches||can(u,"classes"))n.push(["insights","📊"]);n.push(["revisionWeek","🔁"])};n.splice(1,0,["cal7","📅"],["course7","📚"]);if(opsAllowed(u))n.splice(1,0,[u.role==="teacher"?"own7":"desk7","📋"]);const seen=new Set();return n.filter(x=>!seen.has(x[0])&&seen.add(x[0]))};
 const toast=m=>{const d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)};
 function setLang(l){lang=l;try{localStorage.setItem("ra-lang",l)}catch(e){}document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";render()}
 const langBtns=()=>`<div class="langs" role="group" aria-label="Language">${["en","fr","ar"].map(l=>`<button data-lang="${l}" aria-pressed="${l===lang}">${l==="ar"?"ع":l.toUpperCase()}</button>`).join("")}</div>`;
@@ -784,7 +786,7 @@ function attendanceView(u){
  '<section class="card" id="rollView"><div class="row" style="display:flex;flex-wrap:wrap;align-items:end;gap:10px"><label>'+t("lx_from")+'<input id="rollFrom" type="date" value="'+esc(from)+'"></label><label>'+t("lx_to")+'<input id="rollTo" type="date" value="'+esc(to)+'"></label><label>'+t("classes")+'<select id="rollClass"></select></label><label>'+who+' / '+t("student")+'<input id="rollFind" type="search"></label><button class="btn l" id="rollRetry">↻ '+tr("Refresh","Actualiser","تحديث")+'</button><button id="rollPDF" class="btn p" disabled>🖨 PDF</button></div><div id="rollRows" style="overflow:auto;margin-top:16px">…</div></section>'
 }
 
-const VIEWS={insights:focusView,centre:centreView,revisionWeek:revisionView,attendanceLog:attendanceView,
+const VIEWS={cal7:calendar7,course7,desk7,own7:desk7,insights:focusView,centre:centreView,revisionWeek:revisionView,attendanceLog:attendanceView,
  // ---- overseer
  async dash(u){const safe=p=>p.catch(()=>[]);const [st,cl,us,fe,no]=await Promise.all([safe(api.list("students")),safe(api.list("classes")),teachers(),can(u,"fees")?safe(api.list("fees")):Promise.resolve([]),safe(api.list("notes"))]);
   const tk=todayKey(),todayD=isoDate();const tm=c=>(slotsOf(c).find(x=>x[0]===tk)||[])[1]||c.time||"";
@@ -1734,7 +1736,7 @@ Object.assign(ACT,{apFilter:k=>{APP_F=k;render()},
  addApplicant:()=>form(t("add"),[{k:"name",l:t("name"),req:1},{k:"age",l:t("age"),type:"number"},{k:"programs",l:t("programs")},{k:"country",l:t("country")},{k:"phone",l:"WhatsApp",type:"tel"},{k:"note",l:t("ap_note"),type:"area"}],async v=>{await api.add("applicants",{...v,status:"new",created:new Date(),source:"staff"})})});
 
 // ============ holidays & cancelled classes ============
-let HOL=null;async function loadHol(force){if(HOL&&!force)return HOL;try{HOL=await api.list("holidays")}catch(e){HOL=[]}return HOL}
+let HOL=null;async function loadHol(force){try{HOL=await holidays7()}catch(e){HOL=await api.list("holidays").catch(()=>[])}return HOL}
 const holOn=(d,cid)=>(HOL||[]).find(h=>d>=h.from&&d<=(h.to||h.from)&&(!h.classId||h.classId===cid));
 const holLabel=h=>`${h.title||t("ho_title")} · ${h.from}${h.to&&h.to!==h.from?" → "+h.to:""}`;
 function holUpcoming(cids){const to=isoDate(),lim=addDay(to,30);return (HOL||[]).filter(h=>(h.to||h.from)>=to&&h.from<=lim&&(!h.classId||cids.includes(h.classId))).sort((a,b)=>a.from.localeCompare(b.from))}
@@ -1742,9 +1744,9 @@ const holBanner=cids=>{const H=holUpcoming(cids);return H.length?`<div class="ca
 Object.assign(ACT,{
  holidays:async()=>{const u=auth.user();const [H,cl]=await Promise.all([loadHol(true),api.list("classes")]);const ed=canEdit(u,"classes");
   const m=document.querySelector(".modal.holm")||document.createElement("div");m.className="modal holm";m.innerHTML=`<div class="mbox" style="max-width:600px"><h2>🏖 ${t("ho_h")}</h2><p class="muted">${t("ho_help")}</p>
-   <div class="list">${H.slice().sort((a,b)=>b.from.localeCompare(a.from)).map(h=>`<div class="item"><span>${esc(holLabel(h))} <span class="chip">${esc(h.className||t("fx_all"))}</span></span>${ed?delBtn("holidays",h.id):""}</div>`).join("")||`<p class="empty">${t("none")}</p>`}</div>
+   <div class="list">${H.slice().sort((a,b)=>b.from.localeCompare(a.from)).map(h=>`<div class="item"><span>${esc(holLabel(h))} <span class="chip">${esc(h.className||t("fx_all"))}</span></span>${!h.old?`<button class="btn l s" data-caljump7="${esc(h.from)}">${t("cal7")}</button>`:ed?delBtn("holidays",h.id):""}</div>`).join("")||`<p class="empty">${t("none")}</p>`}</div>
    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn l" data-x>${t("cancel")}</button>${ed?`<button class="btn p" data-act="addHoliday">＋ ${t("add")}</button>`:""}</div></div>`;
-  if(!m.isConnected){document.body.appendChild(m);m.addEventListener("click",e=>{if(e.target===m||e.target.hasAttribute("data-x"))m.remove()})}},
+  if(!m.isConnected){document.body.appendChild(m);m.addEventListener("click",e=>{if(e.target.dataset.caljump7){month7=e.target.dataset.caljump7.slice(0,7);m.remove();view="cal7";render();return}if(e.target===m||e.target.hasAttribute("data-x"))m.remove()})}},
  addHoliday:async()=>{document.querySelector(".modal.holm")?.remove();const cl=await api.list("classes");form("🏖 "+t("ho_h"),[{k:"title",l:t("ho_name"),req:1},{k:"from",l:t("ho_from"),type:"date",req:1},{k:"to",l:t("ho_to"),type:"date"},{k:"classId",l:t("classes"),type:"select",opts:[["",t("fx_all")],...cl.map(c=>[c.id,c.name])]}],
   async v=>{if(v.to&&v.to<v.from)throw new Error(t("ho_bad"));const c=cl.find(x=>x.id===v.classId);await api.add("holidays",{title:v.title.slice(0,80),from:v.from,to:v.to||v.from,classId:v.classId||"",className:c?.name||"",by:auth.user().uid,teacherUid:c?.teacherUid||""});await loadHol(true)})},
  cancelClass:async cid=>{const u=auth.user();const c=await api.get("classes",cid);form("🚫 "+t("ho_cancel")+" · "+c.name,[{k:"from",l:t("ho_date"),type:"date",req:1,v:isoDate()},{k:"title",l:t("ho_reason"),req:1}],
@@ -1821,7 +1823,7 @@ async function setupHtml(st,cl,us){const [info,sg]=await Promise.all([api.get("l
  const done=items.filter(x=>x[1]).length;if(done===items.length)return "";
  return `<details class="card dsec setup" ${done<items.length?"open":""}><summary><b>🧭 ${t("su_title")}</b> <span class="chip">${done}/${items.length}</span></summary><div class="list" style="margin-top:6px">${items.map(([k,ok,c,b])=>`<div class="item"><div>${ok?"✅":"⬜"} ${esc(t(k))} ${c?`<span class="muted">· ${c}</span>`:""}</div>${ok?"":b}</div>`).join("")}</div></details>`}
 async function alertsHtml(u){const safe=p=>p.catch(()=>[]);const to=isoDate(),from=addDay(to,-30);
- const [L,cl,st,fe,hol]=await Promise.all([safe(api.list("lessons",["date",">=",from])),safe(api.list("classes")),safe(api.list("students")),can(u,"fees")?safe(api.list("fees",["month","==",ym()])):Promise.resolve([]),safe(api.list("holidays"))]);
+ const [L,cl,st,fe,hol]=await Promise.all([safe(api.list("lessons",["date",">=",from])),safe(api.list("classes")),safe(api.list("students")),can(u,"fees")?safe(api.list("fees",["month","==",ym()])):Promise.resolve([]),safe(holidays7())]);
  const out=[];const nm=id=>st.find(s=>s.id===id)?.name||id;
  // 1) absent in the last two recorded lessons
  const by={};L.forEach(d=>{if(attCounted(d.att))(by[d.sid]=by[d.sid]||[]).push(d)});
@@ -1901,10 +1903,10 @@ function opsStart(root,u){
  function paint(){
   if(!alive())return;
   if(errors.size){root.innerHTML=`<b>${heading}</b><p role="alert">${unavailable}</p>`;return}
-  if(!data.classes||!data.holidays||!data.lessons||!data.attendance)return;
+  if(!data.classes||!data.settings||!data.holidays||!data.lessons||!data.attendance)return;
   const [from,to]=bounds(),teachers=teacherNames();
   if(!teachers.has(person))person="";
-  const {rows,unknown}=opsRows(data.classes.filter(c=>!person||person===key(c)),data.holidays,data.lessons,data.attendance,from,to,Date.now());
+  const {rows,unknown}=opsRows(data.classes.filter(c=>!person||person===key(c)),closures7(data.holidays,data.settings),data.lessons,data.attendance,from,to,Date.now());
   const tally=k=>k==="all"?rows.length:k==="abs"?rows.reduce((a,x)=>a+x.absent.length,0):rows.filter(x=>x.status===k).length;
   const pick=["all","done","missing","partial","open","abs",...(tally("review")||tab==="review"?["review"]:[])];
   shown=rows.filter(x=>tab==="all"||tab===x.status||tab==="abs"&&x.absent.length);
@@ -1987,8 +1989,8 @@ function opsStart(root,u){
  }
  opsOff=()=>{active=false;seq++;off.forEach(f=>f());periodOff.forEach(f=>f());logOff?.();clearInterval(timer)};
  const timer=setInterval(()=>{if(!alive()||document.hidden)return;if(today!==isoDate()){today=isoDate();subscribe()}else if(tab!=="log"&&tab!=="work"&&!root.contains(document.activeElement))paint()},60000);
- for(const col of ["classes","holidays","students"]){
-  const q=!mine||col==="holidays"?null:col==="classes"?["teacherUid","==",uid]:["teacherUids","array-contains",uid];
+ for(const col of ["classes","holidays","students","settings"]){
+  const q=col==="settings"?["section","==","calendar7"]:!mine||col==="holidays"?null:col==="classes"?["teacherUid","==",uid]:["teacherUids","array-contains",uid];
   off.push(api.watchCol(col,q,rows=>{data[col]=rows;paint()},()=>{errors.add(col);paint()}))
  }
  subscribe()
@@ -2298,6 +2300,167 @@ const hhmm=ms=>{const d=new Date(ms),now=new Date();const tm=d.toLocaleTimeStrin
 // The class roster is private. Resolve only the signed-in learner's own
 // published class copies, including when a list query is unavailable.
 const learnerText=(en,fr,ar)=>lang==="ar"?ar:lang==="fr"?fr:en;
+const tr7=learnerText,events7=()=>api.list("settings",["section","==","calendar7"]);
+function merged7(old,events){
+ const overrides=new Set(events.map(e=>e.legacy).filter(Boolean));
+ return [...old.filter(e=>!overrides.has(e.id)).map(e=>({...e,old:true,kind:"holiday"})),...events.filter(e=>!e.archived)]
+}
+const closures7=(old,events)=>merged7(old,events).filter(e=>e.kind==="holiday");
+async function holidays7(){const [h,e]=await Promise.all([api.list("holidays"),events7()]);return closures7(h,e)}
+let month7="";
+function types7(){return [["semester",tr7("Semester","Semestre","الفصل الدراسي")],["exam",tr7("Exam","Examen","اختبار")],["revision",t("lx_rev")],["holiday",tr7("Holiday · no classes","Congé · sans cours","عطلة · لا دروس")],["event",tr7("Event","Événement","فعالية")]]}
+function guard7(u){if(auth.user()?.uid!==u.uid||auth.user()?.role!=="admin")throw Error(t("viewOnly"))}
+async function save7(u,e,data,section){
+ guard7(u);
+ const doc={...data,section};
+ if(e&&!e.old){
+  const live=await api.get("settings",e.id,true);
+  if(!live||live.section!==section||live.changed!==e.changed)throw Error(tr7("Refresh before editing.","Actualisez avant de modifier.","حدّث قبل التعديل."));
+  guard7(u);await api.set("settings",e.id,{...doc,changed:Date.now()})
+ }else{
+  if(e?.old){if((await events7()).some(v=>v.legacy===e.id))throw Error(t("rf_btn"));doc.legacy=e.id;}
+  guard7(u);await api.add("settings",{...doc,changed:Date.now()})
+ }
+ HOL=null;api.clearCache?.()
+}
+function on7(id,u,setup){setTimeout(()=>{const root=document.getElementById(id);if(root&&auth.user()?.uid===u.uid)setup(root)},0)}
+async function calendar7(u){
+ const tr=tr7,ed=u.role==="admin",today=isoDate(),mo=month7||today.slice(0,7),start=mo+"-01",days=Array.from({length:31},(_,i)=>addDay(start,i)).filter(d=>d.startsWith(mo));
+ const [h,events,classes]=await Promise.all([api.list("holidays"),events7(),ed?api.list("classes"):[]]);
+ const all=merged7(h,events).sort((a,b)=>a.from.localeCompare(b.from)),shown=all.filter(e=>e.from<=days.at(-1)&&(e.to||e.from)>=start);
+ const types=types7(),label=k=>types.find(x=>x[0]===k)?.[1]||"—",dates=e=>e.from+(e.to&&e.to!==e.from?" → "+e.to:"");
+ function edit(e,day){
+  const opts=[["",tr("Academy-wide","Toute l’académie","كل الأكاديمية")],...classes.map(x=>[x.id,x.name])];
+  if(e?.classId&&!classes.some(c=>c.id===e.classId))opts.push([e.classId,e.className||"—"]);
+  form(t("cal7")+" · "+(e?t("edit"):t("add")),[
+   {k:"title",l:t("title"),req:true},{k:"kind",l:tr("Type","Type","النوع"),type:"select",opts:types},
+   {k:"from",l:t("ho_from"),type:"date",req:true,v:day},{k:"to",l:t("ho_to"),type:"date"},
+   {k:"time",l:tr("Start time · Riyadh (optional)","Heure de début · Riyad (facultatif)","وقت البدء · الرياض (اختياري)"),type:"time"},{k:"classId",l:t("cls"),type:"select",opts},{k:"details",l:tr("Details for all signed-in users","Détails visibles par tous les comptes","تفاصيل لجميع المستخدمين المسجلين"),type:"area"}],
+   async v=>{
+    if(!/^\d{4}-\d\d-\d\d$/.test(v.from)||!v.title||v.title.length>80||v.details.length>1500)throw Error(tr("Title 1–80 · Details ≤1500","Titre 1–80 · Détails ≤1500","العنوان ١–٨٠ · التفاصيل حتى ١٥٠٠"));
+    if(v.to&&v.to<v.from)throw Error(t("ho_bad"));
+    await save7(u,e,{...v,to:v.to||v.from,className:v.classId?opts.find(x=>x[0]===v.classId)?.[1]||"":"",legacy:e?.legacy||""},"calendar7");month7=v.from.slice(0,7)
+   },e||{})
+ }
+ const cards=shown.map((e,i)=>`<article class="card"><div class="between"><b>${esc(e.title)}</b><span class="chip">${label(e.kind)}</span></div><p><bdi>${esc(dates(e))}</bdi>${e.time&&e.kind!=="holiday"?" · "+esc(e.time)+" "+tr("Riyadh","Riyad","الرياض"):""} · ${esc(e.className||t("fx_all"))}</p><p dir="auto">${esc(e.details||"")}</p>${ed?`<button class="btn l s" data-e7="${i}">${t("edit")}</button> <button class="btn l s" data-a7="${i}">${tr("Remove from calendar","Retirer du calendrier","إزالة من التقويم")}</button>`:""}</article>`).join("");
+ on7("cal7",u,root=>{
+  const go=m=>{if(/^\d{4}-(0[1-9]|1[012])$/.test(m)&&+m.slice(0,4)>=1000){month7=m;render()}};
+  root.querySelector("input").onchange=e=>go(e.target.value);
+  root.onclick=async ev=>{
+   const b=ev.target.closest("button");if(!b)return;
+   const {move7,e7,a7,day7}=b.dataset;
+   if(move7)return go((move7==="0"?today:addDay(start,move7==="1"?days.length:-1)).slice(0,7));
+   if(day7&&!ed){const i=shown.findIndex(e=>day7>=e.from&&day7<=(e.to||e.from));if(i>=0)root.querySelectorAll("article")[i]?.scrollIntoView({block:"center"});return}
+   if(!ed)return;
+   if(day7||e7!=null)return edit(shown[e7],day7);
+   if(a7!=null){const e=shown[a7];if(!confirm(b.textContent+" · "+e.title+"?"))return;
+    b.disabled=true;try{await save7(u,e,{title:e.title,from:e.from,to:e.to||e.from,kind:e.kind,legacy:e.legacy||"",classId:e.classId||"",className:e.className||"",details:e.details||"",time:e.time||"",archived:true},"calendar7");render()}catch(x){toast(x.message);b.disabled=false}}
+  }
+ });
+ return head(t("cal7"),tr("All signed-in users see these dates. Only holidays pause register checks.","Dates visibles par tous les comptes. Seuls les congés suspendent le contrôle des registres.","التواريخ متاحة للمسجلين. العطلات فقط توقف تنبيهات السجل."))+`<div id="cal7"><div class="card"><div class="p4bar"><button class="btn l" data-move7="-1">−</button><input type="month" aria-label="${t("cal7")}" value="${mo}" style="width:auto"><button class="btn l" data-move7="1">+</button><button class="btn l" data-move7="0">${t("today")}</button>${ed?`<button class="btn p" data-day7="${mo===today.slice(0,7)?today:start}">＋ ${t("add")}</button>`:""}</div>
+ <div class="week7">${DAYS.map(k=>`<b>${esc(t(k))}</b>`).join("")}${"<span></span>".repeat(DAYS.indexOf(dayKey(start)))}${days.map(day=>{
+ const a=shown.filter(e=>day>=e.from&&day<=(e.to||e.from));
+ return `<button type="button" data-day7="${day}" class="${day===today?"now7 ":""}${a.some(e=>e.kind==="holiday")?"off7":a.length?"has7":""}" title="${esc(a.map(x=>x.title).join(" · "))}" ${!ed&&!a.length?"disabled":""}>${+day.slice(-2)}${a.length?`<small>● ${a.length}</small>`:""}</button>`}).join("")}</div></div>${cards||`<p class="empty">${t("none")}</p>`}</div>`
+}
+function material7(v){
+ if(!v)return "";
+ try{const a=new URL(v);return a.protocol==="https:"&&!a.username&&!a.password?a.href:""}catch{return ""}
+}
+async function course7(u){
+ const tr=tr7,ed=u.role==="admin",lessons=await api.list("settings",["section","==","course7"]),courses=await curricula();
+ const fields=[["subject",tr("Subject","Matière","المادة")],["level",tr("Level","Niveau","المستوى")],["semester",tr("Semester","Semestre","الفصل الدراسي")],["unit",tr("Unit","Unité","الوحدة")]];
+ const rows=lessons.filter(x=>!x.archived).sort((a,b)=>[...fields.map(([k])=>k),"order"].reduce((v,k)=>v||String(a[k]).localeCompare(String(b[k]),undefined,{numeric:true}),0));
+ const add=e=>form(t("course7")+" · "+(e?t("edit"):t("add")),[...fields.map(([k,l])=>({k,l,req:true})),{k:"order",l:tr("Lesson number","Numéro de séance","رقم الدرس"),type:"number",req:true,v:1},{k:"title",l:t("title"),req:true},{k:"body",l:tr("Lesson & activity","Leçon et activité","الدرس والنشاط"),type:"area"},{k:"link",l:tr("Material link · HTTPS","Lien du support · HTTPS","رابط المادة · HTTPS"),type:"url"},{k:"prompt",l:tr("Practice question","Question d’entraînement","سؤال للمراجعة"),type:"area"},{k:"hint",l:tr("Explanation visible to learners","Explication visible par les élèves","الشرح المتاح للطلاب"),type:"area"}],async v=>{
+  if(!Number.isInteger(+v.order)||+v.order<1||!v.title||fields.some(([k])=>!v[k])||v.link&&!material7(v.link))throw Error(tr("Check lesson details and HTTPS link.","Vérifiez les informations et le lien HTTPS.","تحقق من بيانات الدرس والرابط الآمن."));
+  await save7(u,e,v,"course7")
+ },e||{});
+ on7("course7",u,root=>{
+  const selects=[...root.querySelectorAll("select")],q=root.querySelector("input");
+  function filter(){
+   let n=0;
+   root.querySelectorAll("article").forEach((el,i)=>{const x=rows[i];el.hidden=!selects.every((s,j)=>!s.value||s.value===x[fields[j][0]])||!fold([x.title,x.body,x.subject].join(" ")).includes(fold(q.value.trim()));if(!el.hidden)n++});
+   root.querySelector("output").textContent=n+" / "+rows.length
+  }
+  selects.forEach(s=>s.onchange=filter);q.oninput=filter;filter();
+  root.onclick=async ev=>{
+   const b=ev.target.closest("button");if(!b||!ed)return;
+   if(b.hasAttribute("data-new7"))return add();
+   if(b.dataset.edit7!=null)return add(rows[b.dataset.edit7]);
+   if(b.dataset.hide7!=null){
+    const e=rows[b.dataset.hide7];if(!confirm(b.textContent+" · "+e.title+"?"))return;
+    const {id,...copy}=e;
+    try{await save7(u,e,{...copy,archived:true},"course7");render()}catch(x){toast(x.message)}
+   }
+  }
+ });
+ const parts=rows.map((x,i)=>`<article class="card"><small>${esc(fields.map(([k])=>x[k]).join(" · "))}</small><details><summary>${esc(x.order)}. ${esc(x.title)}</summary><p dir="auto" style="white-space:pre-wrap">${esc(x.body)}</p>${material7(x.link)?`<a class="btn l" target="_blank" rel="noopener noreferrer" href="${esc(material7(x.link))}">${tr("Open material","Ouvrir le support","فتح المادة")}</a>`:""}${x.prompt?`<h3 dir="auto">${esc(x.prompt)}</h3>`:""}${x.hint?`<details><summary>${tr("Show explanation","Voir l’explication","إظهار الشرح")}</summary><p dir="auto">${esc(x.hint)}</p></details>`:""}</details>${ed?`<button class="btn l s" data-edit7="${i}">${t("edit")}</button> <button class="btn l s" data-hide7="${i}">${tr("Archive","Archiver","أرشفة")}</button>`:""}</article>`).join("");
+ return head(t("course7"),tr("Shared with all signed-in users. Use practice material only.","Accessible à tous les comptes. Exercices uniquement.","متاح لجميع المسجلين. للتدريب فقط."))+`<div id="course7" class="desk7"><section class="card"><div class="p4bar">${ed?`<button class="btn p" data-new7>＋ ${t("add")}</button>`:""}<output></output></div><input type="search" placeholder="${t("search")}"><div class="f5pick">${fields.map(([k,l])=>`<label>${l}<select><option value="">${t("fx_all")}</option>${[...new Set(rows.map(x=>x[k]))].map(v=>`<option>${esc(v)}</option>`).join("")}</select></label>`).join("")}</div></section>${parts}<h2>${tr("Course outlines","Plans de cours","خطط المقررات")}</h2>${courses.map(c=>`<details class="card"><summary>${esc(tx3(c.name))}</summary>${c.type==="quran"?Array.from({length:114},(_,i)=>`<p>${i+1}. ${esc(sNm(i+1))} · ${SURAH_AY[i]} ${t("lx_ayahs")}</p>`).join(""):(c.items||[]).map(v=>`<p>${esc(tx3(v.label))}</p>`).join("")}</details>`).join("")}</div>`
+}
+function metrics7(cl,rows,lessons,tasks,answers,logs){
+ const ids=new Set(cl.map(c=>c.id)),due=rows.filter(r=>ids.has(r.c.id)&&r.due),days=new Set(due.map(r=>r.c.id+"_"+r.day));
+ const active=lessons.filter(l=>ids.has(l.classId)&&!["A","E"].includes(l.att)&&cl.find(c=>c.id===l.classId)?.studentIds?.includes(l.sid));
+ const taught=new Set(active.filter(l=>l.n?.s1||l.v?.s1||l.q?.st||l.c?.trim?.()).map(l=>l.classId+"_"+l.date));
+ const rated=active.filter(l=>l.n?.s1&&RATES.some(([k])=>k===l.n.r));
+ const jobs=tasks.filter(h=>ids.has(h.classId)),work=new Set(jobs.map(h=>h.id)),sub=answers.filter(a=>work.has(a.workId)&&ids.has(a.classId));
+ const first=new Map();
+ for(const a of logs)if(a.area==="attendance"&&a.action==="set"&&days.has(a.target)){
+  const stamp=tsMs(a.at);if(stamp&&stamp<(first.get(a.target)?.stamp||Infinity))first.set(a.target,{stamp,actor:a.actor})
+ }
+ const observed=due.filter(x=>x.c.teacherUid&&first.get(x.c.id+"_"+x.day)?.stamp>=x.at&&first.get(x.c.id+"_"+x.day)?.actor===x.c.teacherUid);
+ const progress=cl.flatMap(c=>[...new Set(c.studentIds||[])].map(id=>acQuran(active.filter(l=>l.classId===c.id&&l.sid===id)).ayahs)).reduce((a,b)=>a+b,0);
+ return {progress,due,done:due.filter(x=>x.status==="done").length,
+ issues:due.filter(x=>x.status!=="done"),taught:[...days].filter(k=>taught.has(k)).length,
+ students:new Set(cl.flatMap(c=>c.studentIds||[])).size,
+ rated:rated.length,repeat:rated.filter(l=>l.n.r==="nr").length,
+ graded:sub.filter(x=>x.mark!=null).length,submitted:sub.length,jobs:jobs.length,
+ observed:observed.length,timely:observed.filter(x=>first.get(x.c.id+"_"+x.day).stamp<=x.at+3600000).length}
+}
+let range7=7;
+async function desk7(u){
+ if(!opsAllowed(u))throw Error(t("viewOnly"));
+ const mine=u.role==="teacher",tr=tr7,today=isoDate(),start=addDay(today,1-range7),own=["teacherUid","==",u.uid],dates=[["date",">=",start],["date","<",addDay(today,1)]];
+ const canHW=tSee(u,"homework"),inRange=x=>x.date>=start&&x.date<=today;
+ const [cl,hol,L,A,H,log]=await Promise.all([api.list("classes",mine?own:null),holidays7(),api.list("lessons",mine?own:dates),api.list("attendance",mine?own:dates),canHW?api.list("homework",mine?own:["created",">=",start]).catch(()=>null):null,mine?null:api.list("staffActivity",["at",">=",new Date(start+"T00:00:00")]).catch(()=>null)]);
+ const lessons=L.filter(inRange),regs=A.filter(inRange),{rows,unknown}=opsRows(cl,hol,lessons,regs,start,today,Date.now());
+ const tasks=(H||[]).filter(h=>h.created>=start&&h.created<=today&&cl.some(c=>c.id===h.classId)),withWork=tasks.filter(h=>h.work);
+ const responses=withWork.length?await Promise.all([...new Set(withWork.map(x=>x.classId))].map(id=>api.list("workAnswers",mine?[own,["classId","==",id]]:["classId","==",id]))).then(x=>x.flat()).catch(()=>null):[];
+ if(auth.user()?.uid!==u.uid)return "";
+ const key=c=>c.teacherUid||c.teacherName||"—",groups=[...new Set(cl.map(key))].map(k=>cl.filter(c=>key(c)===k));
+ const metrics=a=>metrics7(a,rows,lessons,tasks,responses||[],log||[]),total=metrics(cl);
+ const text7={missing:tr("Missing register","Registre manquant","السجل مفقود"),partial:tr("Incomplete","Incomplet","غير مكتمل"),review:tr("Conflicting marks","Données contradictoires","سجلات متعارضة")};
+ const ratio=(n,d)=>d?n+" / "+d:"—";
+ const stats=m=>[
+ [t("classes"),new Set(m.due.map(r=>r.c.id)).size+" "+tr("due","attendues","مستحقة")],
+ [t("students"),m.students],
+ [tr("Complete registers","Registres complets","السجلات المكتملة"),ratio(m.done,m.due.length)],
+ [tr("Register alerts","Alertes du registre","تنبيهات السجل"),m.issues.length],
+ [tr("Days with lesson details","Jours avec contenu","أيام بتفاصيل الدرس"),ratio(m.taught,m.due.length)],
+ [tr("New ayahs · sum by learner and class","Versets appris · cumul par élève et classe","آيات جديدة · مجموع الطلاب والحلقات"),m.progress],
+ [tr("Hifz · repeat / rated","Hifz · à refaire / évalués","الحفظ · إعادة / تقييمات"),ratio(m.repeat,m.rated)],
+ ...(canHW?[[t("homework"),H?m.jobs:"—"],[tr("Graded / submitted","Corrigés / remis","المصحح / المسلّم"),responses?ratio(m.graded,m.submitted):"—"]]:[]),
+ ...(!mine?[[tr("Register saved by teacher within 1 hour / observed","Registres saisis sous 1 h / observés","سجلات المعلم خلال ساعة / المرصودة"),ratio(m.timely,m.observed)]]:[])];
+ const cards=m=>`<div class="tiles7">${stats(m).map(([title,n])=>`<div><b>${esc(n)}</b>${title}</div>`).join("")}</div>`;
+ const issues=m=>m.issues.map(x=>`<p class="issue7"><bdi>${x.day}</bdi> · ${esc(x.c.name)} · ${text7[x.status]} · ${x.count}/${x.total}</p>`).join("");
+ const name=a=>a.find(c=>c.teacherName)?.teacherName||"—";
+ const help=tr("Based on current classes and rosters. A register is due one hour after the last scheduled start. Save times are not arrival times. Lesson details include a passage, reading step or comment. Homework is grouped by creation date. A dash means no usable data.","Selon les horaires et effectifs actuels. Registre attendu une heure après le dernier début prévu. La saisie ne prouve pas l’heure d’arrivée. Détails : passage, étape ou commentaire. Devoirs par date de création. Tiret : données indisponibles.","بحسب الجدول والطلاب الحاليين. يستحق السجل بعد ساعة من آخر موعد بدء. وقت الحفظ لا يثبت وقت حضور المعلم. التفاصيل تشمل مقطعًا أو خطوة قراءة أو تعليقًا. الواجبات حسب تاريخ الإنشاء. الشرطة تعني عدم توفر البيانات.");
+ const warning=unknown.length?`<p>${tr("Check schedules","Horaires à vérifier","تحقق من الجداول")} · ${esc(unknown.map(c=>c.name).join("، "))}</p>`:"";
+ const incomplete=canHW&&(!H||!responses)||!mine&&!log;
+ on7("desk7",u,root=>{
+  root.onclick=ev=>{
+   const b=ev.target.closest("button");if(!b||auth.user()?.uid!==u.uid)return;
+   if(b.dataset.range7){range7=+b.dataset.range7;render();return}
+   if(b.dataset.pdf7!=null&&!mine){
+    const a=groups[b.dataset.pdf7],m=metrics(a),note=b.closest("details").querySelector("textarea").value;
+    printDoc(t("desk7")+" · "+name(a),`<h2>${esc(name(a))} · ${start} – ${today}</h2><p>${esc(a.map(c=>c.name).join(" · "))}</p><table>${stats(m).map(([k,v])=>`<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</table><p>${help}</p>${incomplete?`<p>${acUnavailable()}</p>`:""}${issues(m)}<p dir="auto">${esc(note)}</p>`)
+   }
+  }
+ });
+ return head(mine?tr("My teaching","Mon enseignement","تدريسي"):t("desk7"),start+" – "+today,`<button class="btn l" data-v="desk7">↻ ${t("rf_btn")}</button>`)+`<div class="desk7" id="desk7"><div class="p4bar">${[7,14,28].map(n=>`<button class="btn ${range7===n?"p":"l"}" data-range7="${n}">${n} ${tr("days","jours","أيام")}</button>`).join("")}</div>
+ <section class="card">${cards(total)}<p class="muted">${help}</p>${incomplete?`<p role="alert">${acUnavailable()}</p>`:""}${warning}</section>
+ <details class="card" ${total.issues.length?"open":""}><summary>${tr("Follow-up","Suivi","المتابعة")} · ${total.issues.length}</summary>${issues(total)||t("none")}</details>
+ ${groups.map((a,i)=>`<details class="card"><summary>${esc(name(a))} · ${esc(a.map(c=>c.name).join(" · "))}</summary>${cards(metrics(a))}${issues(metrics(a))}
+ ${!mine?`<label>${tr("Teacher review · strengths and next steps (PDF only, unsaved)","Évaluation · points forts et suite (PDF uniquement, non enregistré)","تقييم المعلم · نقاط القوة والخطوات التالية (للطباعة فقط، لا يُحفظ)")}<textarea maxlength="2000"></textarea></label><button class="btn p" data-pdf7="${i}">${tr("Preview review","Aperçu du bilan","معاينة التقييم")} · PDF</button>`:""}</details>`).join("")}</div>`
+}
 async function learnerProfiles(em){
  let error;
  try{const rows=await api.list("students",["studentEmail","==",em]);if(rows.length)return rows}catch(e){error=e}
