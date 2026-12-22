@@ -231,6 +231,7 @@ textarea{min-height:90px;resize:vertical}
 .acAnalysis{margin-top:12px}.acStudent[hidden]{display:none}
 .p4links,.p4bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.p4links{justify-content:center;display:none}@media(max-width:960px){.p4links{display:flex}}.p4bar select{max-width:100%}.p4day:first-child{border-top:4px solid #148259}.p4day p,.p4set{border-top:1px solid #adcaba;padding-top:10px}.p4list{max-height:50vh;overflow:auto}.p4item{display:flex;align-items:center;gap:12px;cursor:pointer;padding:10px;overflow-wrap:anywhere}.p4item small{display:block}.p4item input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#126244}#p4feed button[aria-pressed=true]{background:#10583e;color:white}#p4feed .opline{overflow-wrap:anywhere;flex-wrap:wrap}
 .f5pick,.f5grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}.f5pick select{width:100%}.f5extra{margin-top:8px}.f5extra summary,#f5wrap summary{cursor:pointer;padding:8px 0;font-weight:600}.f5extra label{display:block;margin-top:6px}.f5matrix{display:grid;grid-template-columns:1.55fr repeat(4,1fr);gap:5px;align-items:stretch;margin:14px 0;font-size:13px;text-align:center}.f5matrix b{align-self:center;text-align:start;overflow-wrap:anywhere}.f5matrix small{display:block;font-size:12px}.f5matrix button{border:0;color:#fff;background:#145c45;border-radius:8px;padding:5px 1px;cursor:pointer;font-size:12px}.f5cell{display:grid;align-items:center;min-height:54px;border-radius:8px;color:#103e30;background:linear-gradient(to top,#a5e0c5 var(--pct),#f1f5f3 var(--pct));font-weight:700}.f5tip{border-inline-start:3px solid #26916d;padding-inline-start:12px;margin-top:14px}.f5alerts button{display:block;text-align:start;width:100%;padding:12px;border:1px solid #ecd9ac;border-radius:9px;background:#fffaea;color:#583a08;margin-bottom:6px;cursor:pointer}#f5wrap{overflow-wrap:anywhere}#f5wrap .card{min-width:0} @media(max-width:1100px){.f5grid,.f5pick{grid-template-columns:minmax(0,1fr)}}@media(max-width:480px){.f5matrix{gap:3px;font-size:11px}.f5matrix button{font-size:10px}.f5grid>.card{padding:10px}}
+.r6[open]{border-top:3px solid #207357}.r6>label{display:flex;align-items:center;gap:10px;margin:10px 0}.r6 input[type=checkbox]{width:18px;height:18px;accent-color:#145c45}.r6 input[type=date]{max-width:100%;min-width:0}.r6 button{margin-top:8px}.r6 button:disabled{opacity:.5;cursor:default}.r6 summary{color:inherit}.r6 [role=status]{font-weight:600}
 </style>
 </head>
 <body>
@@ -337,7 +338,7 @@ Object.assign(I.ar,{"an_web": "الجميع + الموقع العام", "an_webO
  "pc_btn":"بطاقة التقدّم","pc_title":"بطاقة تقدّم الطالب","pc_week":"آخر ٧ أيام","pc_month":"هذا الشهر","pc_png":"حفظ كصورة (PNG)","pc_ayahs":"الآيات","pc_latest":"آخر درس","pc_quran":"حفظ القرآن الكريم","pc_done":"تم حفظ الصورة"});
 const t=k=>I[lang][k]??I.en[k]??k;
 // ---- new-version check: an old saved copy offers a one-tap update ----
-const BUILD="20261222.3";
+const BUILD="20261222.4";
 const platformHome="https://ridwanacademy-website.pages.dev/app/";
 const fixedRelease=/^[a-f0-9]{8}\.ridwanacademy-website\.pages\.dev$/i.test(location.hostname);
 const upText=(en,fr,ar)=>lang==="ar"?ar:lang==="fr"?fr:en;
@@ -1313,7 +1314,10 @@ function downloadReport(sheet,title){
  function page(){
  x.fillStyle="white";x.fillRect(0,0,1190,1684);x.fillStyle="#104d35";x.fillRect(0,0,1190,132);
  x.fillStyle="white";x.textAlign="start";x.direction=rtl?"rtl":"ltr";x.font="bold 34px system-ui";x.fillText("Ridwan Online Academy",rtl?1125:65,57,1060);
- x.font="25px system-ui";x.fillText(title,rtl?1125:65,103,1060);
+ const badge=sheet.querySelector(".report6")&&sheet.querySelector(".hd img");
+ const logo=badge?.complete&&badge.naturalWidth&&new URL(badge.src).origin===location.origin;
+ if(logo)x.drawImage(badge,rtl?65:1028,18,94,94);
+ x.font="25px system-ui";x.fillText(title,rtl?1125:65,103,logo?945:1060);
  x.fillStyle="#64766e";x.fillText(String(pages.length+1),580,1640);y=177
  }
  function finish(){const raw=atob(cv.toDataURL("image/jpeg",.93).split(",")[1]);pages.push(Uint8Array.from(raw,c=>c.charCodeAt(0)))}
@@ -2519,6 +2523,76 @@ function focusChart(data){
  ${data.weeks.map(w=>`<details><summary dir="ltr">${w.start} — ${w.end}</summary><p>${w.m.map((x,i)=>names[i]+" "+val(x)+" ("+x.n+")").join(" · ")}</p></details>`).join("")}</section>`
 }
 let focusState={};
+const report6Name=()=>p4("Student report","Bilan de l’élève","تقرير الطالب");
+function report6Panel(today){
+ const tr=p4;
+ return `<details class="card r6"><summary>${report6Name()} · PDF</summary>
+ <div class="f5pick"><label>${tr("Period","Période","الفترة")}<select id="r6period"><option value="day">${tr("Day","Jour","يومي")}</option><option value="month" selected>${tr("Month","Mois","شهري")}</option><option value="year">${tr("Calendar year","Année civile","سنة ميلادية")}</option></select></label>
+ <label>${tr("Choose a date in the period","Date dans la période","اختر تاريخًا ضمن الفترة")}<input type="date" id="r6date" value="${today}" max="${today}" required></label></div>
+ <p id="r6status" role="status"></p><small>${tr("Only available records are included. Daily reports always show the lesson log.","Seuls les relevés disponibles sont inclus. Le rapport quotidien détaille toujours la séance.","يشمل التقرير السجلات المتاحة فقط. يظهر سجل الدرس دائمًا في التقرير اليومي.")}</small>
+ <label><input type="checkbox" id="r6log"> ${tr("Include daily lesson log","Inclure le détail des séances","إدراج سجل الدروس اليومي")}</label>
+ <label><input type="checkbox" id="r6comments"> ${tr("Include lesson comments","Inclure les commentaires de cours","إدراج تعليقات الدروس")}</label>
+ <button type="button" class="btn p" id="r6preview">${tr("Preview & download PDF","Aperçu et téléchargement PDF","معاينة وتحميل PDF")}</button></details>`
+}
+function report6Period(rows,sid,cid,period,date,today){
+ const prefix=date.slice(0,period==="year"?4:period==="month"?7:10);
+ const matches=rows.filter(d=>d.sid===sid&&d.classId===cid&&d.date?.startsWith(prefix)&&d.date<=today);
+ return {prefix,conflicts:matches.filter(d=>d.conflict).length,entries:matches.filter(d=>!d.conflict).sort((a,b)=>a.date.localeCompare(b.date))}
+}
+function report6Stats(entries){
+ const present=entries.filter(d=>attended(d.att)).length,den=entries.filter(d=>attCounted(d.att)).length;
+ const lessons=entries.filter(d=>!["A","E"].includes(d.att)),scores=[[],[],[]],issues=new Map();
+ for(const d of lessons)for(const [i,p] of [d.n,d.v].entries()){
+  if(!p?.s1||!SURAH_AY[p.s1-1]||!(+p.a1>0&&+p.a1<=SURAH_AY[p.s1-1]))continue;
+  for(const [index,key] of [[i,p.r],[2,p.tj]]){
+   const grade=RATES.find(([k])=>k===key);
+   if(grade)scores[index].push(grade[1])
+  }
+  for(const k of [p.hIssue,p.tIssue])if(k){
+   if(!issues.has(k))issues.set(k,new Set());
+   issues.get(k).add(d.date)
+  }
+ }
+ return {present,den,rate:den?Math.round(100*present/den)+"%":"—",late:entries.filter(d=>["L","LE"].includes(d.att)).length,excused:entries.filter(d=>d.att==="E").length,q:acQuran(lessons),issues,averages:scores.map(a=>a.length?acMean(a).toFixed(1)+" / 10 ("+a.length+")":"—")}
+}
+function report6Body(result,s,c,log,comments,partial,today){
+ const tr=p4,{entries,prefix,conflicts}=result,z=report6Stats(entries);
+ const table=(labels,rows)=>`<table><thead><tr>${labels.map(x=>`<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(x=>`<td dir="auto">${esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+ const fresh=tr("Distinct new ayahs","Nouveaux versets distincts","آيات الحفظ الجديدة دون تكرار"),rev=tr("Revision days","Jours de révision","أيام المراجعة"),taj=tr("Tajweed","Tajwid","التجويد"),hifz=tr("Hifz","Mémorisation","الحفظ");
+ const dateLabel=tr("Date","Date","التاريخ");
+ let body=`<section class="report6"><h2>${esc(s.name)} · ${esc(c.name)}</h2><p>${esc(prefix)} · ${tr("Prepared","Établi le","تاريخ الإصدار")} ${today}</p>`;
+ if(partial||conflicts)body+=`<p><b>${acUnavailable()}</b> ${tr("Conflicting entries excluded","Lignes contradictoires exclues","السجلات المتعارضة المستبعدة")} · ${conflicts}</p>`;
+ body+=table([t("attendance"),tr("Present / counted","Présences / total retenu","الحضور / المحتسب"),t("lx_attA"),t("lx_attE"),tr("Late (included in present)","Retards (inclus dans les présences)","التأخر (ضمن الحضور)")],[[z.rate,z.present+" / "+z.den,z.den-z.present,z.excused,z.late]]);
+ body+=table([fresh,rev,hifz,t("lx_rev"),taj],[[z.q.ayahs,z.q.revision,...z.averages]]);
+ body+=`<p class="meta">${tr("Averages show the number of ratings in brackets. A dash means no rating or no counted attendance. Excused absences are excluded.","Le nombre de notes figure entre parenthèses. Le tiret indique une donnée manquante. Les absences justifiées sont exclues.","عدد التقييمات بين قوسين. تشير الشرطة إلى غياب التقييم أو الحضور المحتسب. لا تُحتسب الغيابات المعذورة.")}</p>`;
+ if(z.q.last)body+=`<p>${tr("Latest new passage","Dernier passage appris","آخر محفوظ جديد")} · ${esc(z.q.last)}</p>`;
+ if(prefix.length===4){
+  const months=[...new Set(entries.map(d=>d.date.slice(0,7)))];
+  body+=table([tr("Month","Mois","الشهر"),t("attendance"),fresh,rev,hifz,taj],months.map(m=>{const a=report6Stats(entries.filter(d=>d.date.startsWith(m)));return [m,a.rate,a.q.ayahs,a.q.revision,a.averages[0],a.averages[2]]}))
+ }
+ const tagged=focusTypes().filter(([k])=>z.issues.has(k)).sort(([a],[b])=>z.issues.get(b).size-z.issues.get(a).size);
+ if(tagged.length)body+=table([tr("Practice focus","Point à travailler","موضع التدريب"),tr("Days","Jours","الأيام"),tr("Suggested practice","Exercice conseillé","التدريب المقترح")],tagged.map(([k,label,tip])=>[label,z.issues.get(k).size,tip]));
+ const part=p=>p?.s1?[rngTxt(p),RATES.some(([k])=>k===p.r)?t("lx_r_"+p.r):"",RATES.some(([k])=>k===p.tj)?taj+" · "+t("lx_r_"+p.tj):""].filter(Boolean).join(" · "):"—";
+ if(log||prefix.length===10)body+=table([dateLabel,t("attendance"),hifz,t("lx_rev")],entries.map(d=>[d.date,ATT_CODES.includes(d.att)?t("lx_att"+d.att):"—",...(["A","E"].includes(d.att)?["—","—"]:[part(d.n),part(d.v)])]));
+ const remarks=comments?entries.filter(d=>d.c?.trim?.()):[];
+ if(remarks.length)body+=table([dateLabel,tr("Lesson comments","Commentaires de cours","تعليقات الدروس")],remarks.map(d=>[d.date,d.c]));
+ return body+`<div class="sign"><span>${tr("Teacher signature","Signature du professeur","توقيع المعلم")} ______________</span><span>${tr("Academy stamp","Cachet de l’académie","ختم الأكاديمية")} ______________</span></div></section>`
+}
+function report6Bind(box,u,s,c,roll,partial,today){
+ const get=id=>box.querySelector("#r6"+id),period=get("period"),date=get("date"),btn=get("preview"),status=get("status");
+ if(!btn)return;
+ function update(){
+  const result=report6Period(roll,s.id,c.id,period.value,date.value,today);
+  btn.disabled=!date.value||!date.validity.valid||!result.entries.length;
+  status.textContent=!date.value||!date.validity.valid?"—":result.prefix+" · "+s.name+" · "+p4("Records","Séances","السجلات")+" "+result.entries.length+(result.conflicts||partial?" · "+acUnavailable():"");
+  return result
+ }
+ period.onchange=date.oninput=update;update();
+ btn.onclick=()=>{
+  const result=update();if(btn.disabled||auth.user()?.uid!==u.uid||!box.isConnected)return;
+  printDoc(report6Name()+" · "+s.name+" · "+result.prefix,report6Body(result,s,c,get("log").checked,get("comments").checked,partial,today))
+ }
+}
 async function focusView(u){
  const tr=p4,family=["student","parent"].includes(u.role),all=can(u,"students")&&can(u,"classes")&&can(u,"tracker"),today=isoDate(),month=today.slice(0,7);
  if(!navFor(u).some(([k])=>k==="insights"))throw Error(t("viewOnly"));
@@ -2540,6 +2614,7 @@ async function focusView(u){
    box.querySelector("#f5student").onchange=e=>change(e.target.value,family?null:c?.id);
    box.querySelectorAll("[data-focus5]").forEach(b=>b.onclick=()=>change(b.dataset.focus5,c.id));
    box.querySelectorAll("[data-week5]").forEach(b=>b.onclick=()=>{const d=box.querySelectorAll(".f5matrix ~ details")[Number(b.dataset.week5)];if(d){d.open=!d.open;if(d.open)d.scrollIntoView({block:"nearest"})}});
+   if(c&&s)report6Bind(box,u,s,c,roll,reg===null,today);
    const rev=box.querySelector("[data-v=revisionWeek]");if(rev)rev.onclick=()=>{revChoice={uid:u.uid,id:s.id}}
   },0)
  }
@@ -2586,7 +2661,7 @@ async function focusView(u){
  if(auth.user()?.uid!==u.uid)return "";
  bind();
  return heading+`<div id="f5wrap">${form}${missing||roll.some(d=>d.conflict)?`<p role="alert">${acUnavailable()}</p>`:""}${feed}
- <h2>${esc(s.name)}</h2><div class="f5grid">${focusChart(data)}
+ <h2>${esc(s.name)}</h2>${report6Panel(today)}<div class="f5grid">${focusChart(data)}
  <div><section class="card"><h3>${tr("Learning path","Parcours","مسار التعلّم")} · ${monLabel(month)}</h3>
  ${track?`<details><summary>${tr("Surahs memorised","Sourates mémorisées","السور المحفوظة")} · ${done.length}/114</summary>${esc(done.map(k=>sNm(+k)).join(" · "))}</details>`:""}
  ${learning.length?`<p>${tr("In progress","En cours","قيد الحفظ")} · ${esc(learning.map(k=>sNm(+k)).join(" · "))}</p>`:""}
