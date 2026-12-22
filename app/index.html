@@ -233,6 +233,7 @@ textarea{min-height:90px;resize:vertical}
 .f5pick,.f5grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}.f5pick select{width:100%}.f5extra{margin-top:8px}.f5extra summary,#f5wrap summary{cursor:pointer;padding:8px 0;font-weight:600}.f5extra label{display:block;margin-top:6px}.f5matrix{display:grid;grid-template-columns:1.55fr repeat(4,1fr);gap:5px;align-items:stretch;margin:14px 0;font-size:13px;text-align:center}.f5matrix b{align-self:center;text-align:start;overflow-wrap:anywhere}.f5matrix small{display:block;font-size:12px}.f5matrix button{border:0;color:#fff;background:#145c45;border-radius:8px;padding:5px 1px;cursor:pointer;font-size:12px}.f5cell{display:grid;align-items:center;min-height:54px;border-radius:8px;color:#103e30;background:linear-gradient(to top,#a5e0c5 var(--pct),#f1f5f3 var(--pct));font-weight:700}.f5tip{border-inline-start:3px solid #26916d;padding-inline-start:12px;margin-top:14px}.f5alerts button{display:block;text-align:start;width:100%;padding:12px;border:1px solid #ecd9ac;border-radius:9px;background:#fffaea;color:#583a08;margin-bottom:6px;cursor:pointer}#f5wrap{overflow-wrap:anywhere}#f5wrap .card{min-width:0} @media(max-width:1100px){.f5grid,.f5pick{grid-template-columns:minmax(0,1fr)}}@media(max-width:480px){.f5matrix{gap:3px;font-size:11px}.f5matrix button{font-size:10px}.f5grid>.card{padding:10px}}
 .r6[open]{border-top:3px solid #207357}.r6>label{display:flex;align-items:center;gap:10px;margin:10px 0}.r6 input[type=checkbox]{width:18px;height:18px;accent-color:#145c45}.r6 input[type=date]{max-width:100%;min-width:0}.r6 button{margin-top:8px}.r6 button:disabled{opacity:.5;cursor:default}.r6 summary{color:inherit}.r6 [role=status]{font-weight:600}
 .week7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}.week7>b{font-size:12px;overflow-wrap:anywhere}.week7 button{border:1px solid #dbe8df;border-radius:9px;min-height:54px;background:#f6faf8;color:#244737;cursor:pointer;padding:3px;font:600 14px system-ui}.week7 button:disabled{opacity:1;cursor:default}.week7 button small{display:block;font-size:11px}.week7 .has7{background:#146348;color:white}.week7 .off7{background:#ffedbc;color:#70400c}.week7 .now7{outline:2px solid #d49a2d;outline-offset:1px}.desk7 summary{font-weight:700;cursor:pointer;padding:8px 0}.desk7 article,#cal7 article{overflow-wrap:anywhere}.tiles7{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px}.tiles7>div{font-size:13px;background:#edf6f1;color:#214e3b;padding:12px;border-radius:12px}.tiles7 b{display:block;font-size:22px;direction:ltr;text-align:match-parent}.issue7{border-inline-start:3px solid #ca8b29;padding-inline-start:10px}.desk7 textarea{min-height:100px}.desk7 article[hidden]{display:none}@media(max-width:530px){.week7{gap:3px}.week7 button{font-size:12px;min-height:44px}.tiles7{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.revLine{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 0;border-top:1px solid #b9cebf}.revLine>span{font-weight:600}#revTracker summary{cursor:pointer;padding:10px 0}#revTracker .p4bar{align-items:end}#revTracker .p4bar label{max-width:100%}#revTracker .tiles7 b{font-size:18px}.lcard{scroll-margin-top:88px}
 </style>
 </head>
 <body>
@@ -339,7 +340,7 @@ Object.assign(I.ar,{"an_web": "الجميع + الموقع العام", "an_webO
  "pc_btn":"بطاقة التقدّم","pc_title":"بطاقة تقدّم الطالب","pc_week":"آخر ٧ أيام","pc_month":"هذا الشهر","pc_png":"حفظ كصورة (PNG)","pc_ayahs":"الآيات","pc_latest":"آخر درس","pc_quran":"حفظ القرآن الكريم","pc_done":"تم حفظ الصورة"});
 const t=k=>I[lang][k]??I.en[k]??k;
 // ---- new-version check: an old saved copy offers a one-tap update ----
-const BUILD="20261222.5";
+const BUILD="20261222.6";
 const platformHome="https://ridwanacademy-website.pages.dev/app/";
 const fixedRelease=/^[a-f0-9]{8}\.ridwanacademy-website\.pages\.dev$/i.test(location.hostname);
 const upText=(en,fr,ar)=>lang==="ar"?ar:lang==="fr"?fr:en;
@@ -1028,6 +1029,46 @@ const grTag=x=>x&&x.g?`<i class="gtag ${GR_C[x.g]||""}" title="${esc(x.d||"")}">
 function grSummary(G,cur){const c={ex:0,vg:0,gd:0,nr:0};Object.values(G||{}).forEach(x=>{if(x&&c[x.g]!=null)c[x.g]++});if(!Object.values(c).some(Boolean))return "";
  const weak=cur.type==="quran"?Object.entries(G).filter(([k,x])=>x.g==="nr").map(([k])=>sNm(+k)):[];
  return `<div class="row" style="gap:6px;margin:6px 0">${["ex","vg","gd","nr"].filter(k=>c[k]).map(k=>`<span class="gtag ${GR_C[k]}">${esc(t("gr_"+k))}: ${c[k]}</span>`).join("")}</div>${weak.length?`<div class="muted" style="font-size:13px">🔁 ${t("gr_weak")}: ${esc(weak.slice(0,8).join("، "))}${weak.length>8?" …":""}</div>`:""}`}
+let revisionJump=null;
+function revisionHistory(rows,sid,today){
+ const past=rows.filter(d=>d.sid===sid&&d.date&&d.date<=today&&!["A","E"].includes(d.att)).sort((a,b)=>b.date.localeCompare(a.date));
+ const history=past.filter(d=>d.v?.s1&&SURAH_AY[+d.v.s1-1]&&+d.v.a1>=1&&+d.v.a1<=SURAH_AY[+d.v.s1-1]);
+ const latest=new Map();
+ for(const d of history)if(d.v.r&&!latest.has(rngTxt(d.v)))latest.set(rngTxt(d.v),d.v.r);
+ return {past,history,days:new Set(history.filter(d=>d.date.startsWith(today.slice(0,7))).map(d=>d.date)).size,repeat:[...latest].filter(([,r])=>r==="nr").map(([label])=>label)}
+}
+async function trackerRevision(u,s){
+ const tr=learnerText,today=isoDate(),family=["student","parent"].includes(u.role),canRecord=hasQ(s)&&!family&&tEdit(u,"lessons")&&navFor(u).some(([k])=>k==="lessonReg");
+ const filter=family?["parentEmails","array-contains",u.email.toLowerCase()]:can(u,"students")?["sid","==",s.id]:[["teacherUid","==",u.uid],["sid","==",s.id]];
+ const [rows,track,cl]=await Promise.all([api.list("lessons",filter),api.get("trackers",s.id+"_quran"),canRecord?lsClasses(u,true):[]]);
+ const choices=cl.filter(c=>c.studentIds?.includes(s.id)),{past,history,days,repeat}=revisionHistory(rows,s.id,today);
+ const plan=revisionWeek(past,track,today),tags=focusTypes();
+ const rate=r=>RATES.some(([key])=>key===r)?t("lx_r_"+r):"";
+ const renderEntry=d=>{
+ const v=d.v,extra=[rate(v.r),rate(v.tj)?tr("Tajweed","Tajwid","التجويد")+" · "+rate(v.tj):"",...tags.filter(([key])=>[v.hIssue,v.tIssue].includes(key)).map(([,label])=>label)].filter(Boolean);
+ return `<div class="revLine"><div><b dir="auto">${esc(rngTxt(v))}</b><div class="muted"><bdi>${esc(d.date)}</bdi> · ${esc(d.className||"")}</div></div><span>${esc(extra.join(" · "))}</span></div>`
+ };
+ const record=choices.length?`<div class="p4bar"><label>${t("cls")}<select id="revClass">${choices.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("")}</select></label><label>${t("date")}<input type="date" id="revDate" max="${today}" value="${today}" required></label><button type="button" class="btn p" id="revEntry">${tr("Record revision","Noter la révision","تسجيل المراجعة")}</button></div>`:"";
+ on7("revTracker",u,box=>{
+  const b=box.querySelector("#revEntry");
+  if(b)b.onclick=async()=>{
+   const date=box.querySelector("#revDate"),cid=box.querySelector("#revClass").value;
+   if(!date.reportValidity()||!choices.some(c=>c.id===cid)||TR.sid!==s.id)return;
+   if((LS.dirty.size||LS.flushing)&&!await lsFlush())return;
+   if(auth.user()?.uid!==u.uid||!box.isConnected)return;
+   revisionJump={uid:u.uid,sid:s.id,cid,date:date.value};LS.cid=cid;LS.date=date.value;api.clearCache?.();view="lessonReg";render()
+  };
+  const link=box.querySelector("[data-v=revisionWeek]");if(link)link.onclick=()=>{revChoice={uid:u.uid,id:s.id}}
+ });
+ return `<section id="revTracker" class="card"><h2>${esc(s.name)} · ${t("lx_rev")}</h2>${record}
+ <div class="tiles7"><div><b>${days}</b>${tr("Revision days this month","Jours de révision ce mois","أيام المراجعة هذا الشهر")}</div><div><b>${esc(history[0]?.date||"—")}</b>${tr("Last revision","Dernière révision","آخر مراجعة")}</div><div><b>${repeat.length}</b>${t("lx_r_nr")}</div></div>
+ ${repeat.length?`<p class="f5tip">${esc(repeat.join(" · "))}</p>`:""}
+ <div class="between"><h3>${tr("Suggested today","Conseil du jour","مقترح اليوم")}</h3><button class="btn l s" data-v="revisionWeek">${t("revisionWeek")} ↗</button></div>
+ ${plan[0]?.picks.map(p=>`<p><b>${esc(p.label)}</b> · ${esc(p.why)}</p>`).join("")||`<p>${t("none")}</p>`}
+ <h3>${tr("Revision history","Historique des révisions","سجل المراجعة")}</h3>
+ ${history.slice(0,8).map(renderEntry).join("")||`<p class="muted">${tr("No revision passages recorded yet.","Aucune révision enregistrée.","لم تُسجّل مقاطع للمراجعة بعد.")}</p>`}
+ ${history.length>8?`<details><summary>${tr("Earlier entries","Séances précédentes","السجلات السابقة")} · ${history.length-8}</summary>${history.slice(8).map(renderEntry).join("")}</details>`:""}</section>`
+}
 async function trackerView(u,readOnly){
  const em=u.email.toLowerCase();
  let st=can(u,"tracker")?await api.list("students"):u.role==="teacher"?await api.list("students",["teacherUids","array-contains",u.uid]):u.role==="student"?await learnerProfiles(em):await api.list("students",["parentEmails","array-contains",em]);
@@ -1035,6 +1076,10 @@ async function trackerView(u,readOnly){
  if(!st.some(s=>s.id===TR.sid))TR.sid=st[0].id;
  const s=st.find(x=>x.id===TR.sid);TR.student=s;
  const curs=await curricula();if(!curs.some(c=>c.id===TR.cid))TR.cid="quran";const cur=curs.find(c=>c.id===TR.cid);
+ const showRevision=navFor(u).some(([k])=>k==="revisionWeek"),rev=showRevision&&TR.revisionUid===u.uid;
+ const controls= `<div class="row" style="margin-bottom:10px">${st.length>6?`<input type="search" id="trq" placeholder="🔍 ${esc(t("search"))}" style="max-width:220px;margin:0" autocomplete="off">`:""}<select id="trs" style="max-width:260px">${st.map(x=>`<option value="${esc(x.id)}" ${x.id===s.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></div>
+ <div class="row" style="margin-bottom:12px">${curs.map(c=>`<button class="btn ${!rev&&c.id===cur.id?"g":"l"} s" data-cur="${esc(c.id)}">${esc(tx3(c.name))}</button>`).join("")}${showRevision?`<button type="button" class="btn ${rev?"p":"l"} s" aria-pressed="${!!rev}" data-trrev="1">🔁 ${t("lx_rev")}</button>`:""}</div>`;
+ if(rev){TR.edit=false;return head(t("tracker"))+controls+await trackerRevision(u,s)}
  const doc=await api.get("trackers",s.id+"_"+cur.id);TR.items=doc?.items||{};TR.grades=doc?.grades||{};TR.edit=!(typeof readOnly==="function"?readOnly(s):readOnly);
  const sm=summary(cur,TR.items);
  let body="";
@@ -1042,8 +1087,8 @@ async function trackerView(u,readOnly){
   body=`<div class="row" style="margin:6px 0 12px"><button class="btn ${TR.juz==="amma"?"p":"l"} s" data-juz="amma">${t("juzAmma")}</button><button class="btn ${TR.juz==="all"?"p":"l"} s" data-juz="all">${t("allQuran")}</button></div><div class="trk">${idx.map(i=>{const v=TR.items[i+1]||"";return `<button class="ti ${STC[v]||""}" ${TR.edit?`data-tk="${i+1}"`:"disabled"} title="${esc(SURAH_LA[i])}"><b>${i+1}</b><span lang="ar">${SURAH_AR[i]}</span><small>${lang==="ar"?SURAH_AY[i]+" آية":esc(SURAH_LA[i])}</small><em>${v?t(v):t("notStarted")}</em>${grTag(TR.grades[i+1])}</button>`}).join("")}</div>`}
  else{let g=null;body=`<div class="list" style="margin-top:8px">${cur.items.map(x=>{const v=TR.items[x.k]||"";const gh=x.group&&tx3(x.group)!==g?(g=tx3(x.group),`<div class="muted" style="margin-top:10px;font-weight:600">${esc(g)}</div>`):"";return gh+`<button class="li ${STC[v]||""}" ${TR.edit?`data-tk="${esc(x.k)}"`:"disabled"}><span>${esc(tx3(x.label))}</span><span class="row" style="gap:6px">${grTag(TR.grades[x.k])}<span class="pill ${v==="done"?"ok":v?"warn":""}">${v?t(v):t("notStarted")}</span></span></button>`}).join("")}</div>`}
  return head(t("tracker"),TR.edit?(TR.gm?t("gr_hint"):t("tapHint")):"",`<div class="row">${TR.edit?`<button class="btn ${TR.gm?"g":"l"}" data-act="grMode">⭐ ${t("gr_mode")}</button>`:""}${u.role!=="parent"&&u.role!=="student"?`<button class="btn l" data-act="nominate" data-id="${esc(s.id)}">🏅 ${t("nm_new")}</button>`:""}${canEdit(u,"tracker")&&cur.custom?`<button class="btn l" data-act="editCur" data-id="${esc(cur.id)}">✏️ ${t("cur_edit")}</button>`:""}${canEdit(u,"tracker")?`<button class="btn l" data-act="newCur">＋ ${t("newCur")}</button>`:""}</div>`)+
- `<div class="row" style="margin-bottom:10px">${st.length>6?`<input type="search" id="trq" placeholder="🔍 ${esc(t("search"))}" style="max-width:220px;margin:0" autocomplete="off">`:""}<select id="trs" style="max-width:260px">${st.map(x=>`<option value="${esc(x.id)}" ${x.id===s.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></div>
- <div class="row" style="margin-bottom:12px">${curs.map(c=>`<button class="btn ${c.id===cur.id?"g":"l"} s" data-cur="${esc(c.id)}">${esc(tx3(c.name))}</button>`).join("")}</div>
+ controls+`
+
  <div class="card"><div class="between"><h3>${esc(s.name)} · ${esc(tx3(cur.name))}</h3><b style="color:var(--ok);font-size:22px">${sm.pct}%</b></div>${cur.type==="quran"?quranRings(TR.items):bar(sm.pct)}<div class="muted" id="trsum">${sm.line}</div>${grSummary(TR.grades,cur)}${body}</div>`;
 }
 // ============ Lesson register: attendance + new lesson + revision in one card per student ============
@@ -1085,6 +1130,17 @@ async function lessonView(u){if(LS.dirty.size)await lsFlush();await loadHol();co
  LS.trk=LS.trk||{};LS.grd=LS.grd||{};await Promise.all(Object.keys(stu).filter(id=>!(id in LS.trk)).map(async id=>{try{const d=await api.get("trackers",id+"_quran");LS.trk[id]=d?.items||{};LS.grd[id]=d?.grades||{}}catch(e){LS.trk[id]={};LS.grd[id]={}}}));
  for(const d of hist.filter(d=>d.date===LS.date)){LS.recs[d.sid]={att:d.att||"",n:d.n||{},v:d.v||{},q:d.q||{},c:d.c||""};LS.note=d.note||LS.note}
  const ids=(c.studentIds||[]).filter(id=>stu[id]);const dk=dayKey(LS.date);const sl=slotsOf(c).filter(x=>x[0]===dk);
+ const jump=revisionJump;revisionJump=null;
+ const linked=jump&&jump.uid===u.uid&&jump.cid===c.id&&jump.date===LS.date&&ids.includes(jump.sid);
+ if(linked)setTimeout(()=>{
+  if(view!=="lessonReg"||auth.user()?.uid!==u.uid||LS.cid!==jump.cid||LS.date!==jump.date)return;
+  const card=[...document.querySelectorAll(".lcard")].find(x=>x.dataset.sid===jump.sid);
+  if(!card)return;
+  const rev=card.querySelector(".lrev");
+  if(rev&&!card.classList.contains("abs"))rev.open=true;
+  card.style.outline="2px solid #20825e";card.scrollIntoView({block:"start"});
+  const back=document.createElement("button");back.className="btn l s";back.dataset.v="tracker";back.dataset.trs=jump.sid;back.textContent="↩ "+t("tracker")+" · "+t("lx_rev");back.onclick=()=>{TR.revisionUid=u.uid};card.append(back)
+ },0);
  const hd=holOn(LS.date,c.id);const info=hd?`🏖 <b>${esc(holLabel(hd))}</b>`:sl.length?`🟢 ${t("lx_day")} · ${esc(sl.map(x=>t(x[0])+" "+x[1]).join(", "))}${c.tzId?" ("+esc(tzCity(c.tzId))+")":""}`:((c.days||[]).length?`⚪ ${t("lx_noDay")}`:"");
  return head("🕌 "+t("lessonReg"),"",`<button class="btn p" data-act="lsSave">💾 ${t("save")}</button>`)+searchBar()+`<datalist id="lbank">${(I[lang].lx_bank||I.en.lx_bank).map(x=>`<option value="${esc(x)}">`).join("")}</datalist><div class="card" style="margin-bottom:14px"><div class="row" style="align-items:end;gap:10px">
   <label style="flex:1;min-width:180px">${t("cls")}<select id="lcls">${cl.map(x=>`<option value="${esc(x.id)}" ${x.id===c.id?"selected":""}>${esc(x.name)}${u.role!=="teacher"&&x.teacherName?" · "+esc(x.teacherName):""}</option>`).join("")}</select></label>
@@ -2231,7 +2287,7 @@ async function acStaff(u,c,D,month,sheets){
    if(k){el.querySelectorAll("[data-filter-ac]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));el.querySelectorAll(".acStudent").forEach((x,i)=>x.hidden=!pass(rows[i],k));return}
    if(ac==="print"){printDoc(exams+" · "+c.name+" · "+month,report);return}
    const row=rows[+idx];if(!row)return;
-   if(ac==="course"){TR.sid=row.s.id;TR.cid=row.goal.course;view="tracker";render();return}
+   if(ac==="course"){TR.revisionUid=null;TR.sid=row.s.id;TR.cid=row.goal.course;view="tracker";render();return}
    if(canWrite)acEditor(ac,row.s,c,month,ac==="goals"?row.goal:row.review,curs)
   }
  }}
@@ -3112,7 +3168,8 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
  if(b.dataset.trs)TR.sid=b.dataset.trs;
  if(b.dataset.mkc)MK.cid=b.dataset.mkc;
  if(b.dataset.v){document.querySelectorAll(".msheet").forEach(x=>x.remove());if(b.dataset.v!==view)MS.th=null;view=b.dataset.v;api.clearCache&&api.clearCache();render();window.scrollTo(0,0);return}
- if(b.dataset.cur){if(TR.timer)await saveTracker();TR.cid=b.dataset.cur;render();return}
+ if(b.dataset.trrev){if(TR.timer)await saveTracker();TR.revisionUid=auth.user()?.uid;api.clearCache?.();render();return}
+ if(b.dataset.cur){TR.revisionUid=null;if(TR.timer)await saveTracker();TR.cid=b.dataset.cur;render();return}
  if(b.dataset.juz){TR.juz=b.dataset.juz;render();return}
  if(b.dataset.tk&&TR.edit&&TR.gm){const k=b.dataset.tk;const cyc=["","ex","vg","gd","nr"];const cur0=(TR.grades[k]||{}).g||"";const ng=cyc[(cyc.indexOf(cur0)+1)%cyc.length];if(ng)TR.grades[k]={g:ng,d:isoDate()};else delete TR.grades[k];const old=b.querySelector(".gtag");if(old)old.remove();const tg=grTag(TR.grades[k]);if(tg){const host=b.classList.contains("ti")?b:(b.querySelector(".row")||b);host.insertAdjacentHTML(b.classList.contains("ti")?"beforeend":"afterbegin",tg)}queueTracker();return}
  if(b.dataset.tk&&TR.edit){const k=b.dataset.tk;const cyc=TR.cid==="quran"?QST:LST;const nv=cyc[(cyc.indexOf(TR.items[k]||"")+1)%cyc.length];if(nv)TR.items[k]=nv;else delete TR.items[k];b.className=(b.classList.contains("ti")?"ti ":"li ")+(STC[nv]||"");const em=b.querySelector("em")||b.querySelector(".pill");if(em){em.textContent=nv?t(nv):t("notStarted");if(em.classList.contains("pill"))em.className="pill "+(nv==="done"?"ok":nv?"warn":"")}const cur=(await curricula()).find(c=>c.id===TR.cid);const sm=summary(cur,TR.items);const ss=document.getElementById("trsum");if(ss)ss.textContent=sm.line;queueTracker();return}
