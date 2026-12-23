@@ -345,7 +345,7 @@ Object.assign(I.ar,{"an_web": "الجميع + الموقع العام", "an_webO
  "pc_btn":"بطاقة التقدّم","pc_title":"بطاقة تقدّم الطالب","pc_week":"آخر ٧ أيام","pc_month":"هذا الشهر","pc_png":"حفظ كصورة (PNG)","pc_ayahs":"الآيات","pc_latest":"آخر درس","pc_quran":"حفظ القرآن الكريم","pc_done":"تم حفظ الصورة"});
 const t=k=>I[lang][k]??I.en[k]??k;
 // ---- new-version check: an old saved copy offers a one-tap update ----
-const BUILD="20261223.8";
+const BUILD="20261223.9";
 const platformHome="https://ridwanacademy-website.pages.dev/app/";
 const fixedRelease=/^[a-f0-9]{8}\.ridwanacademy-website\.pages\.dev$/i.test(location.hostname);
 const upText=(en,fr,ar)=>lang==="ar"?ar:lang==="fr"?fr:en;
@@ -1097,9 +1097,13 @@ function passage15(k,p){
  const step=n=>n+". "+tx3(QAIDAH[n-1]);
  return QAIDAH[p?.st-1]?step(p.st)+(p.end15>p.st&&QAIDAH[p.end15-1]?" – "+step(p.end15):""):""
 }
+function feedback17(plan){
+ const rating=rate15(plan?.nTj17,true);
+ return [rating?learnerText("Tajweed","Tajwid","التجويد")+" · "+rating:"",plan?.nComment17].filter(Boolean).join(" · ")
+}
 function visible15(plan,k){
  const p=readRange15(plan?.[k],k);
- return p?[passage15(k,p),plan[k+"Note15"]].filter(Boolean).join(" · "):plan?.[k]||""
+ return p?[passage15(k,p),plan[k+"Note15"],k==="n"?feedback17(plan):""].filter(Boolean).join(" · "):plan?.[k]||""
 }
 function qaOptions15(n){
  return '<option value="">—</option>'+QAIDAH.map((x,i)=>`<option value="${i+1}" ${+n===i+1?"selected":""}>${i+1}. ${esc(tx3(x))}</option>`).join("")
@@ -1567,6 +1571,7 @@ function editor9(u,s,row){
  const id=s.id+"_plan9_"+date;
  const prev=(await api.list("trackers",can(u,"tracker")?["studentId","==",s.id]:["teacherUids","array-contains",u.uid])).find(x=>x.id===id);
  if(JSON.stringify(prev?.plan)!==JSON.stringify(saved?.plan))throw Error(tr("Plan changed. Refresh before editing.","Plan modifié. Actualisez la page.","تغيرت الخطة. حدّث الصفحة."));
+ if(plan?.n&&plan.n===prev?.plan?.n){for(const key of ["nTj17","nComment17"])if(prev.plan[key]!=null)plan[key]=prev.plan[key]}
  await api.set("trackers",id,{studentId:s.id,studentName:fresh.name,curId:"plan9",items:{},date,plan,updated:isoDate(),updatedBy:u.name,teacherUids:fresh.teacherUids||[],parentEmails:viewers(fresh)});
  m.remove();toast(t("saved"));render()
  }catch(e){m.querySelector('[role="alert"]').textContent=e.message;buttons.forEach(b=>b.disabled=false)}
@@ -2057,13 +2062,13 @@ function assigned16(sid,tracks,classes,lessons){
  const row=rows[0];if(!row)return "";
  const c=classes.find(c=>c.id===row.plan.nClass16)||classes.find(c=>day16(c,row.date));
  const slots=c?slots10(c).filter(x=>x.day===dayKey(row.date)&&x.start).map(x=>x.start).join(" / "):"";
- return `<section class="card next16"><strong>${tr("Upcoming Sabaq","Prochain Sabaq","الحفظ القادم")}</strong><div>${t(dayKey(row.date))} · <bdi>${esc(row.date)}</bdi> ${slots?esc(slots+" "+(c.tzId||c.tz||"")):""}</div><h3 dir="auto">${esc(passage15("n",readRange15(row.plan.n,"n")))}</h3>${row.plan.nNote15?`<div dir="auto">${esc(row.plan.nNote15)}</div>`:""}</section>`
+ return `<section class="card next16"><strong>${tr("Upcoming Hifz","Prochain Hifz","الحفظ القادم")}</strong><div>${t(dayKey(row.date))} · <bdi>${esc(row.date)}</bdi> ${slots?esc(slots+" "+(c.tzId||c.tz||"")):""}</div><h3 dir="auto">${esc(passage15("n",readRange15(row.plan.n,"n")))}</h3>${row.plan.nNote15?`<div dir="auto">${esc(row.plan.nNote15)}</div>`:""}${feedback17(row.plan)?`<div dir="auto">${esc(feedback17(row.plan))}</div>`:""}</section>`
 }
 function upcoming16(sid){
  const tr=learnerText,u=auth.user(),s=LS.stu[sid];
  if(!tSee(u,"tracker")||!edit9(u,s))return "";
  const {date,g,plan,saved,last,p,draft}=nextInfo16(sid);
- const title=tr("Upcoming Sabaq","Prochain Sabaq","الحفظ القادم");
+ const title=tr("Upcoming Hifz","Prochain Hifz","الحفظ القادم");
  if(!date)return `<div class="next16"><b>${title}</b><p>${tr("Set class days under Classes or choose a date in Planner.","Définissez les jours de cours ou choisissez une date dans le planificateur.","حدّد أيام الحلقة أو اختر تاريخًا في المخطط.")}</p></div>`;
  if(plan?.nClass16&&plan.nClass16!==LS.cid&&plan.n)return `<div class="next16">${title} · ${date}<p>${tr("Assigned by another class. Check Planner.","Déjà attribué dans un autre cours.","حددته حلقة أخرى. راجع المخطط.")}</p></div>`;
  const row=(i,label)=>`<div class="lrng"><span class="lb">${label}</span><select aria-label="${label} · ${t("lx_surah")}" data-next16="s${i}">${surOpts(p["s"+i])}</select><input type="number" min="1" inputmode="numeric" aria-label="${label} · ${t("lx_ayah")}" placeholder="${t("lx_ayah")}" data-next16="a${i}" value="${esc(p["a"+i]||"")}"></div>`;
@@ -2072,8 +2077,10 @@ function upcoming16(sid){
  ${last?.s1?`<small>${t("lx_last")} · ${esc(rngTxt(last))}</small>`:""}
  ${row(1,t("lx_from"))}${row(2,t("lx_to"))}
  ${g?.unit==="line"?`<small>${tr("15-line Madinah • estimated to the nearest ayah","Médine, 15 lignes • estimation au verset près","مصحف المدينة ١٥ سطرًا • تقدير لأقرب آية")}</small>`:""}
+ <label>${tr("Tajweed rating","Évaluation du tajwid","تقييم التجويد")}<select data-next16="nTj17">${rateOpts(p.nTj17??plan?.nTj17,true)}</select></label>
+ <label>${tr("Comments","Commentaires","التعليقات")}<textarea rows="2" maxlength="700" dir="auto" data-next16="nComment17">${esc(p.nComment17??plan?.nComment17??"")}</textarea></label>
  <div role="status">${draft?tr("Unsaved","Non enregistré","غير محفوظ"):saved?"✓ "+t("saved"):tr("Save to share with the student.","Enregistrez pour partager avec l’élève.","احفظ ليظهر للطالب.")}</div>
- <button type="button" class="btn p s" data-lx="save16|${esc(sid)}">${tr("Save upcoming Sabaq","Enregistrer le prochain Sabaq","حفظ الدرس القادم")}</button></div>`
+ <button type="button" class="btn p s" data-lx="save16|${esc(sid)}">${tr("Save upcoming Hifz","Enregistrer le prochain Hifz","حفظ الدرس القادم")}</button></div>`
 }
 function updateBox16(card,sid){
  const box=card?.querySelector("[data-sabaq16]");
@@ -2081,7 +2088,7 @@ function updateBox16(card,sid){
 }
 function field16(el){
  const box=el.closest("[data-sabaq16]"),sid=box.dataset.sabaq16,key=el.dataset.next16;
- const {p,g}=nextInfo16(sid),v={...p,[key]:+el.value||""};
+ const {p,g}=nextInfo16(sid),v={...p,[key]:key==="nTj17"||key==="nComment17"?el.value:+el.value||""};
  if(key==="s2"||key==="a2")v.manualEnd=true;
  if(key==="s1"&&!v.a1)v.a1=1;
  if((key==="s1"||key==="a1")&&!v.manualEnd){
@@ -2097,7 +2104,7 @@ function continue16(b,sid){
  if(!p&&last&&!g?.amount)p=continue9(last);
  if(!p){toast(tr("Set the starting passage and daily amount in Planner.","Définissez le début et la quantité dans le planificateur.","حدد البداية والكمية اليومية في المخطط."));return}
  if((draft||saved)&&!confirm(tr("Replace the displayed passage with the suggestion?","Remplacer le passage par la suggestion ?","استبدال المقطع بالمقترح؟")))return;
- LS.pending16[sid]=p;b.closest("[data-sabaq16]").outerHTML=upcoming16(sid)
+ for(const key of ["nTj17","nComment17"])if(draft?.[key]!=null)p[key]=draft[key];LS.pending16[sid]=p;b.closest("[data-sabaq16]").outerHTML=upcoming16(sid)
 }
 async function save16(sid){
  const u=auth.user(),s=LS.stu[sid],tr=learnerText,{date,plan,p}=nextInfo16(sid),ctx=LS.pending16,cid=LS.cid;
@@ -2113,8 +2120,8 @@ async function save16(sid){
  if(!liveClass||!liveClass.studentIds?.includes(sid)||nextDay16({...liveClass,id:cid},LS.date)!==date)throw Error(tr("Class schedule changed. Refresh first.","Horaire modifié. Actualisez.","تغير الجدول. حدّث الصفحة."));
  const now=rows.find(x=>x.id===id)?.plan||{};
  if(now.nClass16&&now.nClass16!==cid&&now.n)throw Error(tr("Another class has assigned Sabaq for this date. Check Planner.","Un autre cours a déjà prévu le Sabaq. Consultez le planificateur.","حددت حلقة أخرى الحفظ لهذا اليوم. راجع المخطط."));
- if(auth.user()?.uid!==u.uid||ctx!==LS.pending16||LS.cid!==cid||expected!==(now.n||""))throw Error(tr("Plan changed. Refresh first.","Plan modifié. Actualisez.","تغيرت الخطة، حدّث الصفحة."));
- const next={...now,n:ref16(p),nClass16:cid,nNote15:readRange15(now.n,"n")?now.nNote15||"":now.n||""};
+ if(auth.user()?.uid!==u.uid||ctx!==LS.pending16||LS.cid!==cid||["nTj17","nComment17"].some(key=>(plan?.[key]||"")!==(now[key]||""))||expected!==(now.n||""))throw Error(tr("Plan changed. Refresh first.","Plan modifié. Actualisez.","تغيرت الخطة، حدّث الصفحة."));
+ const next={...now,nTj17:p.nTj17??now.nTj17??"",nComment17:p.nComment17??now.nComment17??"",n:ref16(p),nClass16:cid,nNote15:readRange15(now.n,"n")?now.nNote15||"":now.n||""};
  await api.set("trackers",id,{studentId:sid,studentName:fresh.name,curId:"plan9",items:{},date,plan:next,updated:isoDate(),updatedBy:u.name,teacherUids:fresh.teacherUids||[],parentEmails:viewers(fresh)});
  if(LS.pending16!==ctx)return;
  (LS.week14[sid]??={})[date]=next;
@@ -2236,7 +2243,7 @@ function lsPart(sid,k,p,rec=LS.recs[sid]||{}){const last=lsLast(sid,k);const n=p
  return `<div class="lpart">${k==="n"?`<div class="between"><b>📖 ${t("lx_sabaq")}</b>`:`<div class="between">`}<button type="button" class="btn l s" data-lx="cont|${id}|${k}">${t("lx_cont")}</button></div>${last?`<div class="muted" style="font-size:12px">${t("lx_last")} (${esc(last.date)}): ${esc(rngTxt(last))}${last.r?" · "+t("lx_r_"+last.r):""}</div>`:""}
  <div class="lrng"><span class="lb">${t("lx_from")}</span><select data-lf="${id}|${k}|s1">${surOpts(p.s1)}</select><input type="number" inputmode="numeric" min="1" data-lf="${id}|${k}|a1" value="${esc(p.a1??"")}" placeholder="${t("lx_ayah")}"></div>
  <div class="lrng"><span class="lb">${t("lx_to")}</span><select data-lf="${id}|${k}|s2">${surOpts(p.s2||p.s1)}</select><input type="number" inputmode="numeric" min="1" data-lf="${id}|${k}|a2" value="${esc(p.a2??"")}" placeholder="${t("lx_ayah")}"></div>
- <div class="lrng"><span class="muted" data-lcnt="${id}|${k}">${n?n+" "+t("lx_ayahs"):""}</span></div>${ratings15(id,k,p)}${daily12(sid,k,rec)}${focusFields(id,k,p)}</div>`}
+ <div class="lrng"><span class="muted" data-lcnt="${id}|${k}">${n?n+" "+t("lx_ayahs"):""}</span></div>${ratings15(id,k,p)}${daily12(sid,k,rec)}</div>`}
 function lsQa(sid,q,rec=LS.recs[sid]||{}){const last=lsLast(sid,"q");const id=esc(sid);return `<div class="lpart"><div class="between"><b>🔤 ${t("lx_qa")}</b><button type="button" class="btn l s" data-lx="cont|${id}|q">${t("lx_cont")}</button></div>${last?`<div class="muted" style="font-size:12px">${t("lx_last")} (${esc(last.date)}): ${esc(passage15("q",last))}${last.r?" · "+t("lx_r_"+last.r):""}</div>`:""}
  <div class="ratings15"><label>${t("lx_from")}<select data-lf="${id}|q|st">${qaOptions15(q.st)}</select></label><label>${t("lx_to")}<select data-lf="${id}|q|end15">${qaOptions15(q.end15)}</select></label></div>
  ${ratings15(id,"q",q)}${daily12(sid,"q",rec)}</div>`}
@@ -3988,12 +3995,12 @@ function focusTypes(){
  ["ghunna",p4("Ghunnah","Ghounna","الغنة"),p4("Repeat the nasal sound with your teacher before reading the full ayah.","Répétez la nasalisation avec le professeur puis lisez le verset.","تدرّب على الغنة مع المعلم ثم اقرأ الآية كاملة.")]
  ]
 }
-function focusFields(id,k,p){
- const tr=p4;
- return `<details class="f5extra" ${p.hIssue||p.tIssue?"open":""}><summary>${tr("Tajweed & practice notes (optional)","Tajwid et points à travailler (facultatif)","التجويد وملاحظات التدريب (اختياري)")}</summary>
 
- ${["hIssue","tIssue"].map((f,i)=>`<label>${i?tr("Tajweed focus","Point de tajwid","موضع التجويد"):tr("Hifz focus","Point de mémorisation","موضع الحفظ")}<select data-lf="${id}|${k}|${f}"><option value="">—</option>${focusTypes().filter((_,j)=>i?j>=4:j<4).map(([key,label])=>`<option value="${key}" ${p[f]===key?"selected":""}>${label}</option>`).join("")}</select></label>`).join("")}</details>`
-}
+
+
+
+
+
 function focusData(rows,today){
  const active=rows.filter(d=>d.date>=addDay(today,-27)&&d.date<=today&&!d.conflict).sort((a,b)=>b.date.localeCompare(a.date));
  const metrics=[],issues=new Map(),repeats=new Map(),byDay=new Map();
