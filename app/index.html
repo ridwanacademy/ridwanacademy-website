@@ -90,6 +90,8 @@
 table.acc{width:100%;border-collapse:collapse;font-size:14px}table.acc th,table.acc td{padding:7px 6px;border-bottom:1px solid var(--line,#e5e5e5);text-align:center}table.acc td:first-child,table.acc th:first-child{text-align:start}table.acc input{width:20px;height:20px}
 .ro [data-act]:not([data-act^="test"]):not([data-act="nominate"]):not([data-act="nmTab"]):not([data-act="nmPOk"]):not([data-act="nmRej"]):not([data-act="reportCard"]):not([data-act="progCard"]):not([data-act="openLesson"]):not([data-act="lsPrint"]):not([data-act="mkPrint"]):not([data-act="certPrint"]):not([data-act="holidays"]):not([data-act="weekReport"]):not([data-act="hours"]):not([data-act="hrsNav"]):not([data-act="addReport"]):not([data-act="rpNew"]):not([data-act="editReport"]):not([data-act="addNote"]):not([data-act="addHw"]):not([data-act="editLink"]):not([data-act="myWa"]),.ro [data-del],.ro [data-paid],.ro [data-reset],.ro [data-saveatt]{display:none!important}
 .lcards{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}.lcard.abs{opacity:.7}.lcard.abs .lpart,.lcard.abs details.lrev{display:none}details.lrev>summary{cursor:pointer;font-weight:700;margin-top:8px;list-style:none}details.lrev>summary::-webkit-details-marker{display:none}details.lrev>summary::before{content:"＋ ";color:var(--soft)}details.lrev[open]>summary::before{content:"− "}details.lrev>summary+.lpart{margin-top:4px}.lpart{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:8px;display:grid;gap:6px}.lrng{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.lrng>span.lb{min-width:30px;font-size:13px;color:var(--soft)}.lrng select{flex:1 1 150px;min-width:0}.lrng input{width:76px}.lcmt{width:100%;margin-top:8px}.latt button{flex:1;min-width:0;font-size:13px}.latt button.on.P{background:var(--ok);color:#fff}.latt button.on.L{background:#d69e2e;color:#fff}.latt button.on.A{background:var(--bad);color:#fff}.latt button.on.E{background:#6b7280;color:#fff}
+.next16{border-inline-start:4px solid #19825a;padding:12px;margin:10px 0;background:var(--card,#fff);border-radius:12px}.next16 [role=status]{font-size:13px;color:var(--soft)}.next16 h3{margin:8px 0}.next16 .lrng select{min-width:0}.next16 input[type=number]{max-width:78px}.draftSabaq16{font-size:13px;padding:6px;border-inline-start:3px solid #19825a}
+.lcard.abs .lpart.next16{display:grid}
 .assign15,.review15 details,.review15 article,.review15 .between{padding:10px 0;border-bottom:1px solid var(--line)}.assign15 summary,.review15 summary{font-weight:700;cursor:pointer}.assign15>div,.ratings15{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}.assign15>div:has(input){grid-template-columns:minmax(0,2fr) minmax(75px,1fr)}.assign15 label,.ratings15 label,.lpart>label{min-width:0;display:grid;gap:4px;margin-top:6px}.assign15 select,.ratings15 select,.lpart textarea,.assign15 textarea{width:100%;min-width:0;max-width:100%}.review15{overflow-wrap:anywhere}.review15 article p{margin:4px 0}.review15 article small{color:var(--soft)}.review15 summary{padding:5px 0}.review15 h3{margin-top:8px}.due14 .day14{overflow-wrap:anywhere}@media(max-width:390px){.ratings15{grid-template-columns:minmax(0,1fr)}}
 .due14{margin:10px 0;padding:12px;border:1px solid var(--line);border-inline-start:4px solid #20825e;border-radius:12px;overflow-wrap:anywhere}.due14 summary{cursor:pointer;font-weight:700;padding:6px 0}.dueRow14{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 10px;margin:10px 0;font-size:13px}.dueRow14 progress{width:100%;height:9px;accent-color:#20825e}.day14{padding:8px 0;border-top:1px solid var(--line);font-size:13px}.day14 .between{padding:5px 0;flex-wrap:wrap}.day14 .between>div{min-width:0}
 .attsel{margin:8px 0;font-weight:700;min-height:44px;border-width:2px}.attsel.a-P{border-color:var(--ok);background:light-dark(#e8f6ee,#173326)}.attsel.a-L,.attsel.a-LE{border-color:#d69e2e;background:light-dark(#fdf3dc,#33290f)}.attsel.a-A{border-color:var(--bad);background:light-dark(#fde8e6,#3a1a17)}.attsel.a-E{border-color:#6b7280;background:light-dark(#eef0f3,#24272c)}.fgrid td,.fgrid th{text-align:center;padding:4px}.fgrid td:first-child,.fgrid th:first-child{text-align:start;position:sticky;inset-inline-start:0;background:var(--card);z-index:1}.fcell{min-width:38px;min-height:36px;border-radius:9px;border:1.5px solid var(--line);background:var(--card);font-weight:800;cursor:pointer}.fcell.paid{background:var(--ok);border-color:var(--ok);color:#fff}.fcell.due{background:#fde4e2;border-color:var(--bad);color:var(--bad)}.fcell:disabled{cursor:default;opacity:.6}.rcpt{border:2px solid var(--green);border-radius:14px;padding:16px;background:#fff;color:#16261d}.rcpt h3{margin:0}.rcpt table{width:100%;border-collapse:collapse;margin-top:10px}.rcpt td{padding:5px 2px;border-bottom:1px dashed #d8d2c0;vertical-align:top}.rcpt td:first-child{color:#5a6a60;width:38%}
@@ -343,7 +345,7 @@ Object.assign(I.ar,{"an_web": "الجميع + الموقع العام", "an_webO
  "pc_btn":"بطاقة التقدّم","pc_title":"بطاقة تقدّم الطالب","pc_week":"آخر ٧ أيام","pc_month":"هذا الشهر","pc_png":"حفظ كصورة (PNG)","pc_ayahs":"الآيات","pc_latest":"آخر درس","pc_quran":"حفظ القرآن الكريم","pc_done":"تم حفظ الصورة"});
 const t=k=>I[lang][k]??I.en[k]??k;
 // ---- new-version check: an old saved copy offers a one-tap update ----
-const BUILD="20261223.7";
+const BUILD="20261223.8";
 const platformHome="https://ridwanacademy-website.pages.dev/app/";
 const fixedRelease=/^[a-f0-9]{8}\.ridwanacademy-website\.pages\.dev$/i.test(location.hostname);
 const upText=(en,fr,ar)=>lang==="ar"?ar:lang==="fr"?fr:en;
@@ -354,7 +356,7 @@ function versionLine(){
 let releaseCheck=null,releaseTag="",newBuild="",navigating=false,writes=0,trackerFailed=false;
 function updBusy(){
  const a=document.activeElement;
- return !!(writes||trackerFailed||LS.dirty.size||LS.flushing||TR.timer||TR.pending||
+ return !!(writes||trackerFailed||Object.keys(LS.pending16||{}).length||LS.dirty.size||LS.flushing||TR.timer||TR.pending||
  document.querySelector(".modal,.msheet,#raPrint,[contenteditable=true],form:focus-within")||
  a?.matches("input,textarea,select")||
  [...document.querySelectorAll("textarea,input:not([type=hidden]):not([type=button]):not([type=submit]):not([type=search]):not(#lnote):not(#rollFrom):not(#rollTo)")].some(x=>
@@ -369,14 +371,14 @@ function reportCheck(ok){
   document.getElementById("retryBuild")?.remove();
   return true
  }
- failedChecks++;
- if(!newBuild && !document.getElementById("retryBuild")){
-  const b=document.createElement("button");
-  b.id="retryBuild";b.className="updbar";b.type="button";
-  b.textContent=upText("Update check failed. Retrying automatically. Tap to retry now.","Vérification impossible. Nouvel essai automatique. Touchez pour réessayer.","تعذر التحقق من التحديث. سنعيد المحاولة تلقائيًا. اضغط للمحاولة الآن.");
-  b.onclick=()=>checkUpdate(true);
-  document.body.appendChild(b)
- }
+ failedChecks++;document.getElementById("retryBuild")?.remove();
+
+
+
+
+
+
+
  if(failedChecks<=2)retryTimer=setTimeout(foregroundCheck,failedChecks===1?4000:10000);
  return false
 }
@@ -411,7 +413,7 @@ function checkUpdate(manual=false){
   if(!m||!html.trimEnd().endsWith("</html>"))return false;
   releaseTag=r.headers.get("etag")||"";
   if(newBuild!==m[1])document.getElementById("updBar")?.remove();
-  newBuild=m[1]===BUILD?"":m[1];
+  newBuild=m[1].localeCompare(BUILD,"en",{numeric:true})>0?m[1]:"";
   if(newBuild){
    // Keep one complete same-origin page for the next navigation on slow networks.
    try{
@@ -734,7 +736,7 @@ const syncClock=()=>new Date(LAST_SYNC).toLocaleTimeString(lang==="ar"?"ar":lang
 async function render(){
  if(auth.user()&&(LS.dirty.size||LS.flushing)&&!await lsFlush())return;
  document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
- opsOff?.();opsOff=null; offTest?.();offTest=null; stopChat();stopLive();const u=auth.user();if(!u){namesAR.clear();nameOwner="";document.getElementById("raPrint")?.dismiss?.();trackerFailed=false;clearTimeout(TR.timer);TR.timer=null;TR.pending=null}document.body.classList.toggle("ro",isRO(u,view));if(!u){loginView();return}
+ opsOff?.();opsOff=null; offTest?.();offTest=null; stopChat();stopLive();const u=auth.user();if(!u){LS.drafts16?.clear();LS.pending16={};namesAR.clear();nameOwner="";document.getElementById("raPrint")?.dismiss?.();trackerFailed=false;clearTimeout(TR.timer);TR.timer=null;TR.pending=null}document.body.classList.toggle("ro",isRO(u,view));if(!u){loginView();return}
  if(NEXT==="library"){NEXT="";history.replaceState(null,"",location.pathname);location.replace("/library/");return}
  if(/^#shahada=RA-L-[a-zA-Z0-9]+$/.test(location.hash)&&u.role==="admin"){const code=location.hash.slice(9);history.replaceState(null,"",location.pathname);view="certs";setTimeout(()=>ACT.certPrint(code),600)}
  if(/^#nominate=/.test(location.hash)&&["admin","principal","teacher"].includes(u.role)){const [sid,kind,title]=decodeURIComponent(location.hash.slice(10)).split("|");history.replaceState(null,"",location.pathname);view="noms";setTimeout(()=>ACT.nominate(sid,{kind:kind||"book",title:title||""}),600)}
@@ -1129,7 +1131,7 @@ function collect15(form){
 async function assign15(sid){
  const u=auth.user(),s=LS.stu[sid],tr=learnerText;
  if(!s||!edit9(u,s)||!await lsFlush())return;
- const m=mkModal(`<form><h2>${esc(stuLabel(s))} · ${tr("Upcoming lesson","Prochaine leçon","الدرس القادم")}</h2><label>${t("date")}<input type="date" required name="due" value="${LS.date}"></label><p role="alert"></p><div class="row"><button class="btn p">${t("open")}</button><button type="button" class="btn l" data-x>${t("cancel")}</button></div></form>`);
+ const m=mkModal(`<form><h2>${esc(stuLabel(s))} · ${tr("Upcoming lesson","Prochaine leçon","الدرس القادم")}</h2><label>${t("date")}<input type="date" required name="due" value="${LS.next16||LS.date}"></label><p role="alert"></p><div class="row"><button class="btn p">${t("open")}</button><button type="button" class="btn l" data-x>${t("cancel")}</button></div></form>`);
  const f=m.querySelector("form");
  f.onsubmit=async e=>{
   e.preventDefault();const date=f.elements.due.value;
@@ -1201,17 +1203,19 @@ function week14(date){
  const first=addDay(date,-DAYS.indexOf(dayKey(date)));
  return dates12(first,addDay(first,6))
 }
-function due14(sid,plans,rows,notes,date,staff=false){
+function due14(sid,plans,rows,notes,date,staff=false,classes=[]){
  const tr=learnerText,days=week14(date),labels=labels12(),L=rows.filter(d=>d.sid===sid&&days.includes(d.date));
  const daily=days.map(()=>[]),totals=[];
  for(const [k,label] of Object.entries(labels)){
-  const report=cells12(plans,L,days,k);
+  const report=cells12(plans,L,days,k,k==="n"&&classes.length?d=>classes.some(c=>day16(c,d))?amount16(plans,d):null:null);
   for(const [unit,{goal,done}] of Object.entries(report.totals)){
    if(!goal)continue;
    const left=Math.max(0,goal-done);
    totals.push(`<div class="dueRow14"><strong>${esc(label)}</strong><span>${number12(done)} / ${esc(qty12(goal,unit))}</span><progress max="${goal}" value="${Math.min(goal,done)}"></progress><small>${left<.0005?"✓ "+tr("Met","Atteint","مكتمل"):number12(left)+" "+tr("left","à faire","متبقي")}</small></div>`)
   }
   report.cells.forEach(({date:d,g,state},i)=>{
+   if(k==="n"&&classes.length&&!classes.some(c=>day16(c,d)))return
+   if(k==="n"&&staff&&notes[d]?.nClass16&&notes[d].nClass16!==LS.cid)return;
    const note=visible15(notes[d],k);
    if(!note&&!g?.amount)return;
    const action=staff&&d===date&&date<=isoDate()&&state!=="met"?`<button type="button" class="btn l s" data-lx="cont|${esc(sid)}|${k}">${t("lx_cont")}</button>`:"";
@@ -1228,8 +1232,8 @@ function due14(sid,plans,rows,notes,date,staff=false){
 function lessonDue14(sid){
  const rows=LS.hist.filter(d=>d.date!==LS.date);
  rows.push({...LS.recs[sid],date:LS.date,sid});
- const text=due14(sid,LS.targets12?.[sid]||[],rows,LS.week14?.[sid]||{},LS.date,true);
- return tSee(auth.user(),"tracker")&&edit9(auth.user(),LS.stu[sid])?text.replace("</summary>",`</summary><button type="button" class="btn p s" data-lx="assign15|${esc(sid)}">＋ ${learnerText("Set From / To","Définir le passage","تحديد البداية والنهاية")}</button>`):text
+ const text=due14(sid,LS.targets12?.[sid]||[],rows,LS.week14?.[sid]||{},LS.date,true,[LS.cls]);
+ return tSee(auth.user(),"tracker")&&edit9(auth.user(),LS.stu[sid])?text.replace("</summary>",`</summary><button type="button" class="btn p s" data-lx="assign15|${esc(sid)}">＋ ${learnerText("Plan other lessons","Autres leçons","تخطيط بقية الدروس")}</button>`):text
 }
 function refreshDue14(card,sid){
  const old=card.querySelector(".due14");if(!old)return;
@@ -1238,6 +1242,7 @@ function refreshDue14(card,sid){
  const fresh=card.querySelector(".due14");if(fresh){fresh.open=open;fresh.querySelector("details").open=!!sub}
 }
 function calc14(p,k,unit){
+ if(k==="n"&&unit==="line"&&p?.a2&&pass9(p).length)return {amount:+measured16(p).toFixed(2),unit};
  if(k==="q")return p?.st&&QAIDAH[p.st-1]&&(!p.end15||+p.end15>=+p.st)?{amount:p.end15&&QAIDAH[p.end15-1]&&p.end15>=p.st?p.end15-p.st+1:1,unit:"step"}:null;
  return revisionCredit13({v:p},"v",unit)
 }
@@ -1245,7 +1250,7 @@ function auto14(r,k,part){
  const credits=r.credit12??={},prev=credits[k],box=part.querySelector(".done12"),num=box.querySelector("input"),sel=box.querySelector("select");
  if(prev?.amount!=null&&!prev.auto14)return;
  const a=calc14(r[k],k,sel.value);
- if(prev?.auto14&&["line","page","hizb","juz"].includes(sel.value))return;
+ if(prev?.auto14&&(["page","hizb","juz"].includes(sel.value)||k!=="n"&&sel.value==="line"))return;
  if(a&&a.unit===sel.value){credits[k]={...a,auto14:true};num.value=a.amount}
  else{credits[k]={amount:null,unit:sel.value};num.value=""}
 }
@@ -1283,8 +1288,18 @@ function prepare14(sid,k,g,last,note){
 async function draft14(b,sid,k,sug){
  const card=b.closest(".lcard"),date=LS.date,cid=LS.cid,uid=auth.user().uid,tr=learnerText;
  if(date>isoDate()||card.classList.contains("abs")){toast(tr("Choose an attended date.","Choisissez un jour de présence.","اختر يوم حضور."));return}
- const old=LS.recs[sid]||{},goal=quota12(LS.targets12?.[sid]||[],date,k),note=LS.day9?.[sid]?.[k];
- let next=sug?{p:sug,credit:null}:prepare14(sid,k,goal,lsLast(sid,k),note);
+ const old=LS.recs[sid]||{},goal=k==="n"?amount16(LS.targets12?.[sid]||[],date):quota12(LS.targets12?.[sid]||[],date,k),note=LS.day9?.[sid]?.[k];
+ let next;
+ if(!sug&&k==="n"){
+  const manual=old.n?.s1&&old.n?.a1?(old.n.a2&&pass9(old.n).length?old.n:propose16(goal,null,[+old.n.s1,+old.n.a1])||old.n):null;
+  const p=manual||readRange15(note,"n")||propose16(goal,lsLast(sid,k));
+  if(p){
+   const unit=goal?.unit||"ayah",val=calc14(p,k,unit);
+   const credit=manual&&old.credit12?.n?.amount!=null?{...old.credit12.n}:val?.unit===unit?{...val,auto14:true}:goal?.amount?{amount:goal.amount,unit,auto14:true}:null;
+   next={p,credit}
+  }
+ }
+ if(!next)next=sug?{p:sug,credit:null}:prepare14(sid,k,goal,lsLast(sid,k),note);
  if(!next&&!note&&!goal&&k==="n"){
   const it=LS.trk?.[sid]||{},learning=Object.keys(it).filter(i=>it[i]==="learning").map(Number),done=Object.keys(it).filter(i=>["memorised","strong"].includes(it[i])).map(Number);
   const s=learning.length?Math.max(...learning):Math.min(...done)-1;
@@ -1334,10 +1349,10 @@ async function draft14(b,sid,k,sug){
  }
 }
 function daily12(sid,k,r){
- const tr=learnerText,goal=quota12(LS.targets12?.[sid]||[],LS.date,k),value=r.credit12?.[k];
+ const tr=learnerText,goal=k==="n"?amount16(LS.targets12?.[sid]||[],LS.date):quota12(LS.targets12?.[sid]||[],LS.date,k),value=r.credit12?.[k];
  const label=["v","w"].includes(k)?tr("Revision completed","Révision effectuée","المراجعة المنجزة"):tr("Completed","Terminé","المنجز");
  const unit=value?.unit||goal?.unit||(k==="q"?"step":"ayah");
- return `<div class="done12">${goal?`<small>${tr("Daily target","Objectif du jour","هدف اليوم")} · ${esc(qty12(goal.amount,goal.unit))}${goal.passage&&!readRange15(LS.day9?.[sid]?.[k],k)?`<br><bdi>${esc(goal.passage)}</bdi>`:""}</small>`:""}<small>${tr("Check the completed amount. Edit it or enter 0 for no credit.","Vérifiez la quantité. Modifiez-la ou entrez 0 pour ne rien compter.","راجع المنجز وعدّله أو أدخل صفرًا لعدم الاحتساب.")}</small><div><label>${label}<input type="number" inputmode="decimal" placeholder="—" min="0" max="99999" step="0.001" data-lf="${esc(sid)}|${k}|amount12" value="${esc(value?.amount??"")}"></label><label>${tr("Unit","Unité","الوحدة")}<select data-lf="${esc(sid)}|${k}|unit12">${unitSelect12(k,unit)}</select></label></div></div>`
+ return `<div class="done12">${k==="n"&&unit==="line"?`<small>${tr("Estimated lines • adjust after listening.","Lignes estimées • ajustez après écoute.","عدد الأسطر تقديري، عدّله بعد التسميع.")}</small>`:""}${goal?`<small>${tr("Daily target","Objectif du jour","هدف اليوم")} · ${esc(qty12(goal.amount,goal.unit))}${goal.passage&&!readRange15(LS.day9?.[sid]?.[k],k)?`<br><bdi>${esc(goal.passage)}</bdi>`:""}</small>`:""}<small>${tr("Check the completed amount. Edit it or enter 0 for no credit.","Vérifiez la quantité. Modifiez-la ou entrez 0 pour ne rien compter.","راجع المنجز وعدّله أو أدخل صفرًا لعدم الاحتساب.")}</small><div><label>${label}<input type="number" inputmode="decimal" placeholder="—" min="0" max="99999" step="0.001" data-lf="${esc(sid)}|${k}|amount12" value="${esc(value?.amount??"")}"></label><label>${tr("Unit","Unité","الوحدة")}<select data-lf="${esc(sid)}|${k}|unit12">${unitSelect12(k,unit)}</select></label></div></div>`
 }
 function revisionCredit13(d,k,unit){
  const p=d[k];
@@ -1355,7 +1370,7 @@ function valid12(d,k,unit){
 
 
 
-function cells12(plans,L,dates,k){
+function cells12(plans,L,dates,k,due=null){
  const sums=new Map();
  for(const d of L){
  const a=valid12(d,k,quota12(plans,d.date,k)?.unit);if(!a)continue;
@@ -1363,7 +1378,7 @@ function cells12(plans,L,dates,k){
  }
  const totals={};
  const cells=dates.map(date=>{
- const g=quota12(plans,date,k),amounts=sums.get(date)||{};
+ const g=due?due(date):quota12(plans,date,k),amounts=sums.get(date)||{};
  const stat=u=>totals[u]||(totals[u]={goal:0,done:0});
  if(g?.amount)stat(g.unit).goal+=g.amount;
  for(const [u,v] of Object.entries(amounts))stat(u).done+=v;
@@ -1544,6 +1559,11 @@ function editor9(u,s,row){
  api.clearCache?.();
  const fresh=await api.get("students",s.id,true);
  if(!fresh||auth.user()?.uid!==u.uid||!edit9(u,fresh))throw Error(t("viewOnly"));
+  if(plan&&readRange15(plan.n,"n")&&plan.n!==saved?.plan?.n){
+   await loadHol();const classes=(await lsClasses(u,!can(u,"classes"))).filter(c=>c.studentIds?.includes(s.id));
+   if(!classes.some(c=>day16(c,date)))throw Error(tr("Choose a scheduled class day for Sabaq.","Choisissez un jour de cours pour le Sabaq.","اختر يوم حلقة للحفظ الجديد."));
+  }
+  if(plan&&plan.n===saved?.plan?.n&&saved?.plan?.nClass16)plan.nClass16=saved.plan.nClass16;
  const id=s.id+"_plan9_"+date;
  const prev=(await api.list("trackers",can(u,"tracker")?["studentId","==",s.id]:["teacherUids","array-contains",u.uid])).find(x=>x.id===id);
  if(JSON.stringify(prev?.plan)!==JSON.stringify(saved?.plan))throw Error(tr("Plan changed. Refresh before editing.","Plan modifié. Actualisez la page.","تغيرت الخطة. حدّث الصفحة."));
@@ -1800,7 +1820,8 @@ const VIEWS={cal7:calendar7,course7,desk7,own7:desk7,insights:focusView,centre:c
   const isStu=u.role==="student";watchLearning(u,em,initial);const hub=await familyHub8(u,st,cl,LSN,fe,failed);
   return warn+head(`${t("welcome")}, ${esc(userLabel(u).split(" ")[0])}`,isStu?t("myLearning"):t("children"))+(isStu?"":hub)+(st.map(s=>{const myc=cl.filter(p=>p.kind==="class"&&p.sid===s.id).map(p=>({id:p.classId,...p.data}));const recs=LSN.filter(x=>x.sid===s.id&&attCounted(x.att)).map(x=>x.att);const rate=recs.length?Math.round(100*recs.filter(attended).length/recs.length):null;
    return `<div class="sec" id="kid8${st.indexOf(s)}" style="scroll-margin-top:95px"><h2>🧒 ${esc(stuLabel(s))} <span class="muted" style="font-size:14px;font-weight:400">· ${esc(s.programs||"")}</span></h2><div class="grid">
-   ${failed.has("trackers")||failed.has("lessons")?"":due14(s.id,targets12(trs,s.id),LSN,Object.fromEntries(trs.filter(d=>d.studentId===s.id&&d.curId==="plan9"&&d.plan).map(d=>[d.date,d.plan])),isoDate())}
+   ${failed.has("trackers")?"":assigned16(s.id,trs,myc,LSN)}
+   ${failed.has("trackers")||failed.has("lessons")?"":due14(s.id,targets12(trs,s.id),LSN,Object.fromEntries(trs.filter(d=>d.studentId===s.id&&d.curId==="plan9"&&d.plan).map(d=>[d.date,d.plan])),isoDate(),false,myc)}
    ${review15(LSN.filter(d=>d.sid===s.id),true)}</div><div class="row">${profile9(s)}</div><div class="grid">${isStu&&s===st[0]?hub:""}
    ${famLights(LSN.filter(x=>x.sid===s.id),FM[s.id])}
    ${nextCard(myc,LSN.filter(x=>x.sid===s.id))}
@@ -1940,6 +1961,168 @@ async function classForm(c){const [ts,st]=await Promise.all([teachers(),api.list
  async v=>{if(v.ctype==="one"&&(v.studentIds||[]).length>1)throw new Error(t("oneErr"));const tch=ts.find(x=>x.id===v.teacherId);const o={...v,sessionMinutes:length10(v.sessionMinutes),teacherName:tch?.name||"",teacherUid:tch?.uid||"",teacherEmail:tch?.email||"",parentEmails:[...new Set(st.filter(s=>(v.studentIds||[]).includes(s.id)).flatMap(viewers))]};if(auth.user().role!=="admin"){for(const k of ["days","time","tz","schedule","sessionMinutes"])delete o[k];delete o.parentEmails;if(c)delete o.studentIds;else o.studentIds=[]}let id=c?.id;if(id)await api.update("classes",id,o);else id=await api.add("classes",o);await syncClassToStudents({...o,id})},c||{})}
 
 const SURAH_AR=["الفاتحة", "البقرة", "آل عمران", "النساء", "المائدة", "الأنعام", "الأعراف", "الأنفال", "التوبة", "يونس", "هود", "يوسف", "الرعد", "إبراهيم", "الحجر", "النحل", "الإسراء", "الكهف", "مريم", "طه", "الأنبياء", "الحج", "المؤمنون", "النور", "الفرقان", "الشعراء", "النمل", "القصص", "العنكبوت", "الروم", "لقمان", "السجدة", "الأحزاب", "سبأ", "فاطر", "يس", "الصافات", "ص", "الزمر", "غافر", "فصلت", "الشورى", "الزخرف", "الدخان", "الجاثية", "الأحقاف", "محمد", "الفتح", "الحجرات", "ق", "الذاريات", "الطور", "النجم", "القمر", "الرحمن", "الواقعة", "الحديد", "المجادلة", "الحشر", "الممتحنة", "الصف", "الجمعة", "المنافقون", "التغابن", "الطلاق", "التحريم", "الملك", "القلم", "الحاقة", "المعارج", "نوح", "الجن", "المزمل", "المدثر", "القيامة", "الإنسان", "المرسلات", "النبأ", "النازعات", "عبس", "التكوير", "الانفطار", "المطففين", "الانشقاق", "البروج", "الطارق", "الأعلى", "الغاشية", "الفجر", "البلد", "الشمس", "الليل", "الضحى", "الشرح", "التين", "العلق", "القدر", "البينة", "الزلزلة", "العاديات", "القارعة", "التكاثر", "العصر", "الهمزة", "الفيل", "قريش", "الماعون", "الكوثر", "الكافرون", "النصر", "المسد", "الإخلاص", "الفلق", "الناس"];const SURAH_LA=["Al-Fatihah", "Al-Baqarah", "Al-'Imran", "An-Nisa'", "Al-Ma'idah", "Al-An'am", "Al-A'raf", "Al-Anfal", "At-Tawbah", "Yunus", "Hud", "Yusuf", "Ar-Ra'd", "Ibrahim", "Al-Hijr", "An-Nahl", "Al-Isra'", "Al-Kahf", "Maryam", "Ta-Ha", "Al-Anbiya'", "Al-Hajj", "Al-Mu'minun", "An-Nur", "Al-Furqan", "Ash-Shu'ara'", "An-Naml", "Al-Qasas", "Al-'Ankabut", "Ar-Rum", "Luqman", "As-Sajdah", "Al-Ahzab", "Saba'", "Fatir", "Ya-Sin", "As-Saffat", "Sad", "Az-Zumar", "Ghafir", "Fussilat", "Ash-Shura", "Az-Zukhruf", "Ad-Dukhan", "Al-Jathiyah", "Al-Ahqaf", "Muhammad", "Al-Fath", "Al-Hujurat", "Qaf", "Adh-Dhariyat", "At-Tur", "An-Najm", "Al-Qamar", "Ar-Rahman", "Al-Waqi'ah", "Al-Hadid", "Al-Mujadilah", "Al-Hashr", "Al-Mumtahanah", "As-Saff", "Al-Jumu'ah", "Al-Munafiqun", "At-Taghabun", "At-Talaq", "At-Tahrim", "Al-Mulk", "Al-Qalam", "Al-Haqqah", "Al-Ma'arij", "Nuh", "Al-Jinn", "Al-Muzzammil", "Al-Muddaththir", "Al-Qiyamah", "Al-Insan", "Al-Mursalat", "An-Naba'", "An-Nazi'at", "'Abasa", "At-Takwir", "Al-Infitar", "Al-Mutaffifin", "Al-Inshiqaq", "Al-Buruj", "At-Tariq", "Al-A'la", "Al-Ghashiyah", "Al-Fajr", "Al-Balad", "Ash-Shams", "Al-Layl", "Ad-Duha", "Ash-Sharh", "At-Tin", "Al-'Alaq", "Al-Qadr", "Al-Bayyinah", "Az-Zalzalah", "Al-'Adiyat", "Al-Qari'ah", "At-Takathur", "Al-'Asr", "Al-Humazah", "Al-Fil", "Quraysh", "Al-Ma'un", "Al-Kawthar", "Al-Kafirun", "An-Nasr", "Al-Masad", "Al-Ikhlas", "Al-Falaq", "An-Nas"];const SURAH_AY=[7, 286, 200, 176, 120, 165, 206, 75, 129, 109, 123, 111, 43, 52, 99, 128, 111, 110, 98, 135, 112, 78, 118, 64, 77, 227, 93, 88, 69, 60, 34, 30, 73, 54, 45, 83, 182, 88, 75, 85, 54, 53, 89, 59, 37, 35, 38, 29, 18, 45, 60, 49, 62, 55, 78, 96, 29, 22, 24, 13, 14, 11, 11, 18, 12, 12, 30, 52, 52, 44, 28, 28, 20, 56, 40, 31, 50, 40, 46, 42, 29, 19, 36, 25, 22, 17, 19, 26, 30, 20, 15, 21, 11, 8, 8, 19, 5, 8, 8, 11, 11, 8, 3, 9, 5, 4, 7, 3, 6, 3, 5, 4, 5, 6];
+// Derived verse boundaries in hundredths of a line, not Quran text.
+// Source: https://github.com/blueheron786/line-by-line-quran/blob/main/pages.json
+// Split shared lines by visible character count. Skip title rows in the reading amount.
+const madinah16=(()=>{
+ const data="m8_2s.2s.1g.1c.28.20.6w.p0_h.2w.3i.49.5k.3g.46.3i.3l.40.3j.29.5h.4t.2i.4f.5e.1l.60.73.45.6x.5w.4o.b4.cq.6q.5e.5q.8f.54.37.6v.4a.5h.5k.2s.4r.3l.4e.5d.2w.2v.3y.2v.2p.3j.4t.6f.3u.3q.2p.2s.8f.4o.2m.6j.6t.61.9e.jg.83.52.44.3w.3e.5n.5y.5k.3x.6z.30.43.9w.67.7m.2s.3h.7q.75.4p.4h.be.5k.i9.4k.a3.38.8c.8f.8z.4u.b4.5k.2v.83.5t.4o.3l.3l.7j.nx.3y.5h.8c.4j.4r.69.9j.5l.62.4z.9u.8d.41.46.3j.86.3l.7j.4o.3t.4n.5i.7o.7v.4c.5f.67.58.2k.52.8v.41.4b.9l.5n.36.4x.9n.4f.66.e6.b0.ac.53.23.5l.5c.ad.73.2k.3l.3i.4w.2t.3k.6z.65.44.48.2s.2p.dn.8l.43.71.4r.3l.65.52.4w.6v.9j.4w.4b.i5.b4.3c.5t.3a.46.54.9x.g2.6f.ko.6m.9d.51.7s.1n.3v.6m.3w.hw.9m.ax.4h.8p.57.2s.83.4y.4j.4e.41.61.47.5h.51.66.em.8w.6z.7c.ir.63.9i.8c.dc.8w.5n.5h.44.3o.28.bj.cj.7m.dw.9q.i2.8f.ev.7d.b1.39.56.a0.32.32.8t.2s.5k.gc.e8.b4.jg.6e.bu.40.f6.5z.d9.7a.8v.co.k5.b4.72.6x.3t.cs.9w.bg.9b.5h.5k.4x.7w.9i.ca.73.dj.35.6g.3y.5q.4d.4j.15o.a8.7v.97.ee.5k_a.1p.3g.4n.2v.3m.c7.3s.3m.4z.4n.3t.9g.ab.8i.3m.4h.4z.80.8l.7e.4n.5k.4i.4l.70.65.86.5q.78.3z.3a.3l.24.4l.7f.9i.43.6n.4q.67.4k.2t.6l.63.2s.5k.2s.dw.6u.2s.72.3j.2n.9u.4e.4m.2m.3q.20.8c.3n.1x.93.5g.5i.46.4a.4i.35.3o.5j.7w.2y.aj.2n.8h.95.8l.4i.b4.2s.5k.9s.44.68.3q.2t.3e.4i.75.40.77.3e.3d.35.6s.3r.5j.4j.5k.3b.an.59.4i.5w.38.3b.2v.9p.3t.ap.4d.6q.3j.5k.7k.94.8c.79.3v.44.39.49.55.4u.33.37.4o.4h.1z.2p.4p.5o.7r.5o.43.2p.2v.89.2m.48.3s.8b.7k.62.5o.3h.5k.2c.7c.fh.az.l0.6g.a2.46.22.8a.5i.5e.3v.2p.8c.5k.2u.9z.55.3x.5x.3f.4x.5k.4i.3u.5y.3v.50.9y.8l.6y.37.9b.4c.84.9s.6y.6d.31.40.7g.38.6n.41.dw.29.2b.67.9m.4n.5k_7b.4n.74.3q.4m.bi.62.55.5h.4q.ka.rw.88.5k.8f.5k.6t.8z.bx.6v.4u.63.nw.eg.lr.5h.4j.2w.80.4j.52.8v.7t.fn.6o.ca.73.5x.4e.4f.3o.4j.eb.4g.2s.bp.8i.4v.3s.2v.77.2s.2n.5p.2v.6i.75.62.80.95.5d.61.5s.8n.6q.7d.24.1n.6m.2l.3m.4d.5y.7g.8q.64.cm.9h.4r.3p.7h.3y.9w.6l.61.42.4a.6e.8s.b4.b4.l0.6e.ea.a8.2f.7z.4e.2s.7s.64.m8.7o.6o.54.2a.45.69.66.3w.3r.3r.bg.84.69.56.3x.31.9n.2s.2s.7h.66.5k.5e.3o.df.9k.8a.3p.91.2s.3x.4f.as.9e.59.20.51.98.b4.5z.42.5w.3j.6z.45.3s.3k.87.33.63.bf.5k.6v.27.8g.21.48.4f.4y.8k.9q.4s.51.4y.3e.3o.3b.6u.g0.6z.9o.3h.5k.dw.5k_6a.fy.jg.8f.dt.m8.63.97.46.3d.8o.i4.bj.a3.9w.7w.dt.9x.7f.6y.4h.5h.7g.53.3w.50.7c.4f.4e.38.8c.di.bl.41.5f.75.3t.4m.44.5v.na.9r.5g.ek.bx.7w.4s.gv.8z.36.65.7r.56.9h.44.2w.65.3e.4u.74.47.49.4g.dg.4m.7f.6z.8v.6y.6v.67.ah.7i.3m.90.4w.7m.6a.4a.6u.5n.b1.65.4j.4m.30.4y.3o.es.4z.5p.4g.76.6g.cy.67.8b.2t.3b.5c.79.2x.5k.6h.62.en.8q.5s.44.lb.4s.6f.52.6a.4u.az.78.37.6e.2s.5k_53.3r.3s.36.3h.8z.48.3o.3f.4x.3i.7p.2r.6y.2n.32.4c.2f.8u.4l.3b.3q.2w.2u.8c.34.42.3k.2n.4z.72.43.4t.6b.89.39.4v.5s.5e.4b.3h.3l.54.5x.2s.6f.4g.4n.34.7a.4q.8a.59.8n.2s.5k.68.4w.8c.74.57.3h.4s.2j.7h.2k.1k.70.48.dx.ba.3a.8z.4e.3y.3s.56.4y.4l.7d.7i.3l.4r.8c.2s.3c.3v.4e.56.5h.b4.71.e1.9i.4t.4g.4q.4l.d2.50.52.4x.3f.4s.3k.3f.3w.72.63.4k.6n.7c.4t.7s.3s.58.3c.2s.8c.4b.6t.7j.5l.94.93.3c.36.ad.2x.9s.31.3g.79.2n.67.cp.9g.8z.8j.6t.bt.5k.8c.dc.9z.a1.4c.b3.2q.9h.e2.b4.61.5y.37.4d.b1.93.4w.4j.4e.2s.27.7d.6g.5k_f.3w.41.2u.39.2x.24.3g.47.3h.5k.3m.3d.1f.16.2g.4h.3h.4q.6o.20.8c.3f.3o.2e.5x.92.5z.5c.5x.4j.7c.6x.3g.54.3w.ag.b4.4o.76.3f.5h.9u.6o.30.5m.3o.4d.4k.65.7o.39.an.a4.2v.5g.9d.5k.5k.2j.34.3j.4b.52.3s.4u.3f.29.8y.5l.91.4u.b1.8z.8c.3b.53.2l.55.46.43.4l.2t.3q.e0.9z.6l.65.9y.3g.2p.3z.5b.4h.5p.63.31.32.3k.6i.7p.3i.5h.2s.4y.2z.1w.1y.2j.2e.2f.1a.3s.1r.31.4f.3a.1v.1w.1b.1m.y.5e.36.1h.46.79.5q.7p.49.6n.3l.5k.73.3i.47.b4.6s.2o.3i.7e.8g.cw.50.6z.bf.50.73.67.bs.3u.57.4a.52.bj.ab.hb.ba.2s.ge.8m.69.af.5k.5n.2s.6c.6b.bd.3p.5k.77.4n.25.4w.ac.3i.3f.8c.4o.2e.38.1j.35.6b.2t.9a.7i.96.3q.1x.2p.3s.5d.7j.2s.3q.3u.2k.3m.3z.2d.6l.3b.56.3s.5k_62.5p.2p.3z.3t.3i.7p.2p.43.4z.7m.7o.4f.2j.3x.6h.6t.29.79.3p.2y.32.3r.6y.4z.74.43.3n.6b.5a.57.5w.46.79.53.7p.72.58.5y.3f.ay.c3.7a.6m.4r.4h.5z.ba.62.5b.31.5k.4y.66.2s.3n.3o.3w.2p.ag.3g.40.63.2t.8u.7r.5z.2v.3d.6m.40.dz.4f.67.6h.2s_2s.4f.9k.6x.9o.5k.8f.5z.4g.3e.4y.69.89.52.3d.7a.6j.7h.6y.51.3i.2g.7m.cl.8s.6r.37.9p.9f.9p.9o.4z.55.bj.6r.da.a6.9a.60.g8.5k.8c.4e.5p.57.5z.6j.5k.5o.6d.4q.83.3r.7j.5k.3t.3n.4g.6p.8q.8t.4k.5c.5u.58.5i.8y.6a.d6.ab.9v.8c.4n.d8.4d.2u.4t.46.7n.7h.7n.2y.7o.4w.57.5v.3j.67.3w.5x.89.7a.6m.ak.6s.4z.59.5j.8l.9l.7g.57.4v.4q.5w.3z.8f.74.7o.4l.dw.9b.6t.67.51.4x.9f.8u.2z.fz.66.7q.5k.5n.4r.5b.6n.67.4t.5k_1r.79.88.9e.7k.4q.4p.2k.5k.4s.6x.7o.64.3e.ai.5k.4q.9a.65.5h.5m.bn.7r.di.36.54.80.5r.3d.4r.81.3l.33.4b.6t.3p.5o.4j.5k.3k.4b.39.3j.38.5a.4c.3r.26.5i.3e.2u.45.3j.68.46.1o.4p.3a.5j.5n.ah.2v.1y.50.3h.7v.56.7q.2t.4u.9a.4m.5n.67.4u.2s.3a.52.1v.2u.4k.2j.6g.39.37.1t.67.90.3w.8h.2e.4p.6v.6f.3h.2s.2p.65.4r.4a.4a.53.3b.6s.32.40.6u.6o.36.5k_2s.25.6j.1z.61.4o.ae.76.3m.4q.3l.7j.5k.4c.43.4y.bd.7u.3k.75.3a.23.5a.4j.2p.2v.8b.5i.6d.2t.8e.4g.2g.4w.40.4e.3y.5k.34.77.3e.5r.6g.5z.49.5k.4z.5w.5a.4w.3z.65.4z.4l.22.4k.5j.4b.3i.4g.78.5h.6c.5j.46.5v.36.36.4s.53.3l.3g.4e.3a.1h.3t.3n.7t.2t.2c.8p.4h.2s.8y.61.3d.6k.9j.61.2z.5t.53.79.67.2i.2e.3g.3e.36.30.74.3h.4m.1s.2v.2t.40.5h.5k.5n.33.3m.51.4y.2b.89.39.2v.4y.4z.2q.19.5h.5k_1i.2d.5c.4p.4n.7p.2k.45.49.4x.2y.2r.4c.3g.57.1f.67.5i.5m.3j.av.3d.71.6b.6k.5s.2x.3t.3t.5h.8p.5z.4v.37.2v.8c.7r.7w.3b.9f.6l.68.89.2s.3e.7j.40.3m.2o.6d.8c.30.3x.48.2l.5k.2m.31.4v.2i.21.4w.5h.4x.8k.62.7y.8q.5h.4q.25.3i.3m.1z.3l.9w.75.54.3m.ad.5j.3n.5p.4i.48.44.5m.70.39.72.3b.4c.4q.47.27.57.2p.2w.4a.ck.7c.42.2o.2s.3w.2e.4g.4s.9a.5v.89.5k_47.7r.6w.8y.8c.6x.4a.4t.2e.4f.85.3x.6t.68.40.bl.bj.8c.3j.24.3u.6c.4i.20.6b.4g.4m.40.34.80.cy.44.9r.3r.6j.7d.59.5v.2s.3x.4x.52.5k.5k_5k.4g.5z.6d.88.ad.4a.3k.c1.bg.8f.5k.69.40.24.2g.5s.74.47.1g.a8.es.64.4x.4e.41.68.3n.1p.42.5s.8i.3d.5a.44.4i.8c.49.43.36.31.4x.35.8n.5u.4p.3e.3m.2h.2m.31.49.5k_27.2k.2y.2j.22.2p.2f.2s.22.21.2n.1t.1y.2s.2p.2s.1l.2a.3l.2g.35.47.28.2s.1r.2a.23.3g.31.1w.27.27.34.1m.1v.1u.1b.1e.3d.1s.1l.3d.1m.2m.1k.1e.2v.2p.25.1w.1j.2g.1y.2q.2m.2g.1t.21.1x.27.1v.1c.2a.1v.4c.38.1r.1q.1f.1s.1m.1o.1h.32.1l.17.1j.1s.21.1n.1z.28.1f.1u.50.1c.2i.4m.1m.1m.1t.1h.12.23.1j.2l.29.1y.1y.5k_2v.4t.35.2i.3g.2p.4j.3t.3d.4a.69.5n.4r.92.3u.1t.2g.31.1y.33.2g.3q.3v.2z.5a.79.72.5s.3i.5z.4n.4g.6x.3d.8f.9q.43.5k.3l.2o.5g.27.41.4e.4v.24.2a.4n.49.2f.3i.34.36.2x.2b.3r.2d.2s.4m.3p.6t.5l.4w.4w.3r.4l.4i.3j.6d.4q.6r.7h.48.32.80.95.5p.63.5h.8f.9n.2b.39.48.3c.78.3a.4k.82.6x.6u.9r.5k.5w.4a.54.5w.2y.3c.37.5k.5h.5y.3p.4c.89.54.4v.33.6e.4k.8z.3o.51.6l.6u.1b.4q.5k.2v.2r.2t.3o.5t.74.3x.4i.2p.5k_6p.4f.2s.45.5e.4d.8c.38.54.2s.2s.83.3u.22.5u.4e.3l.51.49.3o.3t.2p.7x.3n.3x.3b.3g.3a.41.39.40.2i.6b.4s.3t.46.3n.1x.4p.3n.2s.2u.1x.5t.3s.56.58.32.2s.1l.7l.3d.4v.46.4k.3p.6b.5k.6b.7l.4c.54.3a.79.36.4n.4p.43.69.61.5r.35.4r.33.3w.4y.36.4n.3j.4e.2q.44.35.36.43.3s.2m.5f.3t.32.3h.3v.6m.41.51.3s.8c.4m.6i.4e.5i.52.32.48.2s.2s.48.2e.24.5y.4s.5k_2s.54.12.26.4l.3j.33.27.3a.47.2g.2z.3t.5n.5y.5n.a0.8e.cs.4v.a7.az.26.4j.2s.6g.4l.90.91.3s.8f.4g.3c.3o.36.3t.48.26.4j.4q.2e.51.2l.2e.6o.4c.3l.4e.8j.87.4e.4p.3k.45.5y.6e.88.5v.3c.4c.3g.3c.5s.2f.3z.2v.1p.1y.2s.32.4l.23.2q.4g.2e.38.77.3n.54.3i.2s.ak.3a.28.n.64.38.3i.s.3o.1o.s.3j.4p.37.4z.2p.32.3d.1x.35.45.1f.36.49.2k.37.1l.47.5p.5k_n.25.1h.4k.4e.2w.3g.4u.3s.49.3q.2s.1v.1y.2o.39.3p.28.2n.3c.4z.23.4o.2s.2s.5k.36.30.2v.2g.3p.2b.2z.2t.3l.2j.3i.39.2u.2e.27.3f.3f.2u.3n.42.30.46.46.2s.2s.25.1v.33.2v.28.12.85.3q.3o.36.2z.2b.4h.3s.2f.2x.3r.2q.23.2j.2l.4t.2o.6p.4q.2v.2g.2m.1p.2i.2f.2v.22.1w.1s.2r.1o.1a.3f.17.21.2t.1e.21.3m.3n.3v.5k_8.1y.17.27.1i.35.25.26.1e.4v.1h.2s.1g.34.36.2x.1j.3x.13.1p.2p.33.1i.1f.19.w.1a.s.1b.l.w.11.10.v.14.1k.1l.1b.68.95.11.28.1b.21.2g.25.5z.2r.19.28.1n.2s.5a.2r.2t.1y.2l.4e.2k.26.4d.29.4k.39.2l.32.1p.1n.3w.2i.82.54.3q.2x.39.39.4q.2p.1f.4s.4p.31.1o.2m.2u.83.55.3p.38.4j.2j.23.1e.5a.1l.5x.8d.33.36.2h.26.2s.1v.37.2h.1c.1j.43.33.2u.31.3a.4e.4u.2z.3e.3p.1s.20.43.51.1u.5s.3x.2d.2h.3h.4j.2s.60.4q.3v.3n.5y.49.5k_2s.3a.5l.3l.4b.2s.4e.39.3e.2s.3b.29.37.1n.2u.2d.30.3q.47.1y.26.3i.1u.5q.3s.2y.2k.4p.49.5u.4b.34.3c.39.3m.6c.3d.2i.5a.3y.4c.4m.4r.6k.3l.3w.6i.3d.31.2e.2t.35.1v.2e.22.3z.2p.2v.2p.21.2k.2i.39.2u.38.3k.2t.2p.2c.2b.2u.37.62.5k.2d.4c.4h.50.5k.3p.4n.4t.3j.5k.2v.2s.6q.3q.3g.89.53.39.2s.4h.2y.3p.69.4e.39.27.3d.3a.55.5k.4d.1y.21.3x.4c.2v.2j.2y.5k_3a.7x.3f.3j.kr.2v.37.34.4i.2g.77.3u.3f.57.5x.2v.7h.ak.5l.1z.1a.3p.89.2v.89.63.4d.7b.3z.8u.5n.2s.3a.6h.54.8c.6s.3a.39.b1.6i.2y.1a.4i.59.6x.4w.3j.29.38.2v.7u.5h.6l.51.4p.3n.6b.3f.51.4s.5h.4j.3t.79.3v.5k.26.3e.4l.4a.al.9k.2q.41.35.5k.dw.5k_16.1m.1p.1l.1s.3a.27.20.21.1a.2b.24.1t.7m.1h.1v.34.3i.42.2z.49.1l.3y.70.2e.1j.ag.3q.2f.1o.1m.3i.71.2c.2t.1n.35.33.1j.1n.3f.25.1p.5i.2s.2m.2f.1r.29.3a.3k.2f.2r.1i.1z.1q.22.1s.1n.2s.2a.3a.37.2f.1z.2y.1g.2x.1v.36.62.2u.1r.2s.3a.31.32.37.2a.3h.1q.2t.3g.2f.1y.2s.1z.4e.1w.1r.6b.2p.1q.22.25.2s.26.1h.2f.4l.39.2j.3j.2a.2g.2t.28.1m.47.3e.2n.1n.2c.2k.2x.37.4s.26.5k_2u.6x.4o.5i.2m.59.2e.39.2p.2s.6t.41.49.4d.4m.3t.2p.2a.5q.34.9p.7z.4k.2u.38.72.6c.5x.57.4v.pp.5k.dy.4g.dn.43.5k.3x.77.7w.5j.29.9c.2s.6z.3l.4q.3a.1w.4k.5c.33.5h.6j.cx.3b.3x.f0.6a.8b.r3.cj.93.66.5k_2v.5h.6n.4k.3x.3w.5j.5p.3m.4w.2y.2i.32.2n.42.3a.5i.6j.5s.8c.5m.3j.2v.2m.2k.39.3h.1z.3u.39.3m.54.2s.40.3c.3i.53.2u.2c.5c.3q.5l.36.4c.43.1v.3m.42.3a.39.28.2x.4m.3i.3y.1t.3d.3y.56.4a.3g.3h.4n.28.3v.1k.3x.61.2u.5i.2q.38.3k.52.3y.23.3y.5k_c.1k.1v.2u.2u.2d.2h.27.1g.26.1a.1l.2q.1w.2c.27.1d.2p.2s.1o.32.27.1i.2s.1h.1t.27.2l.2r.1p.1v.1r.1t.1v.2v.2e.1o.22.1q.1z.37.1l.1n.3b.2a.17.1i.w.6k.1t.2o.2h.1s.1c.11.10.1i.17.1n.15.2l.1i.49.15.1n.15.25.1m.1e.1p.22.1h.16.21.1o.1j.1n.1b.1h.1j.1n.2f.2o.1o.1k.1m.16.1b.1d.19.19.1i.1w.1g.16.1e.1j.1i.1j.10.w.1p.20.1l.1c.1q.11.17.2o.1b.25.1o.1o.18.13.2i.15.2s.1x.1f.27.1l.12.1m.11.1a.2s.1q.1x.1i.1a.1p.13.u.21.2p.1d.10.30.1h.16.1x.17.18.2q.1m.11.1r.1o.17.1g.1z.1p.2x.2c.2e.1j.3c.1r.18.1n.14.1d.30.1k.2s.2g.1k.1i.1a.14.x.22.20.1q.1g.1g.12.1a.2r.24.1k.2s.1z.1m.2m.2x.1j.39.25.1h.1b.15.1n.y.15.2f.1p.22.1t.28.1q.1g.1e.1j.1q.1l.1z.18.1f.1u.1e.2k.1j.27.1z.1i.15.15.1a.1s.1e.1w.1l.1q.1n.66.5k_24.1a.36.2y.35.20.4j.3k.1s.4p.2i.4i.2p.3w.4g.59.33.5n.89.3h.3n.40.3g.5s.4e.2e.2f.39.27.2a.1n.37.3i.4f.2s.4f.3q.2z.3n.96.35.3k.2t.89.44.4s.3u.3i.52.2z.3m.3y.2r.3h.3n.4z.2u.2b.3s.8c.6r.66.6j.5k.3o.3k.3b.3d.2v.2p.2e.2o.32.2a.2n.3n.1p.2l.20.32.48.4v.32.3m.2h.4d.4m.55.2s.42.4v.4e.3d.5k_d.1n.3e.6k.4q.49.6v.5k.56.5j.3a.5h.5k.3g.aj.3p.2p.50.7z.5k.2s.3d.8f.3z.8e.3q.8x.4w.8f.63.5r.8c.2s.4r.5k.59.57.8f.47.4q.3k.3z.6d.3j.6n.6i.6f.7k.3r.7a.2e.2b.3n.4i.51.3s.7j.5y.6k.4e.4p.2t.5a.4c.2c.2l.3r.4t.2f.4a.5k.6s.4f.3c.5l.7r.89.7g.63.5f.4x.83.49.5h.53.4x.4k.4w.5k_a.2y.3w.39.3c.2z.4r.6d.2u.8d.2s.6l.4j.5h.2v.4e.8q.42.3w.5f.2p.4r.4w.5n.9p.3o.63.5h.8f.2p.5k.58.78.4b.2s.5k.3r.7a.5n.aa.7h.40.39.3s.79.8c.6h.4c.4g.4n.5q.7q.4h.2q.40.2s.28.5p.1v.3r.4f.3h.6a.4p.4a.2n.55.50.39.5k_c.u.2t.4d.2s.2u.2s.6m.az.4a.2i.20.3r.23.3v.43.2e.33.4f.3e.6r.4z.5b.7a.4m.2a.61.9b.4i.7a.3v.3t.4v.2j.33.48.3y.5c.60.6v.4u.40.47.2x.3c.5h.5o.7u.2s.5h.2u.38.41.6l.3u.5z.3d.5z.2k.3b.5k_d.1p.1c.3b.2i.5d.4w.2s.2k.6u.4i.53.3z.5n.8m.61.4u.3x.3l.78.63.4s.48.2p.4m.2r.60.3b.6j.43.52.6n.8s.7t.5k_c.2j.56.6g.4r.2e.2z.24.4j.46.3i.5n.5h.4y.52.4e.3d.2a.42.6h.3r.3v.4o.41.38.5k.5h.2s.2w.2o.5k_41.3g.20.8y.9g.b1.5k.2u.6n.5m.2e.3y.6s.47.3q.3x.59.4g.ak.7j.4f.5k.57.55.4y.61.4d.5p.4r.5k.4v.5y.9b.4w.go.5z.dj.56.3x.4r.26.15.51.2g.2o.21.2d.4e.7e.ke.al.66.lz.2y.8f.4m.45.52.6n.6p.2o.3g.45.21.28.3k.33.2n.4k.2j.45.62.6q.5k_4g.4s.9b.44.3o.56.4n.45.85.3y.3m.7y.62.7u.5m.5l.2p.5k.5y.3o.5b.7b.5n.5b.2s.31.3r.4i.2s.2v.b1.4x.ap.3u.2s.3d.6u.3j.5q.3a.46.52.8k.3n.47.78.3k.20.26.43.2r.2x.38.4b.5k_65.4n.5w.2u.44.3u.44.6h.4n.7f.89.9e.9v.5t.3d.25.1c.9s.1k.1a.15.48.w.3c.4t.28.6h.5v.5v.41.4n.7k.4h.36.45.5p.8g.3k.6i.8v.58.5j.7a.8a.8c.5k_8.16.16.y.1a.27.28.37.3w.2m.47.4p.2s.3l.3q.21.1s.3r.31.3o.2a.2j.4t.1h.1p.2c.28.3i.25.3d.3c.1m.3r.3k.33.4e.2z.34.2l.4a.2e.1n.2f.1l.33.2u.64.29.2s.2p.2u.44.3a.3o.23.2b.1s.19.1w.3t.1v.2y.1m.1z.41.3q.46.2p.2v.2p.37.2d.29.2j.2i.2s.39.3d.2v.3i.4r.2s.2s.5k_t.10.z.w.2c.21.16.2n.1f.25.3k.z.14.19.1d.26.12.z.1s.1m.24.2g.1z.15.z.16.1l.1u.1g.2d.1r.17.1o.1g.2j.2b.1o.1m.1k.1g.19.10.v.10.1j.19.1x.1h.13.1x.1v.17.25.14.1m.1f.1y.11.22.1e.1j.1s.1n.1u.1n.28.1q.1j.1i.1a.1q.1p.25.1h.21.22.1c.19.1a.1d.1i.18.1f.1d.1q.1j.1e.1b.t.12.1v.y.1f.13.18.1a.24.24.1q.15.18.71.1h.16.2c.1i.11.1g.z.1a.1g.1v.3q.1q.2d.1o.1p.1o.1w.1g.1z.1w.1l.1d.23.24.1d.1f.1d.y.1e.1e.1c.1c.19.11.1o.1e.1g.1i.1f.1f.1n.1q.1m.1u.24.1f.2b.2d.1z.1h.1l.12.t.z.1i.39.16.1c.11.14.13.1c.11.12.11.1g.1g.1b.1v.10.19.10.16.16.25.15.1b.25.1a.1i.5k_17.1l.2e.36.22.3i.2g.37.2c.35.1w.2i.2n.1x.2o.2a.2s.2e.1h.2k.2h.69.44.8m.2s.89.45.49.38.2d.26.3b.27.2r.3e.29.1f.1o.1u.1g.39.21.2v.3q.32.1w.21.2p.1q.1k.2p.1m.1q.1r.1f.1m.1p.1b.2s.2s.2s.2d.21.1j.2f.29.v.w.26.1p.23.2q.1q.22.3n.28.1g.1o.1r.1a.1g.1u.1m.1a.26.27.1c.1d.5k_1x.3e.90.55.8c.aa.96.8s.73.6d.21.1k.21.1h.5e.47.3g.4w.2s.58.8o.5k.9u.45.39.3w.35.26.5u.16.2p.55.37.2s.4k.4z.38.bb.3q.2s.62.8t.4l.3q.61.5q.6r.3g.5x.35.54.4m.5n.43.5p.41.2s.3o.3t.50.3w.2e.49.2l.4j.1u.6y.5n.5k.2p.b7.3l.7g.5k.5k.5k_8.29.3v.3t.7n.3c.9g.69.4p.5q.4b.51.4k.2s.4i.3u.3u.4x.2d.4o.8m.4j.2o.32.71.5k.48.c4.7b.37.3q.1u.3q.8t.75.36.7w.3k.3l.7j.39.4p.61.4g.3e.4v.6r.3v.4e.5n.3s.3f.3k.1t.4v.86.4w.5k.3l.5d.7b.3a.2s.90.4n.5q.9i.3h.2x.3n.2p.1x.1t.4m.3d.3c.4f.9h.3p.4m.2h.7m.56.3l.52.5k_a.1v.2e.2f.58.56.2q.35.4l.45.47.63.2y.6d.6x.64.50.24.2a.3v.5k.5n.3i.40.70.3g.3q.3c.5h.6s.5s.1c.3v.52.37.3y.75.4l.5w.6c.2l.3c.43.9n.69.3k.82.32.37.9c.48.4w.5k.3d.5k_9.c.3b.2m.6l.3n.60.52.3s.4k.6s.4c.av.8l.b4.5n.3s.79.2v.5y.70.97.74.5n.3x.4d.4n.41.4q.3f.3u.1v.3s.1z.2d.4g.33.3u.1y.3x.29.4k.27.5h.97.45.5d.8l.4n.3p.62.7b.3t.5k_9.12.2l.2k.3c.1w.2b.2s.48.41.3p.3o.5r.1h.2w.2l.3x.2v.4o.3y.2t.3f.5k.46.2k.2v.1m.2j.2y.2e.2z.85.5y.24.42.2w.2v.3o.36.3h.1z.2g.2p.21.41.46.24.42.3c.2f.56.2j.3q.2y.31.24.2y.3v.2v.2p.3c.2b.5k.2s.3v.3f.2x.2h.26.2d.5f.2w.27.1v.1n.22.2k.27.1j.3a.28.2r.2z.3a.4b.44.2v.20.22.5k_a.16.2q.1e.1r.21.2t.3b.1b.2d.1q.24.22.1l.1z.23.33.2e.2c.1l.1e.1q.1u.24.1d.16.1h.1p.2i.2c.23.21.29.13.2f.1r.33.2p.2s.1s.2s.2m.16.w.1k.x.21.2h.1r.1l.1t.10.2o.1p.26.46.1x.2c.1m.5k_7.1x.1w.27.5d.3j.11.3e.33.50.2z.40.4c.4c.3a.4v.72.42.4a.2s.67.4u.5y.4o.3x.4h.3a.37.38.4d.3i.54.2s.3h.4v.2k.30.5k_8.22.4t.7c.51.2k.3j.6k.4u.6j.5e.5m.3w.2s.d7.5n.7p.4g.2w.7t.6b.3k.41.54.4a.9r.35.5i.5n.5k.4c.4o.5v.5a.7k.5k_2d.4z.4p.9r.16.1e.2t.1w.2e.4p.2s.6j.3o.36.ak.6a.2b.44.52.8f.3m.3d.2o.2m.4p.5a.3e.4d.3a.4g.3f.61.39.3p.3w.4e.2z.9l.5k_1b.49.1b.5r.6g.84.2s.1z.47.76.9x.66.35.4p.al.85.7l.63.2l.6r.3q.3t.30.5f.cu.9j.95.4r.go.5k_3p.6w.5k.3b.34.58.8c.22.94.3j.ab.8o.5v.7p.69.4x.53.37.5k_16.32.1x.2l.2h.3m.3i.1i.3a.1x.2i.21.1b.2l.2p.3g.27.21.2h.1q.1t.33.1j.1j.19.2r.2f.2e.1y.2d.1r.1j.27.1m.1o.40.3l.44.41.1r.22.2h.23.2m.3v.5k_x.y.x.v.12.v.13.13.y.w.1k.16.1a.27.1a.2h.1k.19.1u.1g.1a.1l.2o.28.2c.1o.1n.2s.2s.2p.1j.1r.1i.1c.1q.1s.2e.28.1n.24.1z.2a.1v.2k.28.23.20.1s.27.1z.2s.2v.1n.1j.22.20.22.1t.2t.2p.5k_l.v.u.13.11.11.12.v.1d.16.1c.1k.1t.24.1s.3s.1h.2t.25.2f.5f.1x.29.28.1o.26.2e.2j.2e.24.28.1y.1m.23.25.2e.25.2v.1i.1s.1h.2b.23.2m.27.2a.2y.2u.1q.5k_z.1a.15.14.12.v.15.s.1e.1e.14.15.16.13.12.19.15.1j.1a.1a.18.z.6p.11.1d.4h.2s.3b.2q.3u.4j.8f.14.16.1i.1k.14.1e.1u.15.1e.17.1d.1c.1p.w.1c.13.12.1b.z.27.z.x.1h.1h.r.1h.1e.15.t.1b.5k_1m.2e.2o.2p.1u.2p.2s.2i.2t.1f.1p.2p.1e.1p.1x.19.26.1p.2j.1u.15.23.10.2m.2c.1r.2e.21.1h.15.2o.22.15.2n.1t.28.34.1y.z.1v.1c.2a.2h.1h.1j.22.1i.2o.1b.20.2h.1q.1f.1l.1x.5k_p.13.10.v.1g.1h.1v.1c.2q.1f.1w.1n.1s.26.1v.1s.1f.1d.13.15.1e.1o.1a.1v.1g.x.1s.1f.2e.1i.1b.1f.52.1g.2h.1i.2d.1h.24.1w.2j.1d.1q.1h.1b.1d.1f.q.1d.14.1f.1c.1j.2p.1f.2r.1g.1j.1m.1p.1n.15.1n.p.1m.1g.1q.1c.1g.z.1l.1e.1m.1h.1e.2c.1h.1o.5k_11.13.r.1e.1b.17.17.1x.1s.17.12.v.x.13.15.1k.1b.1k.1m.16.1a.l.1b.16.1n.14.1p.v.s.p.u.y.1e.r.13.11.v.z.z.z.1r.y.u.11.1h.1p.34.18.1e.1o.1n.15.14.1a.11.16.1h.12.1s.28.2i.24.11.1t.21.s.x.1h.27.1w.1h.23.22.1x.1r.1s.15.x.1e.18.1o.1n.1f.16.1z.1g.1e.1e.1i.1q.1f.21.u.u.1b.1e.5k_2g.34.2s.8p.2h.38.52.4c.4n.a7.32.6h.7v.6g.4b.89.3o.4o.76.ca.7x.5l.4j.47.9p.5j.dm.6q.64.5k_4u.76.66.7w.56.4w.ac.am.69.5j.8y.5m.6z.4q.2m.2y.49.4e.4p.2p.2s.go.5k_2v.cg.45.3c.4a.6l.at.69.af.7r.8z.5i.3k.7k.36.56.3d.51.3m.3t.6i.3w.78.5h.5k_dr.46.46.dc.3h.4o.3q.5k.66.fh.63.b6.5i.5k_2v.2p.2m.3u.7g.7d.3t.39.3q.2p.46.4k.2k.9k.5k_3a.67.2p.2r.7b.4w.36.5u.63.53.5i.5k_5k.39.3a.7d.4t.5b.6n.6n.5v.6m.31.5k_40.3o.3g.3s.3i.4t.3z.37.8j.4w.43.4b.2z.7b.2x.67.3v.2d.5k_cg.9e.5b.7z.3s.9w.62.46.24.3y.9b.67.5k_3d.38.7e.6c.5g.78.35.dw.4n.99.7m.6a.5k_2b.39.4i.2w.47.2d.27.3b.3l.2h.2a.2s.2l.23.3r.32.3k.27.4a.3l.34.3a.3r.24.1z.2d.3o.4d.35.2q.5k_1a.1i.1i.1a.14.14.2x.15.1f.1c.13.1f.15.1b.2p.w.2u.p.1u.z.z.1q.17.1k.10.1e.r.1r.1l.1i.1e.24.28.1h.1m.z.16.16.2v.11.29.2s.2v.3a.1a.1u.1j.2u.2i.1g.3l.13.5k_h.m.15.1g.1m.29.52.1b.27.1q.1p.1u.1j.25.16.1o.2t.1z.2o.1f.1a.x.r.2h.2f.11.19.12.w.p.x.27.1m.1e.18.14.16.17.v.11.1r.1k.11.1h.11.15.1g.17.1g.1d.z.19.5k_1b.1b.18.3g.12.x.p.19.1f.1a.2s.w.16.1n.r.s.18.q.19.16.1b.t.1m.1j.11.1h.1p.1c.1g.2h.1x.1n.1b.1h.15.1o.1m.26.1p.1u.1s.2d.2f.2q.5k_3f.1k.1u.4d.1q.1f.58.1a.25.22.1e.2r.1f.12.26.2c.1k.1p.1k.1f.3d.14.3m.2d.3i.2g.2x.51.5k_34.2g.2a.1x.2e.2x.29.2y.3m.30.2k.2s.3x.3j.21.2c.30.1y.2k.1t.1v.2q.47.3i.30.23.3b.3t.5k_r.x.16.1p.1g.1y.1g.1r.2g.27.2d.1c.1j.2m.38.23.2h.1z.2s.jg.5k_u.k.n.r.w.12.u.13.12.19.1b.1d.t.11.x.1h.u.s.s.v.g.p.z.1e.16.p.y.v.q.v.dn.o.s.y.z.p.1k.16.x.x.u.10.1i.1c.1e.17.10.1e.1h.1b.w.2d.1k.14.11.2s.5k_14.1c.1j.1g.1b.y.q.o.12.1j.j.13.1n.1c.10.1h.19.1c.y.13.s.x.s.y.12.12.m.r.16.16.w.y.1b.v.y.1f.17.15.1n.1l.5k_2s.38.2c.2m.2y.1t.25.2b.25.1t.2a.1h.2q.1x.27.1g.1q.14.2s.1w.41.25.1v.2d.1k.2m.2r.32.2p.2s.2s.5k_z.x.w.u.x.r.12.11.12.11.z.s.q.1e.18.13.15.1e.1b.19.15.t.18.15.15.r.2f.19.1o.1f.1l.1f.y.1b.10.19.15.1r.1b.15.1e.13.1z.1c.13.1q.16.1w.1e.1m.5k_q.y.14.r.w.15.x.u.13.13.18.1h.18.1s.18.r.1c.1w.1j.1i.17.q.10.1k.17.s.1p.1d.1b.1x.x.r.t.p.1k.18.30.3x.29.4c.5k_y.z.y.u.w.12.13.15.u.1y.14.1e.15.17.17.1m.16.16.1a.19.p.v.n.10.1i.18.1l.14.1l.1a.1i.w.10.1e.1h.19.n.15.16.28.15.1n.11.y.1b.28.5k_m.w.15.1b.v.r.10.z.j.t.v.q.q.u.o.m.17.w.16.t.w.v.y.19.10.12.y.q.w.r.o.12.10.17.o.u.1p.13.x.1a.o.17.5k_x.16.14.18.18.17.17.18.v.13.11.12.13.17.14.v.x.10.14.1e.q.11.1e.1e.1b.r.18.1b.2a.5k_10.15.12.1b.1i.21.1k.1j.1b.14.s.10.16.11.z.12.1c.1g.2p.5k_s.20.1r.1l.m.1m.1j.11.m.12.1c.1c.1x.1w.1n.17.1o.1k.15.n.z.16.15.1t.1e.2c.13.1l.2m.1c.26.1v.1d.2c.14.1o.5k_10.z.w.18.14.2g.1j.1i.1e.1k.11.r.1a.z.1c.12.11.16.16.14.20.1d.1f.1a.2s.5k_14.y.t.11.12.y.1w.2r.2u.43.4g.z.11.14.x.t.15.s.1f.1d.12.v.5k_v.10.p.1a.17.u.1h.10.v.10.x.10.q.s.z.n.1g.5k_14.u.x.17.12.x.1y.w.1c.x.z.1a.1d.x.11.1i.15.1o.19.5k_1j.19.s.z.11.1f.1d.13.w.t.10.v.x.x.y.x.1v.1b.1g.1f.1j.1b.12.1q.12.17.5k_h.n.x.u.1b.1h.z.1q.1r.11.19.1b.1i.17.35.2q.1l.1z.20.1f.1p.1n.3l.1e.1e.13.1d.1h.w.r.5k_11.11.t.1g.1k.1c.18.17.11.11.12.16.i.1e.y.12.31.12.24.11.5k_u.y.10.x.10.y.z.1l.14.15.1a.11.2e.3a.11.5k_s.w.14.u.14.u.x.15.s.w.1e.u.1a.14.1a.x.13.1c.1k.1i.o.5k_k.y.1a.1q.1l.1h.15.16.1c.1e.1b.5k_18.18.z.x.13.10.10.x.5k_11.o.13.1q.14.2q.1a.1i.5k_19.10.z.w.15.12.t.x.v.p.18.s.x.12.1m.w.p.11.1o.5k_1f.1d.1j.2q.1b.5k_3v.1p.v.30.4z.4w.2y.5k.5k_1i.1d.1b.1e.15.2q.24.2d.5k_w.10.z.10.11.1i.1d.1f.1y.17.1l.5k_n.s.1h.2o.2e.1q.1k.1p.13.1n.11.5k_14.17.12.1a.1t.13.1p.1w.5k_j.16.3v.5k_1b.1h.1b.1h.16.12.1c.15.v.5k_1w.1j.1o.1q.1j.5k_w.1z.1s.3p.5k_1z.1p.1w.12.1t.1b.1e.5k_1j.19.2s.5k_1e.1e.1f.1d.1k.18.5k_1v.2s.3p.5k_1e.1t.1n.1v.1n.5k_18.11.1g.1v.5k_1i.z.1p.25.21.5k_1k.x.w.1t.36.2s".split(".");
+ let i=0,at=0;
+ return SURAH_AY.map(n=>Array.from({length:n},()=>{
+  const parts=data[i++].split("_"),size=parseInt(parts.pop(),36);
+  at+=parseInt(parts[0]||"0",36);const start=at;at+=size;return {start,end:at,size}
+ }))
+})();
+function day16(c,date){
+ const slots=slots10(c),key=dayKey(date);
+ return (slots.length?slots.some(x=>x.day===key):c.days?.includes(key))&&!holOn(date,c.id)
+}
+function amount16(plans,date){
+ const daily=quota12(plans,date,"n");if(daily?.amount)return daily;
+ const plan=plans.find(p=>p.start<=date&&p.end>=date&&p.goals.n);
+ if(!plan)return null;
+ const goal=plan.goals.n,days=plan.byCategory?.n||plan.dates;
+ let amount=goal.daily||goal.total/days.length;
+ if(goal.unit==="ayah")amount=Math.round(amount);
+ return Number.isFinite(amount)&&amount>0?{amount,unit:goal.unit,dir:goal.dir,begin:goal.origin}:null
+}
+function nextDay16(c,date){
+ const slots=slots10(c),days=new Set(slots.length?slots.map(x=>x.day):c.days||[]);
+ if(!days.size)return "";
+ for(let i=1;i<=366;i++){
+  const d=addDay(date,i);
+  if(days.has(dayKey(d))&&!holOn(d,c.id))return d
+ }
+ return ""
+}
+function advance16(s,a,dir){
+ if(!SURAH_AY[s-1])return null;
+ if(a>SURAH_AY[s-1]){s+=dir;a=1}
+ return SURAH_AY[s-1]?[s,a]:null
+}
+function measured16(p){
+ if(!p?.a2)return 0;
+ let size=0;
+ for(const [s,a,b] of pass9(p))for(let j=a;j<=b;j++)size+=madinah16[s-1][j-1].size;
+ return size/100
+}
+function finish16(first,g){
+ if(!first||!(g?.amount>0)||!["line","ayah"].includes(g.unit))return null;
+ const [s1,a1]=first,dir=g.dir===-1?-1:1;
+ if(!madinah16[s1-1]?.[a1-1])return null;
+ let cur=first,sum=0,best=null;
+ const limit=g.amount*(g.unit==="line"?100:1);
+ while(cur){
+  const [s2,a2]=cur,step=g.unit==="line"?madinah16[s2-1][a2-1].size:1;
+  if(best&&sum+step-limit>limit-sum)break;
+  sum+=step;best={s1,a1,s2,a2};
+  if(sum>=limit)break;
+  cur=advance16(s2,a2+1,dir)
+ }
+ return best
+}
+function propose16(g,last,from){
+ if(!g?.amount||!["ayah","line"].includes(g.unit))return null;
+ const dir=g.dir===-1?-1:1;
+ let start=from;
+ if(!start&&last?.a2&&!last.suggested13&&pass9(last).length){
+  start=advance16(+(last.s2||last.s1),+last.a2+1,dir);
+  if(!start)return null
+ }
+ if(!start&&Number.isFinite(g.begin)){
+  if(g.unit==="ayah")start=point13("n","ayah",dir,g.begin);
+  else{
+   const at=g.begin*100;
+   for(let s=0;s<114;s++){
+    const i=madinah16[s].findIndex(x=>x.end>at);
+    if(i!==-1){start=[s+1,i+1];break}
+   }
+  }
+ }
+ return finish16(start,g)
+}
+function complete16(p){return !!(p?.s1&&p.a1&&p.s2&&p.a2&&pass9(p).length)}
+function ref16(p){return p.s1+":"+p.a1+"–"+p.s2+":"+p.a2}
+function nextInfo16(sid){
+ const date=LS.next16,plans=LS.targets12?.[sid]||[],g=amount16(plans,date),plan=LS.week14?.[sid]?.[date],saved=readRange15(plan?.n,"n");
+ const r=LS.recs[sid],today=!["A","E"].includes(r?.att)&&r?.credit12?.n?.amount!==0&&r?.n?.a2?r.n:null;
+ const last=today||(!["A","E"].includes(r?.att)&&r?.credit12?.n?.amount!==0&&readRange15(LS.day9?.[sid]?.n,"n"))||lsLast(sid,"n");
+ const draft=LS.pending16?.[sid],p=draft||saved||propose16(g,last)||{};
+ return {date,g,plan,saved,last,p,draft}
+}
+function assigned16(sid,tracks,classes,lessons){
+ const tr=learnerText,today=isoDate();
+ const rows=tracks.filter(x=>x.studentId===sid&&x.curId==="plan9"&&readRange15(x.plan?.n,"n")&&x.date>=today&&classes.some(c=>(!x.plan.nClass16||x.plan.nClass16===c.id)&&day16(c,x.date)))
+ .filter(x=>!lessons.some(d=>d.sid===sid&&d.date===x.date&&d.n?.a2&&!["A","E"].includes(d.att)))
+ .sort((a,b)=>a.date.localeCompare(b.date));
+ const row=rows[0];if(!row)return "";
+ const c=classes.find(c=>c.id===row.plan.nClass16)||classes.find(c=>day16(c,row.date));
+ const slots=c?slots10(c).filter(x=>x.day===dayKey(row.date)&&x.start).map(x=>x.start).join(" / "):"";
+ return `<section class="card next16"><strong>${tr("Upcoming Sabaq","Prochain Sabaq","الحفظ القادم")}</strong><div>${t(dayKey(row.date))} · <bdi>${esc(row.date)}</bdi> ${slots?esc(slots+" "+(c.tzId||c.tz||"")):""}</div><h3 dir="auto">${esc(passage15("n",readRange15(row.plan.n,"n")))}</h3>${row.plan.nNote15?`<div dir="auto">${esc(row.plan.nNote15)}</div>`:""}</section>`
+}
+function upcoming16(sid){
+ const tr=learnerText,u=auth.user(),s=LS.stu[sid];
+ if(!tSee(u,"tracker")||!edit9(u,s))return "";
+ const {date,g,plan,saved,last,p,draft}=nextInfo16(sid);
+ const title=tr("Upcoming Sabaq","Prochain Sabaq","الحفظ القادم");
+ if(!date)return `<div class="next16"><b>${title}</b><p>${tr("Set class days under Classes or choose a date in Planner.","Définissez les jours de cours ou choisissez une date dans le planificateur.","حدّد أيام الحلقة أو اختر تاريخًا في المخطط.")}</p></div>`;
+ if(plan?.nClass16&&plan.nClass16!==LS.cid&&plan.n)return `<div class="next16">${title} · ${date}<p>${tr("Assigned by another class. Check Planner.","Déjà attribué dans un autre cours.","حددته حلقة أخرى. راجع المخطط.")}</p></div>`;
+ const row=(i,label)=>`<div class="lrng"><span class="lb">${label}</span><select aria-label="${label} · ${t("lx_surah")}" data-next16="s${i}">${surOpts(p["s"+i])}</select><input type="number" min="1" inputmode="numeric" aria-label="${label} · ${t("lx_ayah")}" placeholder="${t("lx_ayah")}" data-next16="a${i}" value="${esc(p["a"+i]||"")}"></div>`;
+ return `<div class="lpart next16" data-sabaq16="${esc(sid)}"><div class="between"><b>${title}</b><button type="button" class="btn l s" data-lx="next16|${esc(sid)}">${t("lx_cont")}</button></div>
+ <div>${t(dayKey(date))} · <bdi>${date}</bdi>${g?.amount?" · "+esc(qty12(g.amount,g.unit)):""}</div>
+ ${last?.s1?`<small>${t("lx_last")} · ${esc(rngTxt(last))}</small>`:""}
+ ${row(1,t("lx_from"))}${row(2,t("lx_to"))}
+ ${g?.unit==="line"?`<small>${tr("15-line Madinah • estimated to the nearest ayah","Médine, 15 lignes • estimation au verset près","مصحف المدينة ١٥ سطرًا • تقدير لأقرب آية")}</small>`:""}
+ <div role="status">${draft?tr("Unsaved","Non enregistré","غير محفوظ"):saved?"✓ "+t("saved"):tr("Save to share with the student.","Enregistrez pour partager avec l’élève.","احفظ ليظهر للطالب.")}</div>
+ <button type="button" class="btn p s" data-lx="save16|${esc(sid)}">${tr("Save upcoming Sabaq","Enregistrer le prochain Sabaq","حفظ الدرس القادم")}</button></div>`
+}
+function updateBox16(card,sid){
+ const box=card?.querySelector("[data-sabaq16]");
+ if(box&&!box.matches(":focus-within")&&!LS.pending16?.[sid])box.outerHTML=upcoming16(sid)
+}
+function field16(el){
+ const box=el.closest("[data-sabaq16]"),sid=box.dataset.sabaq16,key=el.dataset.next16;
+ const {p,g}=nextInfo16(sid),v={...p,[key]:+el.value||""};
+ if(key==="s2"||key==="a2")v.manualEnd=true;
+ if(key==="s1"&&!v.a1)v.a1=1;
+ if((key==="s1"||key==="a1")&&!v.manualEnd){
+  const end=propose16(g,null,[v.s1,v.a1]);v.s2=end?.s2||v.s1;v.a2=end?.a2||"";
+  for(const k of ["s2","a1","a2"])if(k!==key)box.querySelector('[data-next16="'+k+'"]').value=v[k]||""
+ }
+ LS.pending16[sid]=v;
+ box.querySelector('[role="status"]').textContent=learnerText("Unsaved","Non enregistré","غير محفوظ")
+}
+function continue16(b,sid){
+ const {g,last,saved,draft}=nextInfo16(sid),tr=learnerText;
+ let p=propose16(g,last);
+ if(!p&&last&&!g?.amount)p=continue9(last);
+ if(!p){toast(tr("Set the starting passage and daily amount in Planner.","Définissez le début et la quantité dans le planificateur.","حدد البداية والكمية اليومية في المخطط."));return}
+ if((draft||saved)&&!confirm(tr("Replace the displayed passage with the suggestion?","Remplacer le passage par la suggestion ?","استبدال المقطع بالمقترح؟")))return;
+ LS.pending16[sid]=p;b.closest("[data-sabaq16]").outerHTML=upcoming16(sid)
+}
+async function save16(sid){
+ const u=auth.user(),s=LS.stu[sid],tr=learnerText,{date,plan,p}=nextInfo16(sid),ctx=LS.pending16,cid=LS.cid;
+ if(!date||!complete16(p))throw Error(tr("Check both Surahs and ayahs.","Vérifiez les sourates et versets.","تحقق من السورتين والآيتين."));
+ if(!tSee(u,"tracker")||!edit9(u,s))throw Error(t("viewOnly"));
+ const id=sid+"_plan9_"+date,expected=plan?.n||"";
+ api.clearCache?.();
+ const fresh=await api.get("students",sid,true);
+ if(!fresh||!edit9(u,fresh)||auth.user()?.uid!==u.uid)throw Error(t("viewOnly"));
+ const rows=await api.list("trackers",can(u,"tracker")?["studentId","==",sid]:["teacherUids","array-contains",u.uid]);
+ const liveClass=await api.get("classes",cid,true);
+ await loadHol(true);
+ if(!liveClass||!liveClass.studentIds?.includes(sid)||nextDay16({...liveClass,id:cid},LS.date)!==date)throw Error(tr("Class schedule changed. Refresh first.","Horaire modifié. Actualisez.","تغير الجدول. حدّث الصفحة."));
+ const now=rows.find(x=>x.id===id)?.plan||{};
+ if(now.nClass16&&now.nClass16!==cid&&now.n)throw Error(tr("Another class has assigned Sabaq for this date. Check Planner.","Un autre cours a déjà prévu le Sabaq. Consultez le planificateur.","حددت حلقة أخرى الحفظ لهذا اليوم. راجع المخطط."));
+ if(auth.user()?.uid!==u.uid||ctx!==LS.pending16||LS.cid!==cid||expected!==(now.n||""))throw Error(tr("Plan changed. Refresh first.","Plan modifié. Actualisez.","تغيرت الخطة، حدّث الصفحة."));
+ const next={...now,n:ref16(p),nClass16:cid,nNote15:readRange15(now.n,"n")?now.nNote15||"":now.n||""};
+ await api.set("trackers",id,{studentId:sid,studentName:fresh.name,curId:"plan9",items:{},date,plan:next,updated:isoDate(),updatedBy:u.name,teacherUids:fresh.teacherUids||[],parentEmails:viewers(fresh)});
+ if(LS.pending16!==ctx)return;
+ (LS.week14[sid]??={})[date]=next;
+ if(ctx[sid]===p)delete ctx[sid];
+ const card=[...document.querySelectorAll(".lcard")].find(x=>x.dataset.sid===sid);
+ if(card){const box=card.querySelector("[data-sabaq16]");if(box)box.outerHTML=upcoming16(sid);refreshDue14(card,sid)}
+}
+
 // ============ Lesson tracker ============
 const T3=(en,fr,ar)=>({en,fr,ar});
 const tx3=o=>o?(o[lang]||o.en):"";
@@ -2043,6 +2226,12 @@ async function lsStudents(u,c){const st=!can(u,"students")?await api.list("stude
 const surOpts=v=>`<option value="">${t("lx_surah")}</option>`+SURAH_LA.map((n,i)=>`<option value="${i+1}" ${+v===i+1?"selected":""}>${i+1} · ${esc(lang==="ar"?SURAH_AR[i]:n)}</option>`).join("");
 const rateOpts=(v,taj=false)=>`<option value="">${t("lx_rating")}…</option>`+RATES.filter(([k])=>!taj||k!=="wk").map(([k])=>`<option value="${k}" ${v===k?"selected":""}>${rate15(k,taj)}</option>`).join("");
 function lsLast(sid,k){for(let i=LS.hist.length-1;i>=0;i--){const d=LS.hist[i];if(d.sid===sid&&d.date<LS.date&&!["A","E"].includes(d.att)&&(k==="q"||pass9(d[k]).length)&&d[k]&&(d[k].s1||d[k].st))return {...d[k],date:d.date}}return null}
+function sabaq16(sid,r){
+ const existing=r.n||{},planned=readRange15(LS.day9?.[sid]?.n,"n");
+ if(!planned||existing.s1||existing.a1||existing.a2||r.credit12?.n?.amount!=null)return lsPart(sid,"n",existing);
+ const hint=learnerText("Assigned for this class. Continue to confirm or edit the passage.","Prévu pour ce cours. Continuez pour confirmer ou modifier.","مقرر لهذه الحلقة. اضغط متابعة للتأكيد أو عدّل المقطع.");
+ return lsPart(sid,"n",{...existing,...planned}).replace('<div class="lpart">','<div class="lpart" data-preview16><small class="draftSabaq16">'+hint+'</small>')
+}
 function lsPart(sid,k,p,rec=LS.recs[sid]||{}){const last=lsLast(sid,k);const n=p.s1&&p.a1?ayCount(p.s1,p.a1,p.s2,p.a2):0;const id=esc(sid);
  return `<div class="lpart">${k==="n"?`<div class="between"><b>📖 ${t("lx_sabaq")}</b>`:`<div class="between">`}<button type="button" class="btn l s" data-lx="cont|${id}|${k}">${t("lx_cont")}</button></div>${last?`<div class="muted" style="font-size:12px">${t("lx_last")} (${esc(last.date)}): ${esc(rngTxt(last))}${last.r?" · "+t("lx_r_"+last.r):""}</div>`:""}
  <div class="lrng"><span class="lb">${t("lx_from")}</span><select data-lf="${id}|${k}|s1">${surOpts(p.s1)}</select><input type="number" inputmode="numeric" min="1" data-lf="${id}|${k}|a1" value="${esc(p.a1??"")}" placeholder="${t("lx_ayah")}"></div>
@@ -2054,7 +2243,7 @@ function lsQa(sid,q,rec=LS.recs[sid]||{}){const last=lsLast(sid,"q");const id=es
 function lsCard(sid){const s=LS.stu[sid],r=LS.recs[sid]||{};const id=esc(sid);
  return `<div class="card lcard${r.att==="A"||r.att==="E"?" abs":""}" data-sid="${id}"><div class="between"><h3>${esc(stuLabel(s))}</h3><span class="muted" lang="ar">${esc(lang==="ar"?"":s.nameAr||"")}</span></div><div class="muted" style="font-size:12px" dir="ltr">${esc([s.code,s.country].filter(Boolean).join(" · "))}</div>
  <select class="attsel a-${r.att||"none"}" data-lxs="${id}" aria-label="${esc(t("attendance"))}"><option value="">— ${esc(t("lx_attPick"))}</option>${ATT_CODES.map(k=>`<option value="${k}" ${r.att===k?"selected":""}>${ATT_IC[k]} ${esc(t("lx_att"+k))}</option>`).join("")}</select>
- ${lessonDue14(sid)} ${hasQa(s)||quota12(LS.targets12?.[sid]||[],LS.date,"q")||LS.day9?.[sid]?.q||r.q?.comment15||r.q?.r||r.q?.tj||r.q?.st||r.credit12?.q?lsQa(sid,r.q||{}):""}${hasQ(s)||["n","v","w"].some(k=>quota12(LS.targets12?.[sid]||[],LS.date,k)||LS.day9?.[sid]?.[k]||r[k]?.s1||r.credit12?.[k])?lsPart(sid,"n",r.n||{})+`<details class="lrev" ${r.v?.s1||r.credit12?.v?.amount?"open":""}><summary>🔁 ${t("lx_rev")}</summary>${revSuggest(sid)}${lsPart(sid,"v",r.v||{})}</details><details class="lrev" ${r.w?.s1||r.credit12?.w?.amount?"open":""}><summary>🗓 ${long9()}</summary>${lsPart(sid,"w",r.w||{})}</details>`:""} <details class="lrev" ${r.til?.s1||r.credit12?.til?.amount?"open":""}><summary>${labels12().til}</summary>${lsPart(sid,"til",r.til||{})}</details>
+ ${lessonDue14(sid)} ${hasQa(s)||quota12(LS.targets12?.[sid]||[],LS.date,"q")||LS.day9?.[sid]?.q||r.q?.comment15||r.q?.r||r.q?.tj||r.q?.st||r.credit12?.q?lsQa(sid,r.q||{}):""}${hasQ(s)||["n","v","w"].some(k=>quota12(LS.targets12?.[sid]||[],LS.date,k)||LS.day9?.[sid]?.[k]||r[k]?.s1||r.credit12?.[k])?sabaq16(sid,r)+upcoming16(sid)+`<details class="lrev" ${r.v?.s1||r.credit12?.v?.amount?"open":""}><summary>🔁 ${t("lx_rev")}</summary>${revSuggest(sid)}${lsPart(sid,"v",r.v||{})}</details><details class="lrev" ${r.w?.s1||r.credit12?.w?.amount?"open":""}><summary>🗓 ${long9()}</summary>${lsPart(sid,"w",r.w||{})}</details>`:""} <details class="lrev" ${r.til?.s1||r.credit12?.til?.amount?"open":""}><summary>${labels12().til}</summary>${lsPart(sid,"til",r.til||{})}</details>
  <input class="lcmt" list="lbank" data-lf="${id}|c|c" value="${esc(r.c||"")}" placeholder="${t("lx_cmt")}"></div>`}
 async function lessonView(u){if(LS.dirty.size)await lsFlush();await loadHol();const cl=await lsClasses(u,true);
  if(!cl.length)return head("🕌 "+t("lessonReg"))+`<p class="empty">${u.role==="teacher"?t("waitLink"):t("none")}</p>`;
@@ -2063,7 +2252,8 @@ async function lessonView(u){if(LS.dirty.size)await lsFlush();await loadHol();co
  const [stu,hist]=await Promise.all([lsStudents(u,c),lsHist(u,c)]);LS.stu=stu;LS.hist=hist;LS.recs={};LS.note="";
  LS.trk=LS.trk||{};LS.grd=LS.grd||{};await Promise.all(Object.keys(stu).filter(id=>!(id in LS.trk)).map(async id=>{try{const d=await api.get("trackers",id+"_quran");LS.trk[id]=d?.items||{};LS.grd[id]=d?.grades||{}}catch(e){LS.trk[id]={};LS.grd[id]={}}}));
  for(const d of hist.filter(d=>d.date===LS.date)){LS.recs[d.sid]={att:d.att||"",n:{...d.n},v:{...d.v},w:{...d.w},til:{...d.til},credit12:{...d.credit12},q:{...d.q},c:d.c||""};LS.note=d.note||LS.note}
- LS.targets12={};LS.day9={};LS.week14={};if(tSee(u,"tracker")){const targets=await api.list("trackers",can(u,"tracker")?["curId","==","target12"]:["teacherUids","array-contains",u.uid]).catch(()=>[]);for(const sid of Object.keys(stu))LS.targets12[sid]=targets12(targets,sid);const plans=await api.list("trackers",can(u,"tracker")?[["date",">=",week14(LS.date)[0]],["date","<=",week14(LS.date)[6]]]:["teacherUids","array-contains",u.uid]).catch(()=>[]);for(const p of plans)if(p.curId==="plan9"&&stu[p.studentId]&&p.plan){(LS.week14[p.studentId]??={})[p.date]=p.plan;if(p.date===LS.date)LS.day9[p.studentId]=p.plan}}const ids=(c.studentIds||[]).filter(id=>stu[id]);const dk=dayKey(LS.date);const sl=slotsOf(c).filter(x=>x[0]===dk);
+ LS.next16=nextDay16(c,LS.date);LS.drafts16??=new Map();LS.pending16=LS.drafts16.get(JSON.stringify([u.uid,c.id,LS.date]))||{};LS.drafts16.set(JSON.stringify([u.uid,c.id,LS.date]),LS.pending16);
+ LS.targets12={};LS.day9={};LS.week14={};if(tSee(u,"tracker")){const targets=await api.list("trackers",can(u,"tracker")?["curId","==","target12"]:["teacherUids","array-contains",u.uid]).catch(()=>[]);for(const sid of Object.keys(stu))LS.targets12[sid]=targets12(targets,sid);const plans=await api.list("trackers",can(u,"tracker")?[["date",">=",week14(LS.date)[0]],["date","<=",LS.next16>week14(LS.date)[6]?LS.next16:week14(LS.date)[6]]]:["teacherUids","array-contains",u.uid]).catch(()=>[]);for(const p of plans)if(p.curId==="plan9"&&stu[p.studentId]&&p.plan){(LS.week14[p.studentId]??={})[p.date]=p.plan;if(p.date===LS.date)LS.day9[p.studentId]=p.plan.nClass16&&p.plan.nClass16!==c.id?{...p.plan,n:""}:p.plan}}const ids=(c.studentIds||[]).filter(id=>stu[id]);const dk=dayKey(LS.date);const sl=slotsOf(c).filter(x=>x[0]===dk);
  const jump=revisionJump;revisionJump=null;
  const linked=jump&&jump.uid===u.uid&&jump.cid===c.id&&jump.date===LS.date&&ids.includes(jump.sid);
  if(linked)setTimeout(()=>{
@@ -2091,7 +2281,7 @@ function setSyncBar(st,msg=""){const bar=document.getElementById("lsSyncBar");if
  else if(st==="offline"){bar.className="syncbar bad";bar.innerHTML=`<span>📡 ${esc(t("sy_offline"))}</span><button type="button" class="btn l s" data-act="lsRetry">🔄 ${esc(t("sy_retry"))}</button>`}
  else{bar.className="syncbar bad";bar.innerHTML=`<span>⚠️ ${esc(t("sy_err"))}${msg?" · "+esc(msg):""}</span><button type="button" class="btn p s" data-act="lsRetry">🔄 ${esc(t("sy_retry"))}</button>`}}
 function lsMark(sid){LS.dirty.add(sid);const el=document.getElementById("lsave");if(el)el.textContent=t("lx_saving");setSyncBar(navigator.onLine===false?"offline":"saving");clearTimeout(LS.t);LS.t=setTimeout(()=>lsFlush(),900)}
-function lsSetAtt(card,a){const sel=card.querySelector(".attsel");if(sel){sel.value=a||"";sel.className="attsel a-"+(a||"none")}card.classList.toggle("abs",a==="A"||a==="E");refreshDue14(card,card.dataset.sid)}
+function lsSetAtt(card,a){const sel=card.querySelector(".attsel");if(sel){sel.value=a||"";sel.className="attsel a-"+(a||"none")}card.classList.toggle("abs",a==="A"||a==="E");refreshDue14(card,card.dataset.sid);updateBox16(card,card.dataset.sid)}
 document.addEventListener("change",e=>{const sel=e.target.closest&&e.target.closest("select[data-lxs]");if(!sel)return;const x=sel.dataset.lxs;const r=lsRec(x);r.att=sel.value;lsSetAtt(sel.closest(".lcard"),r.att);lsMark(x)});
 async function lsTracker(s,r){const u=auth.user();
  if(r.n&&r.n.s1&&r.n.a1){const id=s.id+"_quran";const d=await api.get("trackers",id,true);const items={...(d?.items||{})};const s1=+r.n.s1,s2=+(r.n.s2||r.n.s1),a2=+(r.n.a2||0);const keep=x=>["memorised","strong"].includes(items[x]);
@@ -2121,6 +2311,13 @@ async function lsFlush(opts={}){clearTimeout(LS.t);while(LS.flushing){try{await 
 function lsLine(d){const a=ATT_IC[d.att]||"";const parts=[d.n&&d.n.s1?"📖 "+rngTxt(d.n)+(d.n.r?" ("+t("lx_r_"+d.n.r)+")":""):"",d.v&&d.v.s1?"🔁 "+rngTxt(d.v)+(d.v.r?" ("+t("lx_r_"+d.v.r)+")":""):"",d.w?.s1?long9()+" · "+rngTxt(d.w)+(d.w.r?" ("+t("lx_r_"+d.w.r)+")":""):"",d.til?.s1?labels12().til+" · "+rngTxt(d.til):"",d.q&&d.q.st?"🔤 "+tx3(QAIDAH[d.q.st-1])+(d.q.r?" ("+t("lx_r_"+d.q.r)+")":""):""].filter(Boolean);
  return `<div class="item"><div><span class="muted">${esc(d.date)}</span> ${a} ${d.att?esc(t("lx_att"+d.att)):""}<div>${esc(parts.join(" · "))}</div>${d.c?`<div class="muted">💬 ${esc(d.c)}</div>`:""}</div></div>`}
 async function lessonClick(b){const [a,x,k]=b.dataset.lx.split("|");
+ if(a==="next16")return continue16(b,x);
+ if(a==="save16"){
+  b.disabled=true;
+  try{await save16(x);toast("✓ "+t("saved"))}
+  catch(err){b.closest(".next16").querySelector('[role="status"]').textContent=err.message}
+  finally{b.disabled=false}return
+ }
  if(a==="sug"){const n=+k;return draft14(b,x,"v",{s1:n,s2:n,a1:1,a2:SURAH_AY[n-1]})}
  if(a==="att"){const r=lsRec(x);r.att=r.att===k?"":k;lsSetAtt(b.closest(".lcard"),r.att);lsMark(x);return}
  if(a==="allp"){document.querySelectorAll(".lcard").forEach(card=>{const sid=card.dataset.sid,r=lsRec(sid);if(!r.att){r.att="P";lsSetAtt(card,"P");lsMark(sid)}});return}
@@ -2141,9 +2338,16 @@ function lessonField(e){const el=e.target;const [sid,k,f]=el.dataset.lf.split("|
  if(f==="amount12"||f==="unit12"){
  const box=el.closest(".done12"),num=box.querySelector("input"),unit=box.querySelector("select").value;
  if(!num.validity.valid){num.reportValidity();return}
- const prev=r.credit12?.[k];if(f==="unit12"&&prev?.auto14)num.value="";(r.credit12??={})[k]={amount:num.value===""?null:+num.value,unit,auto14:false};if(f==="unit12")auto14(r,k,el.closest(".lpart"));refreshDue14(el.closest(".lcard"),sid);lsMark(sid);return
+ if(k==="n"&&f==="amount12"&&num.value!==""&&+num.value>0&&el.closest("[data-preview16]")){
+ const part=el.closest("[data-preview16]");r.n={...r.n,...readRange15(LS.day9?.[sid]?.n,"n")};part.removeAttribute("data-preview16");part.querySelector(".draftSabaq16")?.remove();if(!r.att){r.att="P";lsSetAtt(el.closest(".lcard"),"P")}
+ }
+ const prev=r.credit12?.[k];if(f==="unit12"&&prev?.auto14)num.value="";(r.credit12??={})[k]={amount:num.value===""?null:+num.value,unit,auto14:false};if(f==="unit12")auto14(r,k,el.closest(".lpart"));refreshDue14(el.closest(".lcard"),sid);if(k==="n")updateBox16(el.closest(".lcard"),sid);lsMark(sid);return
  }
  if(k==="c"){r.c=el.value;lsMark(sid);return}
+ const preview=el.closest("[data-preview16]");
+ if(k==="n"&&preview&&["s1","s2","a1","a2"].includes(f)){
+ r.n={...r.n,...readRange15(LS.day9?.[sid]?.n,"n")};preview.removeAttribute("data-preview16");preview.querySelector(".draftSabaq16")?.remove()
+ }
  const p=r[k]||(r[k]={});let v=el.value;if(["s1","s2","a1","a2","st","end15"].includes(f))v=v===""?"":+v;
  if((f==="a1"||f==="a2")&&v!==""){const sn=+(f==="a1"?p.s1:(p.s2||p.s1));if(sn&&v>SURAH_AY[sn-1]){v=SURAH_AY[sn-1];el.value=v}if(v<1){v=1;el.value=1}}
  if(k==="q"&&f==="end15"&&v&&(!p.st||+v<+p.st)){el.value=p.end15||"";toast(t("lx_from")+" → "+t("lx_to"));return}
@@ -2152,7 +2356,7 @@ function lessonField(e){const el=e.target;const [sid,k,f]=el.dataset.lf.split("|
  if(f==="s1"){p.s2=v;const s2=card.querySelector(`[data-lf="${sid}|${k}|s2"]`);if(s2)s2.value=v;if(v&&!p.a1){p.a1=1;const a1=card.querySelector(`[data-lf="${sid}|${k}|a1"]`);if(a1)a1.value=1}}
  if(!r.att&&(p.s1||p.r||p.st)){r.att="P";lsSetAtt(card,"P")}
  const cnt=card.querySelector(`[data-lcnt="${sid}|${k}"]`);if(cnt){const n=p.s1&&p.a1?ayCount(p.s1,p.a1,p.s2,p.a2):0;cnt.textContent=n?n+" "+t("lx_ayahs"):""}
- if(["s1","s2","a1","a2","st","end15"].includes(f)){auto14(r,k,el.closest(".lpart"));refreshDue14(card,sid)}lsMark(sid)}
+ if(["s1","s2","a1","a2","st","end15"].includes(f)){auto14(r,k,el.closest(".lpart"));refreshDue14(card,sid)}if(k==="n")updateBox16(card,sid);lsMark(sid)}
 function perRange(k){const d=new Date(),t0=isoDate(),dow=d.getDay();if(k==="week")return [addDay(t0,-dow),addDay(t0,6-dow)];if(k==="lweek")return [addDay(t0,-dow-7),addDay(t0,-dow-1)];
  const m=k==="lmonth"?new Date(d.getFullYear(),d.getMonth()-1,1):new Date(d.getFullYear(),d.getMonth(),1);const e=new Date(m.getFullYear(),m.getMonth()+1,0);const f=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");return [f(m),f(e)]}
 async function lsumView(u){if(LS.dirty.size)await lsFlush();const cl=await lsClasses(u);if(!cl.length)return head("📊 "+t("lsum"))+`<p class="empty">${t("none")}</p>`;
@@ -3435,7 +3639,7 @@ ACT.install=async()=>{if(DEFER){DEFER.prompt();try{await DEFER.userChoice}catch(
 document.addEventListener("input",e=>{if(e.target.id!=="trq")return;const q=fold(e.target.value).trim();const sel=document.getElementById("trs");if(!sel)return;let first=null;[...sel.options].forEach(o=>{const ok=!q||fold(o.textContent).includes(q);o.hidden=!ok;if(ok&&!first)first=o});if(q&&first&&first.value!==TR.sid){clearTimeout(TR.qt);TR.qt=setTimeout(()=>{TR.sid=first.value;const v=e.target.value;render().then(()=>{const x=document.getElementById("trq");if(x){x.value=v;x.focus()}})},450)}});
 Object.assign(ACT,{
  grMode:()=>{TR.gm=!TR.gm;render()},
- lsSave:async(id,b)=>{if(b)b.disabled=true;try{await lsFlush({strict:true,all:true});toast("✓ "+t("saved"))}catch(e){toast("⚠️ "+(e.message||e.code||"Save failed"))}finally{if(b)b.disabled=false}},
+ lsSave:async(id,b)=>{if(b)b.disabled=true;try{await lsFlush({strict:true,all:true});for(const sid of Object.keys(LS.pending16||{}))await save16(sid);toast("✓ "+t("saved"))}catch(e){toast("⚠️ "+(e.message||e.code||"Save failed"))}finally{if(b)b.disabled=false}},
  editCur:async id=>{const c=await api.get("curricula",id);if(!c)return;form("✏️ "+c.name,[{k:"name",l:t("curName"),req:1},{k:"items",l:t("curItems")+" — "+t("cur_help"),type:"area"}],async v=>{await api.update("curricula",id,{name:v.name,items:v.items.split("\n").map(x=>x.trim()).filter(Boolean)})},{name:c.name,items:(c.items||[]).join("\n")})}});
 // ============ messages ============
 const MS={th:null,unsub:null,list:[],tags:[],T:null};const DAYMS=864e5;
@@ -4280,9 +4484,9 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
  if(b.dataset.mark){const [sid,k]=b.dataset.mark.split("|");window._att[sid]=k;b.parentElement.querySelectorAll("button").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});return}
  if(b.dataset.saveatt){const [cid,date]=b.dataset.saveatt.split("|");const u=auth.user();const c=await api.get("classes",cid);await api.set("attendance",cid+"_"+date,{classId:cid,className:c.name,date,records:window._att,studentIds:c.studentIds||[],parentEmails:await parentsOfStudents(c.studentIds||[]),teacherUid:c.teacherUid||u.uid});toast(t("saved"));return}
 });
-document.addEventListener("input",e=>{if(e.target.dataset&&e.target.dataset.lf&&e.target.tagName!=="SELECT")lessonField(e);if(e.target.id==="lnote"){LS.note=e.target.value;Object.keys(LS.recs).forEach(lsMark)}});
+document.addEventListener("input",e=>{if(e.target.dataset?.next16&&e.target.tagName!=="SELECT")field16(e.target);if(e.target.dataset&&e.target.dataset.lf&&e.target.tagName!=="SELECT")lessonField(e);if(e.target.id==="lnote"){LS.note=e.target.value;Object.keys(LS.recs).forEach(lsMark)}});
 window.addEventListener("pagehide",()=>{if(LS.dirty.size)lsFlush();if(TR.timer)saveTracker()});
-document.addEventListener("change",async e=>{if(e.target.dataset&&e.target.dataset.lf&&e.target.tagName==="SELECT"){lessonField(e);return}if(e.target.id==="lcls"){if(!await lsFlush()){e.target.value=LS.cid;return}api.clearCache&&api.clearCache();LS.cid=e.target.value;render();return}if(e.target.id==="ldate"&&e.target.value){if(!await lsFlush()){const d=document.getElementById("ldate");if(d)d.value=LS.date;return}api.clearCache&&api.clearCache();LS.date=e.target.value;render();return}if(e.target.id==="lscls"){api.clearCache&&api.clearCache();LSS.cid=e.target.value;LSS.sid=null;render();return}if(e.target.id==="lsper"){api.clearCache&&api.clearCache();LSS.per=e.target.value;render();return}if(e.target.id==="hwcls"){HW_CID=e.target.value;render();return}if(e.target.id==="fcls"){FEES.cid=e.target.value;render();return}if(e.target.id==="trs"){if(TR.timer)await saveTracker();TR.sid=e.target.value;render()}if(e.target.id==="attc"){window._attClass=e.target.value;render()}if(e.target.id==="attd"){window._attDate=e.target.value;render()}});
+document.addEventListener("change",async e=>{if(e.target.dataset?.next16&&e.target.tagName==="SELECT"){field16(e.target);return}if(e.target.dataset&&e.target.dataset.lf&&e.target.tagName==="SELECT"){lessonField(e);return}if(e.target.id==="lcls"){if(!await lsFlush()){e.target.value=LS.cid;return}api.clearCache&&api.clearCache();LS.cid=e.target.value;render();return}if(e.target.id==="ldate"&&e.target.value){if(!await lsFlush()){const d=document.getElementById("ldate");if(d)d.value=LS.date;return}api.clearCache&&api.clearCache();LS.date=e.target.value;render();return}if(e.target.id==="lscls"){api.clearCache&&api.clearCache();LSS.cid=e.target.value;LSS.sid=null;render();return}if(e.target.id==="lsper"){api.clearCache&&api.clearCache();LSS.per=e.target.value;render();return}if(e.target.id==="hwcls"){HW_CID=e.target.value;render();return}if(e.target.id==="fcls"){FEES.cid=e.target.value;render();return}if(e.target.id==="trs"){if(TR.timer)await saveTracker();TR.sid=e.target.value;render()}if(e.target.id==="attc"){window._attClass=e.target.value;render()}if(e.target.id==="attd"){window._attDate=e.target.value;render()}});
 window.addEventListener("offline",()=>{if(view==="lessonReg")setSyncBar("offline")});
 window.addEventListener("online",()=>{if(view==="lessonReg"){if(LS.dirty.size)lsFlush();else setSyncBar("synced")}});
 
