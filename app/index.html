@@ -90,6 +90,7 @@
 table.acc{width:100%;border-collapse:collapse;font-size:14px}table.acc th,table.acc td{padding:7px 6px;border-bottom:1px solid var(--line,#e5e5e5);text-align:center}table.acc td:first-child,table.acc th:first-child{text-align:start}table.acc input{width:20px;height:20px}
 .ro [data-act]:not([data-act^="test"]):not([data-act="nominate"]):not([data-act="nmTab"]):not([data-act="nmPOk"]):not([data-act="nmRej"]):not([data-act="reportCard"]):not([data-act="progCard"]):not([data-act="openLesson"]):not([data-act="lsPrint"]):not([data-act="mkPrint"]):not([data-act="certPrint"]):not([data-act="holidays"]):not([data-act="weekReport"]):not([data-act="hours"]):not([data-act="hrsNav"]):not([data-act="addReport"]):not([data-act="rpNew"]):not([data-act="editReport"]):not([data-act="addNote"]):not([data-act="addHw"]):not([data-act="editLink"]):not([data-act="myWa"]),.ro [data-del],.ro [data-paid],.ro [data-reset],.ro [data-saveatt]{display:none!important}
 .lcards{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}.lcard.abs{opacity:.7}.lcard.abs .lpart,.lcard.abs details.lrev{display:none}details.lrev>summary{cursor:pointer;font-weight:700;margin-top:8px;list-style:none}details.lrev>summary::-webkit-details-marker{display:none}details.lrev>summary::before{content:"＋ ";color:var(--soft)}details.lrev[open]>summary::before{content:"− "}details.lrev>summary+.lpart{margin-top:4px}.lpart{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:8px;display:grid;gap:6px}.lrng{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.lrng>span.lb{min-width:30px;font-size:13px;color:var(--soft)}.lrng select{flex:1 1 150px;min-width:0}.lrng input{width:76px}.lcmt{width:100%;margin-top:8px}.latt button{flex:1;min-width:0;font-size:13px}.latt button.on.P{background:var(--ok);color:#fff}.latt button.on.L{background:#d69e2e;color:#fff}.latt button.on.A{background:var(--bad);color:#fff}.latt button.on.E{background:#6b7280;color:#fff}
+.assign15,.review15 details,.review15 article,.review15 .between{padding:10px 0;border-bottom:1px solid var(--line)}.assign15 summary,.review15 summary{font-weight:700;cursor:pointer}.assign15>div,.ratings15{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}.assign15>div:has(input){grid-template-columns:minmax(0,2fr) minmax(75px,1fr)}.assign15 label,.ratings15 label,.lpart>label{min-width:0;display:grid;gap:4px;margin-top:6px}.assign15 select,.ratings15 select,.lpart textarea,.assign15 textarea{width:100%;min-width:0;max-width:100%}.review15{overflow-wrap:anywhere}.review15 article p{margin:4px 0}.review15 article small{color:var(--soft)}.review15 summary{padding:5px 0}.review15 h3{margin-top:8px}.due14 .day14{overflow-wrap:anywhere}@media(max-width:390px){.ratings15{grid-template-columns:minmax(0,1fr)}}
 .due14{margin:10px 0;padding:12px;border:1px solid var(--line);border-inline-start:4px solid #20825e;border-radius:12px;overflow-wrap:anywhere}.due14 summary{cursor:pointer;font-weight:700;padding:6px 0}.dueRow14{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 10px;margin:10px 0;font-size:13px}.dueRow14 progress{width:100%;height:9px;accent-color:#20825e}.day14{padding:8px 0;border-top:1px solid var(--line);font-size:13px}.day14 .between{padding:5px 0;flex-wrap:wrap}.day14 .between>div{min-width:0}
 .attsel{margin:8px 0;font-weight:700;min-height:44px;border-width:2px}.attsel.a-P{border-color:var(--ok);background:light-dark(#e8f6ee,#173326)}.attsel.a-L,.attsel.a-LE{border-color:#d69e2e;background:light-dark(#fdf3dc,#33290f)}.attsel.a-A{border-color:var(--bad);background:light-dark(#fde8e6,#3a1a17)}.attsel.a-E{border-color:#6b7280;background:light-dark(#eef0f3,#24272c)}.fgrid td,.fgrid th{text-align:center;padding:4px}.fgrid td:first-child,.fgrid th:first-child{text-align:start;position:sticky;inset-inline-start:0;background:var(--card);z-index:1}.fcell{min-width:38px;min-height:36px;border-radius:9px;border:1.5px solid var(--line);background:var(--card);font-weight:800;cursor:pointer}.fcell.paid{background:var(--ok);border-color:var(--ok);color:#fff}.fcell.due{background:#fde4e2;border-color:var(--bad);color:var(--bad)}.fcell:disabled{cursor:default;opacity:.6}.rcpt{border:2px solid var(--green);border-radius:14px;padding:16px;background:#fff;color:#16261d}.rcpt h3{margin:0}.rcpt table{width:100%;border-collapse:collapse;margin-top:10px}.rcpt td{padding:5px 2px;border-bottom:1px dashed #d8d2c0;vertical-align:top}.rcpt td:first-child{color:#5a6a60;width:38%}
 .tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}.tbl th{font-size:13px;color:var(--soft)}
@@ -342,7 +343,7 @@ Object.assign(I.ar,{"an_web": "الجميع + الموقع العام", "an_webO
  "pc_btn":"بطاقة التقدّم","pc_title":"بطاقة تقدّم الطالب","pc_week":"آخر ٧ أيام","pc_month":"هذا الشهر","pc_png":"حفظ كصورة (PNG)","pc_ayahs":"الآيات","pc_latest":"آخر درس","pc_quran":"حفظ القرآن الكريم","pc_done":"تم حفظ الصورة"});
 const t=k=>I[lang][k]??I.en[k]??k;
 // ---- new-version check: an old saved copy offers a one-tap update ----
-const BUILD="20261223.6";
+const BUILD="20261223.7";
 const platformHome="https://ridwanacademy-website.pages.dev/app/";
 const fixedRelease=/^[a-f0-9]{8}\.ridwanacademy-website\.pages\.dev$/i.test(location.hostname);
 const upText=(en,fr,ar)=>lang==="ar"?ar:lang==="fr"?fr:en;
@@ -622,7 +623,7 @@ const T_PERMS=["lessons","tracker","notes","homework","halaqa","scores","fees","
 const canEdit=(u,k)=>u&&(u.role==="admin"||(u.role==="principal"&&(u.editPerms||["fees"]).includes(k)));
 const tSee=(u,k)=>!u||u.role!=="teacher"||(u.tSee||T_PERMS).includes(k);
 const tEdit=(u,k)=>!u||u.role!=="teacher"||(u.tEdit||T_EDITABLE).includes(k);
-const TEACH_VIEWS=["revisionWeek","hours9","myClasses","lessonReg","progress","homework","messages","marks","noms","hof"];
+const TEACH_VIEWS=["planner15","revisionWeek","hours9","myClasses","lessonReg","progress","homework","messages","marks","noms","hof"];
 const isRO=(u,v)=>!!u&&u.role==="principal"&&!TEACH_VIEWS.includes(v)&&!canEdit(u,permOf(v));
 Object.assign(I.en,{workQuiz:"Quiz form",workTask:"Assignment generator",workReview:"Submissions",workOpen:"Open / results"});Object.assign(I.fr,{workQuiz:"Questionnaire",workTask:"Créer un devoir",workReview:"Copies",workOpen:"Ouvrir / résultats"});Object.assign(I.ar,{workQuiz:"نموذج اختبار",workTask:"إنشاء واجب",workReview:"الإجابات",workOpen:"فتح / النتائج"});if(workEnabled){I.en.homework="Homework & Exams";I.fr.homework="Devoirs et examens";I.ar.homework="الواجبات والاختبارات"}
 I.en.attendanceLog="Attendance log";I.fr.attendanceLog="Registre des présences";I.ar.attendanceLog="سجل الحضور";NAV.admin.splice(1,0,["attendanceLog","🗓️"]);
@@ -636,9 +637,13 @@ function moreSheet(){const u=auth.user();if(!u)return;const [,rest]=splitNav(nav
  m.addEventListener("click",e=>{if(e.target===m)m.remove();if(e.target.closest("[data-pw]")){m.remove();document.getElementById("pwBtn")?.click()}});document.body.appendChild(m);paintUnread()}
 const P_OPEN=["library"];   // pages every Principal has, whatever is ticked
 Object.assign(I.en,{centre:"Notifications",revisionWeek:"Student profiles",hours9:"Teacher profiles"});Object.assign(I.fr,{centre:"Notifications",revisionWeek:"Profils des élèves",hours9:"Profils enseignants"});Object.assign(I.ar,{centre:"الإشعارات",revisionWeek:"ملفات الطلاب",hours9:"ملفات المعلمين"});
+Object.assign(I.en,{planner15:"Planner",myPlan15:"My plan",lx_r_wk:"Weak",lx_r_nr:"Needs practice",poor15:"Poor",gr_wk:"Weak",gr_nr:"Needs practice"});
+Object.assign(I.fr,{planner15:"Planificateur",myPlan15:"Mon programme",lx_r_wk:"Faible",lx_r_nr:"À travailler",poor15:"Insuffisant",gr_wk:"Faible",gr_nr:"À travailler"});
+Object.assign(I.ar,{planner15:"المخطط",myPlan15:"خطتي",lx_r_wk:"ضعيف",lx_r_nr:"يحتاج إلى تدريب",poor15:"ضعيف",gr_wk:"ضعيف",gr_nr:"يحتاج إلى تدريب"});
+function plannerKey15(u){return ["student","parent"].includes(u.role)?"myPlan15":"planner15"}
 Object.assign(I.en,{insights:"Learning insights"});Object.assign(I.fr,{insights:"Suivi des progrès"});Object.assign(I.ar,{insights:"متابعة التعلّم"});
 Object.assign(I.en,{cal7:"Academic calendar",course7:"Interactive curriculum",desk7:"Academic supervision",own7:"My teaching"});Object.assign(I.fr,{cal7:"Calendrier scolaire",course7:"Programme interactif",desk7:"Suivi pédagogique",own7:"Mon enseignement"});Object.assign(I.ar,{cal7:"التقويم الدراسي",course7:"المنهج التفاعلي",desk7:"الإشراف الأكاديمي",own7:"تدريسي"});
-const navFor=u=>{let n=u.role==="principal"?NAV.admin.filter(([k])=>P_OPEN.includes(k)||can(u,permOf(k))):(NAV[u.role]||[]);if(u.role==="teacher")n=n.filter(([k])=>!T_NAV[k]||T_NAV[k](u));if(u.role==="principal")n=[n[0],["messages","💬"],...n.slice(1).filter(([k])=>k!=="noms"&&k!=="hof"),["noms","🏅"],["hof","🏆"]];if(u.role==="admin"||u.role==="principal")n=[...n,["reports","🗒️"]];if(u.teaches&&(u.role==="admin"||u.role==="principal"))n=[n[0],...TEACH_NAV,...n.slice(1)];if(u.role==="principal"&&u.teaches&&!n.some(x=>x[0]==="progress"))n.splice(n.findIndex(x=>x[0]==="reports"),0,["progress","📈"]);n=[...n,["centre","🔔"]];if(["student","parent","admin"].includes(u.role)||u.role==="teacher"&&tSee(u,"tracker")&&tSee(u,"lessons")||u.role==="principal"&&(u.teaches||can(u,"students")&&can(u,"tracker"))){if(u.role!=="principal"||u.teaches||can(u,"classes"))n.push(["insights","📊"]);n.push(["revisionWeek","🔁"])};n.splice(1,0,["cal7","📅"],["course7","📚"]);if(opsAllowed(u))n.splice(1,0,[u.role==="teacher"?"own7":"desk7","📋"]);if(["teacher","principal","admin"].includes(u.role))n.push(["hours9","⏱"]);const seen=new Set();return n.filter(x=>!seen.has(x[0])&&seen.add(x[0]))};
+const navFor=u=>{let n=u.role==="principal"?NAV.admin.filter(([k])=>P_OPEN.includes(k)||can(u,permOf(k))):(NAV[u.role]||[]);if(u.role==="teacher")n=n.filter(([k])=>!T_NAV[k]||T_NAV[k](u));if(u.role==="principal")n=[n[0],["messages","💬"],...n.slice(1).filter(([k])=>k!=="noms"&&k!=="hof"),["noms","🏅"],["hof","🏆"]];if(u.role==="admin"||u.role==="principal")n=[...n,["reports","🗒️"]];if(u.teaches&&(u.role==="admin"||u.role==="principal"))n=[n[0],...TEACH_NAV,...n.slice(1)];if(u.role==="principal"&&u.teaches&&!n.some(x=>x[0]==="progress"))n.splice(n.findIndex(x=>x[0]==="reports"),0,["progress","📈"]);n=[...n,["centre","🔔"]];if(["student","parent","admin"].includes(u.role)||u.role==="teacher"&&tSee(u,"tracker")&&tSee(u,"lessons")||u.role==="principal"&&(u.teaches||can(u,"students")&&can(u,"tracker"))){if(u.role!=="principal"||u.teaches||can(u,"classes"))n.push(["insights","📊"]);n.push([plannerKey15(u),"🗓️"],["revisionWeek","👤"])};n.splice(1,0,["cal7","📅"],["course7","📚"]);if(opsAllowed(u))n.splice(1,0,[u.role==="teacher"?"own7":"desk7","📋"]);if(["teacher","principal","admin"].includes(u.role))n.push(["hours9","⏱"]);const seen=new Set();return n.filter(x=>!seen.has(x[0])&&seen.add(x[0]))};
 const toast=m=>{const d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)};
 function setLang(l){lang=l;try{localStorage.setItem("ra-lang",l)}catch(e){}document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";render()}
 const langBtns=()=>`<div class="langs" role="group" aria-label="Language">${["en","fr","ar"].map(l=>`<button data-lang="${l}" aria-pressed="${l===lang}">${l==="ar"?"ع":l.toUpperCase()}</button>`).join("")}</div>`;
@@ -738,7 +743,7 @@ async function render(){
  if((u.role==="admin"||u.role==="principal")&&u.teaches===undefined){try{u.teaches=(await api.list("classes",["teacherUid","==",u.uid])).length>0}catch(e){u.teaches=false}}
  const nav=navFor(u);if(!view||!nav.some(n=>n[0]===view))view=nav[0][0];
  app.innerHTML=`<header class="top"><img src="../assets/logo-64.png" alt=""><div><b>${t("appName")}</b><small>${t("platform")}</small></div><span class="sp"></span><span id="instSlot">${installBtn()}</span>${langBtns()}<button class="out" id="refBtn" title="${esc(t("rf_btn"))}" aria-label="${esc(t("rf_btn"))}">🔄</button>${u.role!=="student"?`<button class="out" id="gsBtn" title="${esc(t("gs_title"))}" aria-label="${esc(t("gs_title"))}">🔍</button>`:""}${isIdEmail(u.email)?"":`<button class="out" id="pwBtn" title="${esc(t("pw_change"))}">🔑</button>`}<button class="out" id="out">${t("logout")}</button></header>
- ${versionLine()}<div class="p4links">${nav.filter(([k])=>["centre","insights","revisionWeek"].includes(k)).map(([k,i])=>`<button class="btn l s" data-v="${k}">${i} ${t(k)}</button>`).join("")}</div><div id="testNotice" aria-live="polite"></div><div class="layout"><nav class="side"><div class="who"><b>${esc(userLabel(u))}</b>${isIdEmail(u.email)?"ID "+esc(u.email.split("@")[0].split(".")[0]):esc(u.email)}<br><span class="role">${t(u.role)}</span></div>${nav.map(([k,i])=>`<button data-v="${k}" ${k===view?'aria-current="page"':""}><span>${i}</span>${t(k)}</button>`).join("")}</nav>
+ ${versionLine()}<div class="p4links">${nav.filter(([k])=>["centre","insights","planner15","myPlan15","revisionWeek"].includes(k)).map(([k,i])=>`<button class="btn l s" data-v="${k}">${i} ${t(k)}</button>`).join("")}</div><div id="testNotice" aria-live="polite"></div><div class="layout"><nav class="side"><div class="who"><b>${esc(userLabel(u))}</b>${isIdEmail(u.email)?"ID "+esc(u.email.split("@")[0].split(".")[0]):esc(u.email)}<br><span class="role">${t(u.role)}</span></div>${nav.map(([k,i])=>`<button data-v="${k}" ${k===view?'aria-current="page"':""}><span>${i}</span>${t(k)}</button>`).join("")}</nav>
  <main id="main"><div class="empty">…</div></main></div>
  <nav class="tabs">${(([pri,rest])=>pri.map(([k,i])=>`<button data-v="${k}" ${k===view?'aria-current="page"':""}><span class="ic">${i}</span>${t(k)}</button>`).join("")+(rest.length?`<button id="moreBtn" ${rest.some(n=>n[0]===view)?'aria-current="page"':""}><span class="ic">${(rest.find(n=>n[0]===view)||[])[1]||"☰"}</span>${rest.some(n=>n[0]===view)?t(view):t("more")}</button>`:""))(splitNav(nav))}</nav>`;
  testNotice(u); document.getElementById("moreBtn")?.addEventListener("click",()=>{const o=document.querySelector(".msheet");if(o)o.remove();else moreSheet()});
@@ -1071,8 +1076,126 @@ function quota12(plans,date,k){
 }
 function number12(v){return String(Math.round(v*1000)/1000)}
 function qty12(v,unit){return number12(v)+" "+(units12()[unit]||"")}
-function summary12(plans,date){
- return Object.entries(labels12()).map(([k,label])=>{const a=quota12(plans,date,k);return a?.amount?`<div class="q12"><span>${label}</span><b>${esc(qty12(a.amount,a.unit))}${a.passage?`<br><bdi>${esc(a.passage)}</bdi>`:""}</b></div>`:""}).join("")
+function summary12(plans,date,assigned){
+ return Object.entries(labels12()).map(([k,label])=>{const a=quota12(plans,date,k);return a?.amount?`<div class="q12"><span>${label}</span><b>${esc(qty12(a.amount,a.unit))}${a.passage&&!readRange15(assigned?.[k],k)?`<br><bdi>${esc(a.passage)}</bdi>`:""}</b></div>`:""}).join("")
+}
+function readRange15(value,k){
+ const s=String(value||"").trim();
+ if(k==="q"){
+  const m=s.match(/^Q(\d+)-(\d+)$/);
+  return m&&QAIDAH[m[1]-1]&&QAIDAH[m[2]-1]&&+m[2]>=+m[1]?{st:+m[1],end15:+m[2]}:null
+ }
+ const m=s.match(/^(\d+):(\d+)\s*[-–→]\s*(?:(\d+):)?(\d+)$/);
+ if(!m)return null;
+ const p={s1:+m[1],a1:+m[2],s2:+(m[3]||m[1]),a2:+m[4]};
+ return p.s2&&p.a2&&pass9(p).length?p:null
+}
+function passage15(k,p){
+ if(k!=="q")return rngTxt(p);
+ const step=n=>n+". "+tx3(QAIDAH[n-1]);
+ return QAIDAH[p?.st-1]?step(p.st)+(p.end15>p.st&&QAIDAH[p.end15-1]?" – "+step(p.end15):""):""
+}
+function visible15(plan,k){
+ const p=readRange15(plan?.[k],k);
+ return p?[passage15(k,p),plan[k+"Note15"]].filter(Boolean).join(" · "):plan?.[k]||""
+}
+function qaOptions15(n){
+ return '<option value="">—</option>'+QAIDAH.map((x,i)=>`<option value="${i+1}" ${+n===i+1?"selected":""}>${i+1}. ${esc(tx3(x))}</option>`).join("")
+}
+function rangeEditor15(values,k,label){
+ const tr=learnerText,p=readRange15(values[k],k),note=p?values[k+"Note15"]:values[k];
+ if(k==="note")return `<label>${label}<textarea name="note" maxlength="900">${esc(values.note||"")}</textarea></label>`;
+ return `<details class="assign15" ${p||note?"open":""}><summary>${esc(label)}</summary>
+ ${[1,2].map(i=>`<div><label>${t(i===1?"lx_from":"lx_to")}<select name="${k}s${i}">${k==="q"?qaOptions15(p?.[i===1?"st":"end15"]):surOpts(p?.["s"+i])}</select></label>
+ ${k==="q"?"":`<label>${t("lx_ayah")}<input type="number" min="1" name="${k}a${i}" value="${p?.["a"+i]||""}"></label>`}</div>`).join("")}
+ <label>${tr("Instructions","Consignes","التعليمات")}<textarea name="${k}" rows="1" maxlength="900">${esc(note||"")}</textarea></label></details>`
+}
+function collect15(form){
+ const plan={},v=name=>form.elements[name].value.trim();
+ for(const [k,label] of planFields9()){
+  plan[k]=v(k);if(k==="note")continue;
+  const a=v(k+"s1"),b=v(k+"s2"),i=k==="q"?"":v(k+"a1"),j=k==="q"?"":v(k+"a2");
+  plan[k+"Note15"]="";
+  if(!(a||b||i||j))continue;
+  const range=k==="q"?"Q"+a+"-"+b:a+":"+i+"–"+b+":"+j;
+  if(!readRange15(range,k)){
+   form.elements[k+"s1"].closest("details").open=true;
+   throw Error(label+" · "+learnerText("Check From and To.","Vérifiez le début et la fin.","تحقق من البداية والنهاية."))
+  }
+  plan[k+"Note15"]=plan[k];plan[k]=range
+ }
+ return plan
+}
+async function assign15(sid){
+ const u=auth.user(),s=LS.stu[sid],tr=learnerText;
+ if(!s||!edit9(u,s)||!await lsFlush())return;
+ const m=mkModal(`<form><h2>${esc(stuLabel(s))} · ${tr("Upcoming lesson","Prochaine leçon","الدرس القادم")}</h2><label>${t("date")}<input type="date" required name="due" value="${LS.date}"></label><p role="alert"></p><div class="row"><button class="btn p">${t("open")}</button><button type="button" class="btn l" data-x>${t("cancel")}</button></div></form>`);
+ const f=m.querySelector("form");
+ f.onsubmit=async e=>{
+  e.preventDefault();const date=f.elements.due.value;
+  try{
+   api.clearCache?.();
+   const rows=await api.list("trackers",can(u,"tracker")?["studentId","==",s.id]:["teacherUids","array-contains",u.uid]);
+   const saved=rows.find(d=>d.studentId===sid&&d.curId==="plan9"&&d.date===date);
+   if(!m.isConnected||auth.user()?.uid!==u.uid)return;
+   m.remove();editor9(u,s,{date,saved,values:saved?.plan||{}})
+  }catch(err){f.querySelector('[role="alert"]').textContent=err.message}
+ }
+}
+function rate15(r,taj=false){
+ return taj&&r==="nr"?t("poor15"):RATES.some(([key])=>key===r)?t("lx_r_"+r):""
+}
+function ratings15(id,k,p){
+ const tr=learnerText;
+ return `<div class="ratings15"><label>${tr("Memorisation","Mémorisation","الحفظ")}<select data-lf="${id}|${k}|r">${rateOpts(p.r)}</select></label>
+ <label>${tr("Tajweed","Tajwid","التجويد")}<select data-lf="${id}|${k}|tj">${rateOpts(p.tj,true)}</select></label></div>
+ <label>${tr("Comment for student","Commentaire pour l’élève","ملاحظة للطالب")}<textarea rows="1" dir="auto" maxlength="700" data-lf="${id}|${k}|comment15">${esc(p.comment15||"")}</textarea></label>`
+}
+function review15(rows,home=false){
+ const tr=learnerText,labels=labels12(),seen=new Set(),practice=[],strong=[],other=[];
+ for(const d of rows.filter(x=>x.date&&x.date<=isoDate()&&!["A","E"].includes(x.att)&&!x.conflict).sort((a,b)=>b.date.localeCompare(a.date))){
+  for(const [k,label] of Object.entries(labels)){
+   const p=d[k];if(!p||p.suggested13)continue;
+   const passage=passage15(k,p),status=[];
+   let weak=false,high=false;
+   for(const field of ["r","tj"]){
+    const val=p[field],rate=rate15(val,field==="tj");if(!rate)continue;
+    const key=[k==="til"||k==="q"?k:"hifz",passage||k+d.date,field].join("|");
+    if(seen.has(key))continue;seen.add(key);
+    if(["wk","nr"].includes(val))weak=true;
+    if(field==="r"&&["ex","vg"].includes(val))high=true;
+    status.push((field==="r"?tr("Memorisation","Mémorisation","الحفظ"):tr("Tajweed","Tajwid","التجويد"))+" · "+rate)
+   }
+   if(!status.length)continue;
+   const html=`<article><b>${esc(label)}${passage?" · "+esc(passage):""}</b> <small>${esc(d.date)}</small><div>${esc(status.join(" / "))}</div>${p.comment15?`<p dir="auto">${esc(p.comment15)}</p>`:""}</article>`;
+   (weak?practice:high?strong:other).push(html)
+  }
+ }
+ const repeat=tr("What to repeat","À retravailler","ما يحتاج إلى إعادة");
+ if(home)return practice.length?`<section class="card review15"><h3>${repeat} · ${practice.length}</h3>${practice.slice(0,3).join("")}${practice.length>3?`<details><summary>+ ${practice.length-3}</summary>${practice.slice(3).join("")}</details>`:""}</section>`:"";
+ const group=(arr,title)=>arr.length?`<details ${arr===practice?"open":""}><summary>${title} · ${arr.length}</summary>${arr.join("")}</details>`:"";
+ return practice.length+strong.length+other.length?`<section class="review15"><h3>${tr("Latest ratings by passage","Dernières évaluations par passage","آخر تقييم لكل مقطع")}</h3>${group(practice,repeat)}${group(strong,tr("Strong memorisation","Mémorisation solide","حفظ متقن"))}${group(other,tr("Other ratings","Autres évaluations","تقييمات أخرى"))}</section>`:""
+}
+async function result15(u,s,people,family,all,mail){
+ const tr=learnerText,filter=family?mail:all?["sid","==",s.id]:["teacherUid","==",u.uid];
+ const read=async col=>(await api.list(col,filter)).filter(x=>x.sid===s.id);
+ const schedule=async()=>{
+  if(family){
+   const raw=await api.list("pub",mail),rows=u.role==="student"?await ownClassCopies(u.email.toLowerCase(),[s],raw):raw;
+   return rows.filter(x=>x.kind==="class"&&x.sid===s.id&&(s.classIds||[]).includes(x.classId)).map(x=>x.data)
+  }
+  return (await lsClasses(u,!can(u,"classes"))).filter(c=>c.studentIds?.includes(s.id))
+ };
+ const results=async()=>{
+  if(u.role==="teacher"&&!tSee(u,"scores"))return t("viewOnly");
+  const [scores,rewards,lessons,S]=await Promise.all([read("scores"),read("rewards"),read("lessons"),mkSettings()]);
+  return monthsBack(12).map(m=>{const r=mkMonthly([s.id],{scores,rewards,lessons},m,S)[s.id];
+   return r.tot==null?"":`<div class="between"><span>${esc(monLabel(m))}</span><b>${pc(r.tot)} · ${esc(mkWord(r.tot))}</b></div>`
+  }).join("")||t("none")
+ };
+ const [grades,times]=await Promise.all([results().catch(()=>acUnavailable()),schedule().then(list=>list.map(c=>`<article><b>${esc(c.name||"")}</b><div>${schedHtml(c)}</div>${slots10(c).filter(x=>x.end).map(x=>`<small>${t(x.day)} <bdi>${esc(x.start)} – ${esc(x.end)}</bdi></small>`).join(" · ")}</article>`).join("")||t("none")).catch(()=>acUnavailable())]);
+ on7("results15",u,root=>root.querySelector("select").onchange=e=>{revChoice={uid:u.uid,id:e.target.value};render()});
+ return head(t("revisionWeek"))+`<section id="results15"><label>${t("student")}<select>${people.map(x=>`<option value="${esc(x.id)}" ${x.id===s.id?"selected":""}>${esc(stuLabel(x))}</option>`).join("")}</select></label><div class="grid"><section class="card review15"><h3>${t("pg_result")} · ${tr("Monthly","Par mois","شهري")}</h3>${grades}</section><section class="card review15"><h3>${tr("Class schedule","Emploi du temps","جدول الحلقات")}</h3>${times}</section></div></section>`
 }
 function week14(date){
  const first=addDay(date,-DAYS.indexOf(dayKey(date)));
@@ -1089,22 +1212,24 @@ function due14(sid,plans,rows,notes,date,staff=false){
    totals.push(`<div class="dueRow14"><strong>${esc(label)}</strong><span>${number12(done)} / ${esc(qty12(goal,unit))}</span><progress max="${goal}" value="${Math.min(goal,done)}"></progress><small>${left<.0005?"✓ "+tr("Met","Atteint","مكتمل"):number12(left)+" "+tr("left","à faire","متبقي")}</small></div>`)
   }
   report.cells.forEach(({date:d,g,state},i)=>{
-   const note=notes[d]?.[k];
+   const note=visible15(notes[d],k);
    if(!note&&!g?.amount)return;
    const action=staff&&d===date&&date<=isoDate()&&state!=="met"?`<button type="button" class="btn l s" data-lx="cont|${esc(sid)}|${k}">${t("lx_cont")}</button>`:"";
-   daily[i].push(`<div class="between"><div><b>${state==="met"?"✓ ":""}${esc(label)}</b> ${g?.amount?esc(qty12(g.amount,g.unit)):""}${g?.passage?`<br><bdi>${esc(g.passage)}</bdi>`:""}${note?`<br><bdi>${esc(note)}</bdi>`:""}</div>${action}</div>`)
+   daily[i].push(`<div class="between"><div><b>${state==="met"?"✓ ":""}${esc(label)}</b> ${g?.amount?esc(qty12(g.amount,g.unit)):""}${g?.passage&&!readRange15(notes[d]?.[k],k)?`<br><bdi>${esc(g.passage)}</bdi>`:""}${note?`<br><bdi>${esc(note)}</bdi>`:""}</div>${action}</div>`)
   })
  }
- if(!daily.some(a=>a.length))return staff?`<details class="due14"><summary>${tr("Lessons to come","Leçons à venir","الدروس القادمة")}</summary><p>${tr("Set practice targets in Student Profiles to see this week’s lessons.","Définissez les objectifs dans le profil de l’élève.","حدد أهداف التدريب في ملف الطالب لعرض دروس الأسبوع.")}</p></details>`:"";
+ days.forEach((d,i)=>{if(notes[d]?.note)daily[i].push(`<p dir="auto">${esc(notes[d].note)}</p>`)});
+ if(!daily.some(a=>a.length))return staff?`<details class="due14"><summary>${tr("Lessons to come","Leçons à venir","الدروس القادمة")}</summary><p>${tr("Set practice targets in Planner to see this week’s lessons.","Définissez les objectifs dans le planificateur.","حدد أهداف التدريب في المخطط لعرض دروس الأسبوع.")}</p></details>`:"";
  const detail=i=>daily[i].length?`<div class="day14"><strong>${t(dayKey(days[i]))} · ${days[i]}</strong>${daily[i].join("")}</div>`:"";
  const title=staff?tr("Lessons to come","Leçons à venir","الدروس القادمة"):tr("Due this week","À faire cette semaine","المطلوب هذا الأسبوع");
- const body=`${staff?`<small>${tr("This class","Cette classe","هذه الحلقة")} · </small>`:""}<small dir="ltr">${days[0]} – ${days[6]}</small>${totals.join("")}${detail(days.indexOf(date))}<details><summary>${tr("Other days","Autres jours","بقية الأيام")}</summary>${days.map((d,i)=>d===date?"":detail(i)).join("")}</details>`;
+ const body=`${staff?`<small>${tr("This class","Cette classe","هذه الحلقة")} · </small>`:""}<small dir="ltr">${days[0]} – ${days[6]}</small>${totals.join("")}${detail(days.indexOf(date))}<details ${staff?"":"open"}><summary>${tr("Other days","Autres jours","بقية الأيام")}</summary>${days.map((d,i)=>d===date?"":detail(i)).join("")}</details>`;
  return staff?`<details class="due14"><summary>${title}</summary>${body}</details>`:`<section class="card due14"><div class="between"><h3>${title}</h3><button class="btn l s" data-v="progress">${t("progress")}</button></div>${body}</section>`
 }
 function lessonDue14(sid){
  const rows=LS.hist.filter(d=>d.date!==LS.date);
  rows.push({...LS.recs[sid],date:LS.date,sid});
- return due14(sid,LS.targets12?.[sid]||[],rows,LS.week14?.[sid]||{},LS.date,true)
+ const text=due14(sid,LS.targets12?.[sid]||[],rows,LS.week14?.[sid]||{},LS.date,true);
+ return tSee(auth.user(),"tracker")&&edit9(auth.user(),LS.stu[sid])?text.replace("</summary>",`</summary><button type="button" class="btn p s" data-lx="assign15|${esc(sid)}">＋ ${learnerText("Set From / To","Définir le passage","تحديد البداية والنهاية")}</button>`):text
 }
 function refreshDue14(card,sid){
  const old=card.querySelector(".due14");if(!old)return;
@@ -1113,7 +1238,7 @@ function refreshDue14(card,sid){
  const fresh=card.querySelector(".due14");if(fresh){fresh.open=open;fresh.querySelector("details").open=!!sub}
 }
 function calc14(p,k,unit){
- if(k==="q")return p?.st&&QAIDAH[p.st-1]?{amount:1,unit:"step"}:null;
+ if(k==="q")return p?.st&&QAIDAH[p.st-1]&&(!p.end15||+p.end15>=+p.st)?{amount:p.end15&&QAIDAH[p.end15-1]&&p.end15>=p.st?p.end15-p.st+1:1,unit:"step"}:null;
  return revisionCredit13({v:p},"v",unit)
 }
 function auto14(r,k,part){
@@ -1127,19 +1252,20 @@ function auto14(r,k,part){
 function prepare14(sid,k,g,last,note){
  const p={},u=g?.unit||(k==="q"?"step":"ayah"),a=g?.amount;
  let credit=a?{amount:a,unit:u,auto14:true}:null;
+ const qa=k==="q"&&readRange15(note,k);if(qa)return {p:qa,credit:u==="step"?{amount:qa.end15-qa.st+1,unit:u,auto14:true}:credit};
  const match=String(note||"").trim().match(/^(\d+):(\d+)\s*[-–→]\s*(?:(\d+):)?(\d+)$/);
  if(match&&k!=="q"){
   Object.assign(p,{s1:+match[1],a1:+match[2],s2:+(match[3]||match[1]),a2:+match[4]});
   if(!pass9(p).length)return null;
-  credit=null
+  if(["ayah","surah"].includes(u))credit=null
  }else if(!note&&a&&Number.isInteger(g.begin)&&Number.isInteger(a)&&["ayah","surah","step"].includes(u)){
   const first=point13(k,u,g.dir,g.begin),end=point13(k,u,g.dir,g.begin+a-1);
   if(!first||!end)return null;
-  if(k==="q"){if(a===1&&QAIDAH[first[0]-1])p.st=first[0]}
+  if(k==="q"){if(QAIDAH[first[0]-1]&&QAIDAH[end[0]-1]){p.st=first[0];p.end15=end[0]}}
   else Object.assign(p,{s1:first[0],a1:first[1]||1,s2:end[0],a2:end[1]||SURAH_AY[end[0]-1]})
  }else if(!note&&!Number.isFinite(g?.begin)){
   if(k==="q"){
-   const next=+(last?.st||0)+1;if(u==="step"&&(!a||a===1)&&QAIDAH[next-1])p.st=next
+   const next=+(last?.end15||last?.st||0)+1;if(u==="step"&&(!a||a===1)&&QAIDAH[next-1])p.st=next
   }else if(last&&(!a||u==="ayah")){
    const next=continue9(last);
    if(next){Object.assign(p,next);if(a){
@@ -1166,11 +1292,11 @@ async function draft14(b,sid,k,sug){
  }
  if(!next){toast(t("lx_noEarlier"));return}
  const r={[k]:{...old[k],s1:"",s2:"",a1:"",a2:"",...next.p},credit12:{}};
- if(k==="q")r.q={...old.q,st:next.p.st||""};
+ if(k==="q")r.q={...old.q,end15:next.p.end15||"",st:next.p.st||""};
  delete r[k].suggested13;
  if(next.credit)r.credit12[k]=next.credit;
  const part=k==="q"?lsQa(sid,r.q,r):lsPart(sid,k,r[k],r);
- const m=mkModal(`<form class="draft14"><h2>${esc(stuLabel(LS.stu[sid]))} · ${labels12()[k]}</h2><p>${date} · ${tr("Review before recording","Vérifier avant de valider","راجع قبل التسجيل")}</p>${note?`<p><bdi>${esc(note)}</bdi></p>`:""}${part.replaceAll("data-lf=","data-draft14=")}<div class="row" style="margin-top:12px"><button type="submit" class="btn p">${tr("Confirm completed","Confirmer le travail","تأكيد الإنجاز")}</button><button type="button" data-x class="btn l">${t("cancel")}</button></div></form>`);
+ const m=mkModal(`<form class="draft14"><h2>${esc(stuLabel(LS.stu[sid]))} · ${labels12()[k]}</h2><p>${date} · ${tr("Review before recording","Vérifier avant de valider","راجع قبل التسجيل")}</p>${note?`<p><bdi>${esc(visible15(LS.day9?.[sid],k))}</bdi></p>`:""}${part.replaceAll("data-lf=","data-draft14=")}<div class="row" style="margin-top:12px"><button type="submit" class="btn p">${tr("Confirm completed","Confirmer le travail","تأكيد الإنجاز")}</button><button type="button" data-x class="btn l">${t("cancel")}</button></div></form>`);
  const form=m.querySelector("form"),box=form.querySelector(".done12"),amount=box.querySelector("input");
  form.querySelector("[data-lx]")?.remove();
  amount.required=true;
@@ -1183,12 +1309,12 @@ async function draft14(b,sid,k,sug){
    if(f==="unit12")auto14(r,k,form);
    return
   }
-  p[f]=el.value&&["s1","s2","a1","a2","st"].includes(f)?+el.value:el.value;
+  p[f]=el.value&&["s1","s2","a1","a2","st","end15"].includes(f)?+el.value:el.value;
   if(f==="s1"){
    p.s2=p.s1;p.a1=p.a1||1;
    for(const key of ["s2","a1"])form.querySelector('[data-draft14$="|'+key+'"]').value=p[key]
   }
-  if(["s1","s2","a1","a2","st"].includes(f)){
+  if(["s1","s2","a1","a2","st","end15"].includes(f)){
    const cnt=form.querySelector("[data-lcnt]");
    if(cnt)cnt.textContent=calc14(p,k,"ayah")?.amount?qty12(calc14(p,k,"ayah").amount,"ayah"):"";
    auto14(r,k,form)
@@ -1201,7 +1327,7 @@ async function draft14(b,sid,k,sug){
   e.preventDefault();
   if(!card.isConnected||LS.cid!==cid||LS.date!==date||auth.user()?.uid!==uid){m.remove();return}
   const p=r[k],a=r.credit12[k],target=lsRec(sid);
-  if(!a?.amount||a.amount<=0||((p.s1||p.a1||p.s2||p.a2)&&(!p.a2||!pass9(p).length))){toast(tr("Check the passage and completed amount.","Vérifiez le passage et la quantité.","تحقق من المقطع والكمية المنجزة."));return}
+  if((p.end15&&(!p.st||+p.end15<+p.st))||!a?.amount||a.amount<=0||((p.s1||p.a1||p.s2||p.a2)&&(!p.a2||!pass9(p).length))){toast(tr("Check the passage and completed amount.","Vérifiez le passage et la quantité.","تحقق من المقطع والكمية المنجزة."));return}
   if((target[k]?.s1||target[k]?.st||target.credit12?.[k]?.amount!=null)&&!confirm(tr("Replace this entry?","Remplacer cette saisie ?","استبدال هذا السجل؟")))return;
   target[k]=p;(target.credit12??={})[k]=a;if(!target.att)target.att="P";
   m.remove();lsMark(sid);card.outerHTML=lsCard(sid)
@@ -1211,7 +1337,7 @@ function daily12(sid,k,r){
  const tr=learnerText,goal=quota12(LS.targets12?.[sid]||[],LS.date,k),value=r.credit12?.[k];
  const label=["v","w"].includes(k)?tr("Revision completed","Révision effectuée","المراجعة المنجزة"):tr("Completed","Terminé","المنجز");
  const unit=value?.unit||goal?.unit||(k==="q"?"step":"ayah");
- return `<div class="done12">${goal?`<small>${tr("Daily target","Objectif du jour","هدف اليوم")} · ${esc(qty12(goal.amount,goal.unit))}${goal.passage?`<br><bdi>${esc(goal.passage)}</bdi>`:""}</small>`:""}<small>${tr("Check the completed amount. Edit it or enter 0 for no credit.","Vérifiez la quantité. Modifiez-la ou entrez 0 pour ne rien compter.","راجع المنجز وعدّله أو أدخل صفرًا لعدم الاحتساب.")}</small><div><label>${label}<input type="number" inputmode="decimal" placeholder="—" min="0" max="99999" step="0.001" data-lf="${esc(sid)}|${k}|amount12" value="${esc(value?.amount??"")}"></label><label>${tr("Unit","Unité","الوحدة")}<select data-lf="${esc(sid)}|${k}|unit12">${unitSelect12(k,unit)}</select></label></div></div>`
+ return `<div class="done12">${goal?`<small>${tr("Daily target","Objectif du jour","هدف اليوم")} · ${esc(qty12(goal.amount,goal.unit))}${goal.passage&&!readRange15(LS.day9?.[sid]?.[k],k)?`<br><bdi>${esc(goal.passage)}</bdi>`:""}</small>`:""}<small>${tr("Check the completed amount. Edit it or enter 0 for no credit.","Vérifiez la quantité. Modifiez-la ou entrez 0 pour ne rien compter.","راجع المنجز وعدّله أو أدخل صفرًا لعدم الاحتساب.")}</small><div><label>${label}<input type="number" inputmode="decimal" placeholder="—" min="0" max="99999" step="0.001" data-lf="${esc(sid)}|${k}|amount12" value="${esc(value?.amount??"")}"></label><label>${tr("Unit","Unité","الوحدة")}<select data-lf="${esc(sid)}|${k}|unit12">${unitSelect12(k,unit)}</select></label></div></div>`
 }
 function revisionCredit13(d,k,unit){
  const p=d[k];
@@ -1267,7 +1393,8 @@ async function progressTargets12(u,people,L,month,P){
  try{
  if(!family)L=await api.list("lessons",can(u,"students")?[["date",">=",dates[0]],["date","<=",dates.at(-1)]]:["teacherUid","==",u.uid]);
  const rows=await api.list("trackers",family?["parentEmails","array-contains",u.email.toLowerCase()]:can(u,"tracker")?["curId","==","target12"]:["teacherUids","array-contains",u.uid]);
- for(const s of people)P[s.id].heat12=heat12(targets12(rows,s.id),L.filter(x=>x.sid===s.id),dates)
+ for(const s of people){const own=L.filter(x=>x.sid===s.id),plans=targets12(rows,s.id);
+ P[s.id].heat12=heat12(plans,own,dates)+review15(own.filter(x=>x.date?.startsWith(month)))+(family?`<button class="btn l s" data-v="myPlan15" data-profile9="${esc(s.id)}">${t("myPlan15")} ↗</button>`:"")}
  }catch{for(const s of people)P[s.id].heat12=`<small>${acUnavailable()}</small>`}
 }
 function editor12(u,s,plans,start,preset){
@@ -1343,7 +1470,7 @@ async function tilView12(u,s){
  return `<section class="card"><div class="between"><h2>${esc(stuLabel(s))} · ${labels12().til}</h2>${profile9(s)}</div>${grid9(rows,"til")}${rows.map(d=>`<article class="revLine"><b>${esc(d.date)} · ${esc(rngTxt(d.til))}</b><span>${esc(qty12(d.credit12.til.amount,d.credit12.til.unit))} · ${esc(d.c||"")}</span></article>`).join("")||`<p>${t("none")}</p>`}</section>`
 }
 function long9(){return learnerText("Long-term revision","Révision ancienne","المراجعة البعيدة")}
-function profile9(s){return navFor(auth.user()).some(x=>x[0]==="revisionWeek")?`<button class="btn l s" data-v="revisionWeek" data-profile9="${esc(s.id)}">${t("revisionWeek")} ↗</button>`:""}
+function profile9(s){const k=plannerKey15(auth.user());return navFor(auth.user()).some(x=>x[0]===k)?`<button class="btn l s" data-v="${k}" data-profile9="${esc(s.id)}">${t(k)} ↗</button>`:""}
 function pass9(p){
  const a=+p?.s1,b=+(p?.s2||a),i=+p?.a1,j=+(p?.a2||(a===b?i:0));
  if(![a,b,i,j].every(Number.isInteger)||!SURAH_AY[a-1]||!SURAH_AY[b-1]||i<1||j<1||i>SURAH_AY[a-1]||j>SURAH_AY[b-1]||a===b&&j<i)return [];
@@ -1357,11 +1484,11 @@ function continue9(p){
  return SURAH_AY[s-1]?{s1:s,s2:s,a1:i,a2:""}:null
 }
 function record9(d){
- return ["v","w","til"].map(k=>d[k]?.s1?`<div><strong>${labels12()[k]}</strong> · ${esc(rngTxt(d[k]))}${d[k].r?" · "+esc(t("lx_r_"+d[k].r)):""}</div>`:"").join("")
+ return Object.entries(labels12()).map(([k,label])=>{const p=d[k];if(!p||p.suggested13)return "";const line=[passage15(k,p),rate15(p.r),p.tj?learnerText("Tajweed","Tajwid","التجويد")+" · "+rate15(p.tj,true):"",p.comment15].filter(Boolean);return line.length?`<div><strong>${esc(label)}</strong> · <bdi>${esc(line.join(" · "))}</bdi></div>`:""}).join("")
 }
 function progress9(L){
- const list=L.filter(d=>!["A","E"].includes(d.att)&&(d.til?.s1||d.v?.s1||d.w?.s1||d.c)).sort((a,b)=>b.date.localeCompare(a.date));
- return list.length?`<section class="p9"><h3>${t("lx_rev")} · ${long9()}</h3>${list.map(d=>`<article><small>${esc(d.date)} · ${esc(d.className||"")}</small>${record9(d)}${d.c?`<p dir="auto">💬 ${esc(d.c)}</p>`:""}</article>`).join("")}</section>`:""
+ const list=L.filter(d=>d.date&&d.date<=isoDate()&&!["A","E"].includes(d.att)&&(record9(d)||d.c)).sort((a,b)=>b.date.localeCompare(a.date));
+ return list.length?`<section class="p9"><h3>${learnerText("Lesson history & comments","Historique et commentaires","سجل الدروس والملاحظات")}</h3>${list.map(d=>`<article><small>${esc(d.date)} · ${esc(d.className||"")}</small>${record9(d)}${d.c?`<p dir="auto">💬 ${esc(d.c)}</p>`:""}</article>`).join("")}</section>`:""
 }
 function grid9(rows,k){
  const sets=SURAH_AY.map(()=>new Set()),last={};
@@ -1396,7 +1523,7 @@ function old9(L,track,today){
 }
 function planFields9(){return [["n",t("lx_sabaq")],["v",t("lx_rev")],["w",long9()],["til",labels12().til],["q",t("lx_qa")],["note",t("lx_cmt")]]}
 function planText9(p){
- return planFields9().map(([k,label])=>p?.[k]?`<p><small>${label}</small><br><bdi>${esc(p[k])}</bdi></p>`:"").join("")
+ return planFields9().map(([k,label])=>p?.[k]?`<p><small>${label}</small><br><bdi>${esc(visible15(p,k))}</bdi></p>`:"").join("")
 }
 function schedule9(L,tracks,sid,start){
  const own=L.filter(d=>d.sid===sid&&d.date<=isoDate()),track=tracks.find(d=>d.studentId===sid&&d.curId==="quran"),auto=revisionWeek(own,track,start),old=old9(own,track,start<isoDate()?start:isoDate());
@@ -1408,10 +1535,10 @@ function schedule9(L,tracks,sid,start){
 }
 function editor9(u,s,row){
  const tr=learnerText,{date,values,saved}=row;
- const m=mkModal(`<form><h2>${esc(stuLabel(s))} · ${date}</h2><p>${tr("Visible to the student and linked guardians.","Visible par l’élève et les responsables liés.","يظهر للطالب وأولياء أموره.")}</p><small>${tr("For automatic passage entry, use Surah:Ayah, e.g. 2:1–2:10.","Pour la saisie automatique, utilisez sourate:verset, ex. 2:1–2:10.","للإدخال التلقائي اكتب رقم السورة والآية مثل 2:1–2:10.")}</small>${planFields9().map(([k,label])=>`<label>${label}<textarea rows="2" maxlength="900" name="${k}">${esc(values[k])}</textarea></label>`).join("")}<div role="alert"></div><div class="row"><button type="button" class="btn l" data-x>${t("cancel")}</button>${saved?`<button type="button" class="btn l" id="reset9">${tr("Restore suggestions","Rétablir les suggestions","استعادة المقترحات")}</button>`:""}<button class="btn p">${t("save")}</button></div></form>`);
+ const m=mkModal(`<form><h2>${esc(stuLabel(s))} · ${date}</h2><p>${tr("Visible to the student and linked guardians.","Visible par l’élève et les responsables liés.","يظهر للطالب وأولياء أموره.")}</p>${planFields9().map(([k,label])=>rangeEditor15(saved?.plan||{},k,label)).join("")}<div role="alert"></div><div class="row"><button type="button" class="btn l" data-x>${t("cancel")}</button>${saved?`<button type="button" class="btn l" id="reset9">${tr("Restore suggestions","Rétablir les suggestions","استعادة المقترحات")}</button>`:""}<button class="btn p">${t("save")}</button></div></form>`);
  const form=m.querySelector("form");
  const save=async reset=>{
- const plan=reset?null:Object.fromEntries(planFields9().map(([k])=>[k,form.elements[k].value.trim()]));
+ let plan=null;try{if(!reset)plan=collect15(form)}catch(err){m.querySelector('[role="alert"]').textContent=err.message;return}
  const buttons=form.querySelectorAll("button");buttons.forEach(b=>b.disabled=true);
  try{
  api.clearCache?.();
@@ -1432,11 +1559,12 @@ async function profiles9(u){
  const tr=learnerText,em=u.email.toLowerCase(),family=["parent","student"].includes(u.role),all=can(u,"students")&&can(u,"tracker"),mail=["parentEmails","array-contains",em],mine=["teacherUids","array-contains",u.uid];
  const people=u.role==="student"?await learnerProfiles(em):await api.list("students",family?mail:all?null:mine);
  const sel=revChoice.uid===u.uid?revChoice:{},s=people.find(x=>x.id===sel.id)||people[0];
- if(!s)return head(t("revisionWeek"))+`<p class="empty">${t("none")}</p>`;
+ if(!s)return head(t(view))+`<p class="empty">${t("none")}</p>`;
+ if(view==="revisionWeek")return result15(u,s,people,family,all,mail);
  const start=sel.start||isoDate(),[lessons,tracks]=await Promise.all([api.list("lessons",family?mail:all?["sid","==",s.id]:["teacherUid","==",u.uid]),api.list("trackers",family?mail:all?["studentId","==",s.id]:mine)]);
- const L=lessons.filter(x=>x.sid===s.id),week=schedule9(L,tracks,s.id,start),editable=edit9(u,s);const quantities=targets12(tracks,s.id);
- const paper=buttons=>week.map((r,i)=>`<article class="card p9"><div class="between"><h3>${t(dayKey(r.date))} · ${r.date}</h3>${buttons&&editable?`<button class="btn l s" data-edit9="${i}">${t("edit")}</button>`:""}</div><small class="chip">${r.saved?.plan?tr("Teacher plan","Plan du professeur","خطة المعلم"):tr("Suggested","Suggestion","مقترح")}</small>${summary12(quantities,r.date)}${planText9(r.values)||`<p class="muted">${t("none")}</p>`}</article>`).join("");
- const title=stuLabel(s)+" · "+tr("Lesson & revision planner","Plan des leçons et révisions","خطة الدروس والمراجعة");
+ const L=lessons.filter(x=>x.sid===s.id),week=schedule9(L,tracks,s.id,start),editable=!family&&edit9(u,s);const quantities=targets12(tracks,s.id);
+ const paper=buttons=>week.map((r,i)=>`<article class="card p9"><div class="between"><h3>${t(dayKey(r.date))} · ${r.date}</h3>${buttons&&editable?`<button class="btn l s" data-edit9="${i}">${t("edit")}</button>`:""}</div><small class="chip">${r.saved?.plan?tr("Teacher plan","Plan du professeur","خطة المعلم"):tr("Suggested","Suggestion","مقترح")}</small>${summary12(quantities,r.date,r.saved?.plan)}${planText9(r.values)||`<p class="muted">${t("none")}</p>`}</article>`).join("");
+ const title=stuLabel(s)+" · "+t(plannerKey15(u));
  on7("student9",u,root=>{
  const change=(id,start)=>{revChoice={uid:u.uid,id,start};render()};
  root.querySelector("select").onchange=e=>change(e.target.value,start);
@@ -1449,11 +1577,11 @@ async function profiles9(u){
  }
  });
  const nav=navFor(u).map(x=>x[0]);
- return head(t("revisionWeek"))+`<section id="student9"><div class="card"><div class="between"><h2>${esc(stuLabel(s))}</h2><label>${t("student")}<select>${people.map(x=>`<option value="${esc(x.id)}" ${x.id===s.id?"selected":""}>${esc(stuLabel(x))}</option>`).join("")}</select></label></div><p>${esc(s.programs||"")}</p><div class="row">${nav.includes("tracker")?`<button class="btn l s" data-v="tracker" data-trs="${esc(s.id)}">${t("tracker")}</button><button class="btn l s" data-v="tracker" data-show9 data-trs="${esc(s.id)}">${long9()}</button>`:""}<button class="btn l s" data-act="weekReport" data-id="${esc(s.id)}">${t("wr_short")}</button></div></div>
- <h2>${tr("Lesson & revision planner","Plan des leçons et révisions","خطة الدروس والمراجعة")}</h2>${panel12(quantities,editable,start,L)}
+ return head(t(plannerKey15(u)))+`<section id="student9"><div class="card"><div class="between"><h2>${esc(stuLabel(s))}</h2><label>${t("student")}<select>${people.map(x=>`<option value="${esc(x.id)}" ${x.id===s.id?"selected":""}>${esc(stuLabel(x))}</option>`).join("")}</select></label></div><p>${esc(s.programs||"")}</p><div class="row">${nav.includes("tracker")?`<button class="btn l s" data-v="tracker" data-trs="${esc(s.id)}">${t("tracker")}</button><button class="btn l s" data-v="tracker" data-show9 data-trs="${esc(s.id)}">${long9()}</button>`:""}<button class="btn l s" data-act="weekReport" data-id="${esc(s.id)}">${t("wr_short")}</button></div></div>
+ ${panel12(quantities,editable,start,L)}
  <p class="muted">${tr("Long-term suggestions prioritise older memorisation with no recorded practice in 30 days. Saved plans take priority.","La révision ancienne privilégie les passages sans pratique enregistrée depuis 30 jours. Les plans enregistrés sont prioritaires.","تُعطى الأولوية للمحفوظ الذي لم تُسجّل مراجعته منذ ٣٠ يومًا. تعتمد الخطة المحفوظة أولًا.")}</p>
  <div class="p4bar"><button class="btn l s" data-move9="-7">−7</button><label>${t("date")}<input type="date" value="${start}"></label><button class="btn l s" data-move9="7">+7</button><button class="btn p s" id="print9">PDF</button></div>
- <div class="kids8">${paper(true)}</div>${heat12(quantities,L,week.map(d=>d.date))}${progress9(L.filter(d=>d.date>=start&&d.date<=addDay(start,6)))}</section>`
+ <div class="kids8">${paper(true)}</div></section>`
 }
 function time9(n){return Math.floor(n/60)+" "+learnerText("h","h","س")+(n%60?" "+n%60+" "+learnerText("min","min","د"):"")}
 function mayTime11(u,c){return u.role==="admin"||c.teacherUid===u.uid&&((u.role==="teacher"&&u.tEdit?.includes("time11"))||(u.role==="principal"&&u.editPerms?.includes("time11")))}
@@ -1567,7 +1695,7 @@ async function hours9(u){
 
 
 
-const VIEWS={cal7:calendar7,course7,desk7,own7:desk7,insights:focusView,centre:centreView,revisionWeek:profiles9,hours9,attendanceLog:attendanceView,
+const VIEWS={cal7:calendar7,course7,desk7,own7:desk7,insights:focusView,centre:centreView,revisionWeek:profiles9,planner15:profiles9,myPlan15:profiles9,hours9,attendanceLog:attendanceView,
  // ---- overseer
  async dash(u){const safe=p=>p.catch(()=>[]);const [st,cl,us,fe,no]=await Promise.all([safe(api.list("students")),safe(api.list("classes")),teachers(),can(u,"fees")?safe(api.list("fees")):Promise.resolve([]),safe(api.list("notes"))]);
   const tk=todayKey(),todayD=isoDate();const tm=c=>(slotsOf(c).find(x=>x[0]===tk)||[])[1]||c.time||"";
@@ -1670,9 +1798,10 @@ const VIEWS={cal7:calendar7,course7,desk7,own7:desk7,insights:focusView,centre:c
   const TC={};for(const s0 of st)TC[s0.id]=await parentTrackerCards(s0.id,trs);
   const FM={};for(const s0 of st){try{const f=await famMonthly(u,s0.id,LSN);const cur=f.per.find(x=>x.r.tot!=null||x.r.pts);if(cur)FM[s0.id]=cur}catch(e){}}
   const isStu=u.role==="student";watchLearning(u,em,initial);const hub=await familyHub8(u,st,cl,LSN,fe,failed);
-  return warn+head(`${t("welcome")}, ${esc(userLabel(u).split(" ")[0])}`,isStu?t("myLearning"):t("children"))+hub+(st.map(s=>{const myc=cl.filter(p=>p.kind==="class"&&p.sid===s.id).map(p=>({id:p.classId,...p.data}));const recs=LSN.filter(x=>x.sid===s.id&&attCounted(x.att)).map(x=>x.att);const rate=recs.length?Math.round(100*recs.filter(attended).length/recs.length):null;
-   return `<div class="sec" id="kid8${st.indexOf(s)}" style="scroll-margin-top:95px"><h2>🧒 ${esc(stuLabel(s))} <span class="muted" style="font-size:14px;font-weight:400">· ${esc(s.programs||"")}</span></h2>${profile9(s)}<div class="grid">
+  return warn+head(`${t("welcome")}, ${esc(userLabel(u).split(" ")[0])}`,isStu?t("myLearning"):t("children"))+(isStu?"":hub)+(st.map(s=>{const myc=cl.filter(p=>p.kind==="class"&&p.sid===s.id).map(p=>({id:p.classId,...p.data}));const recs=LSN.filter(x=>x.sid===s.id&&attCounted(x.att)).map(x=>x.att);const rate=recs.length?Math.round(100*recs.filter(attended).length/recs.length):null;
+   return `<div class="sec" id="kid8${st.indexOf(s)}" style="scroll-margin-top:95px"><h2>🧒 ${esc(stuLabel(s))} <span class="muted" style="font-size:14px;font-weight:400">· ${esc(s.programs||"")}</span></h2><div class="grid">
    ${failed.has("trackers")||failed.has("lessons")?"":due14(s.id,targets12(trs,s.id),LSN,Object.fromEntries(trs.filter(d=>d.studentId===s.id&&d.curId==="plan9"&&d.plan).map(d=>[d.date,d.plan])),isoDate())}
+   ${review15(LSN.filter(d=>d.sid===s.id),true)}</div><div class="row">${profile9(s)}</div><div class="grid">${isStu&&s===st[0]?hub:""}
    ${famLights(LSN.filter(x=>x.sid===s.id),FM[s.id])}
    ${nextCard(myc,LSN.filter(x=>x.sid===s.id))}
    ${myc.map(c=>classCard(c)).join("")}
@@ -1828,18 +1957,18 @@ function summary(cur,items){items=items||{};
  const n=cur.items.length,d=cur.items.filter(x=>items[x.k]==="done").length,p=cur.items.filter(x=>items[x.k]==="inprogress").length;return {pct:n?Math.round(100*d/n):0,line:`${d}/${n} ${t("done")}${p?` · ${p} ${t("inprogress")}`:""}`}}
 const bar=p=>`<div style="height:10px;background:var(--bg2);border-radius:99px;overflow:hidden;margin:6px 0"><i style="display:block;height:100%;width:${p}%;background:var(--ok);border-radius:99px"></i></div>`;
 let TR={sid:null,cid:"quran",items:{},grades:{},gm:false,student:null,edit:false,juz:"amma",timer:null};
-const GR_C={ex:"g-ex",vg:"g-vg",gd:"g-gd",nr:"g-nr"};
+const GR_C={ex:"g-ex",vg:"g-vg",gd:"g-gd",wk:"g-nr",nr:"g-nr"};
 const grTag=x=>x&&x.g?`<i class="gtag ${GR_C[x.g]||""}" title="${esc(x.d||"")}">${esc(t("gr_"+x.g))}</i>`:"";
-function grSummary(G,cur){const c={ex:0,vg:0,gd:0,nr:0};Object.values(G||{}).forEach(x=>{if(x&&c[x.g]!=null)c[x.g]++});if(!Object.values(c).some(Boolean))return "";
- const weak=cur.type==="quran"?Object.entries(G).filter(([k,x])=>x.g==="nr").map(([k])=>sNm(+k)):[];
- return `<div class="row" style="gap:6px;margin:6px 0">${["ex","vg","gd","nr"].filter(k=>c[k]).map(k=>`<span class="gtag ${GR_C[k]}">${esc(t("gr_"+k))}: ${c[k]}</span>`).join("")}</div>${weak.length?`<div class="muted" style="font-size:13px">🔁 ${t("gr_weak")}: ${esc(weak.slice(0,8).join("، "))}${weak.length>8?" …":""}</div>`:""}`}
+function grSummary(G,cur){const c={ex:0,vg:0,gd:0,wk:0,nr:0};Object.values(G||{}).forEach(x=>{if(x&&c[x.g]!=null)c[x.g]++});if(!Object.values(c).some(Boolean))return "";
+ const weak=cur.type==="quran"?Object.entries(G).filter(([k,x])=>["wk","nr"].includes(x.g)).map(([k])=>sNm(+k)):[];
+ return `<div class="row" style="gap:6px;margin:6px 0">${["ex","vg","gd","wk","nr"].filter(k=>c[k]).map(k=>`<span class="gtag ${GR_C[k]}">${esc(t("gr_"+k))}: ${c[k]}</span>`).join("")}</div>${weak.length?`<div class="muted" style="font-size:13px">🔁 ${t("gr_weak")}: ${esc(weak.slice(0,8).join("، "))}${weak.length>8?" …":""}</div>`:""}`}
 let revisionJump=null;
 function revisionHistory(rows,sid,today){
  const past=rows.filter(d=>d.sid===sid&&d.date&&d.date<=today&&!["A","E"].includes(d.att)).sort((a,b)=>b.date.localeCompare(a.date));
  const history=past.filter(d=>d.v?.s1&&SURAH_AY[+d.v.s1-1]&&+d.v.a1>=1&&+d.v.a1<=SURAH_AY[+d.v.s1-1]);
  const latest=new Map();
  for(const d of history)if(d.v.r&&!latest.has(rngTxt(d.v)))latest.set(rngTxt(d.v),d.v.r);
- return {past,history,days:new Set(history.filter(d=>d.date.startsWith(today.slice(0,7))).map(d=>d.date)).size,repeat:[...latest].filter(([,r])=>r==="nr").map(([label])=>label)}
+ return {past,history,days:new Set(history.filter(d=>d.date.startsWith(today.slice(0,7))).map(d=>d.date)).size,repeat:[...latest].filter(([,r])=>["wk","nr"].includes(r)).map(([label])=>label)}
 }
 async function trackerRevision(u,s){
  const tr=learnerText,today=isoDate(),family=["student","parent"].includes(u.role),canRecord=hasQ(s)&&!family&&tEdit(u,"lessons")&&navFor(u).some(([k])=>k==="lessonReg");
@@ -1862,12 +1991,12 @@ async function trackerRevision(u,s){
    if(auth.user()?.uid!==u.uid||!box.isConnected)return;
    revisionJump={uid:u.uid,sid:s.id,cid,date:date.value};LS.cid=cid;LS.date=date.value;api.clearCache?.();view="lessonReg";render()
   };
-  const link=box.querySelector("[data-v=revisionWeek]");if(link)link.onclick=()=>{revChoice={uid:u.uid,id:s.id}}
+  const link=box.querySelector("[data-profile9]");if(link)link.onclick=()=>{revChoice={uid:u.uid,id:s.id}}
  });
  return `<section id="revTracker" class="card"><h2>${esc(stuLabel(s))} · ${t("lx_rev")}</h2>${record}
  <div class="tiles7"><div><b>${days}</b>${tr("Revision days this month","Jours de révision ce mois","أيام المراجعة هذا الشهر")}</div><div><b>${esc(history[0]?.date||"—")}</b>${tr("Last revision","Dernière révision","آخر مراجعة")}</div><div><b>${repeat.length}</b>${t("lx_r_nr")}</div></div>
  ${repeat.length?`<p class="f5tip">${esc(repeat.join(" · "))}</p>`:""}
- <div class="between"><h3>${plan.saved?.plan?tr("Teacher plan","Plan du professeur","خطة المعلم"):tr("Suggested today","Conseil du jour","مقترح اليوم")}</h3><button class="btn l s" data-v="revisionWeek">${t("revisionWeek")} ↗</button></div>
+ <div class="between"><h3>${plan.saved?.plan?tr("Teacher plan","Plan du professeur","خطة المعلم"):tr("Suggested today","Conseil du jour","مقترح اليوم")}</h3>${profile9(s)}</div>
  ${planText9(plan.values)||t("none")}${grid9(past.filter(d=>valid12(d,"v")),"v")}${grid9(past.filter(d=>valid12(d,"w")),"w")}
  <h3>${tr("Revision history","Historique des révisions","سجل المراجعة")}</h3>
  ${progress9(past)||`<p class="muted">${t("none")}</p>`}</section>`
@@ -1897,7 +2026,7 @@ async function trackerView(u,readOnly){
  <div class="card"><div class="between"><h3>${esc(stuLabel(s))} · ${esc(tx3(cur.name))}</h3><b style="color:var(--ok);font-size:22px">${sm.pct}%</b></div>${cur.type==="quran"?quranRings(TR.items):bar(sm.pct)}<div class="muted" id="trsum">${sm.line}</div>${grSummary(TR.grades,cur)}${body}</div>`;
 }
 // ============ Lesson register: attendance + new lesson + revision in one card per student ============
-const RATES=[["ex",10],["vg",8],["gd",6],["nr",4]];
+const RATES=[["ex",10],["vg",8],["gd",6],["wk",4],["nr",4]];
 const rateSc=k=>(RATES.find(x=>x[0]===k)||[])[1];
 const sNm=n=>n?(lang==="ar"?SURAH_AR[n-1]:SURAH_LA[n-1]):"";
 const ayCount=(s1,a1,s2,a2)=>{s1=+s1;a1=+a1;s2=+(s2||s1);a2=+(a2||a1);if(!s1||!a1)return 0;if(s1===s2)return Math.max(0,a2-a1+1);const lo=Math.min(s1,s2),hi=Math.max(s1,s2);let n=SURAH_AY[s1-1]-a1+1+a2;for(let x=lo+1;x<hi;x++)n+=SURAH_AY[x-1];return n};
@@ -1912,20 +2041,20 @@ async function lsClasses(u,own){const cl=(u.role==="teacher"||(own&&u.role==="pr
 async function lsHist(u,c){const w=!can(u,"students")?[["classId","==",c.id],["teacherUid","==",u.uid]]:["classId","==",c.id];return (await api.list("lessons",w)).sort((a,b)=>a.date.localeCompare(b.date))}
 async function lsStudents(u,c){const st=!can(u,"students")?await api.list("students",["teacherUids","array-contains",u.uid]):await api.list("students");return Object.fromEntries(st.filter(s=>(c.studentIds||[]).includes(s.id)).map(s=>[s.id,s]))}
 const surOpts=v=>`<option value="">${t("lx_surah")}</option>`+SURAH_LA.map((n,i)=>`<option value="${i+1}" ${+v===i+1?"selected":""}>${i+1} · ${esc(lang==="ar"?SURAH_AR[i]:n)}</option>`).join("");
-const rateOpts=v=>`<option value="">${t("lx_rating")}…</option>`+RATES.map(([k])=>`<option value="${k}" ${v===k?"selected":""}>${t("lx_r_"+k)}</option>`).join("");
+const rateOpts=(v,taj=false)=>`<option value="">${t("lx_rating")}…</option>`+RATES.filter(([k])=>!taj||k!=="wk").map(([k])=>`<option value="${k}" ${v===k?"selected":""}>${rate15(k,taj)}</option>`).join("");
 function lsLast(sid,k){for(let i=LS.hist.length-1;i>=0;i--){const d=LS.hist[i];if(d.sid===sid&&d.date<LS.date&&!["A","E"].includes(d.att)&&(k==="q"||pass9(d[k]).length)&&d[k]&&(d[k].s1||d[k].st))return {...d[k],date:d.date}}return null}
 function lsPart(sid,k,p,rec=LS.recs[sid]||{}){const last=lsLast(sid,k);const n=p.s1&&p.a1?ayCount(p.s1,p.a1,p.s2,p.a2):0;const id=esc(sid);
  return `<div class="lpart">${k==="n"?`<div class="between"><b>📖 ${t("lx_sabaq")}</b>`:`<div class="between">`}<button type="button" class="btn l s" data-lx="cont|${id}|${k}">${t("lx_cont")}</button></div>${last?`<div class="muted" style="font-size:12px">${t("lx_last")} (${esc(last.date)}): ${esc(rngTxt(last))}${last.r?" · "+t("lx_r_"+last.r):""}</div>`:""}
  <div class="lrng"><span class="lb">${t("lx_from")}</span><select data-lf="${id}|${k}|s1">${surOpts(p.s1)}</select><input type="number" inputmode="numeric" min="1" data-lf="${id}|${k}|a1" value="${esc(p.a1??"")}" placeholder="${t("lx_ayah")}"></div>
  <div class="lrng"><span class="lb">${t("lx_to")}</span><select data-lf="${id}|${k}|s2">${surOpts(p.s2||p.s1)}</select><input type="number" inputmode="numeric" min="1" data-lf="${id}|${k}|a2" value="${esc(p.a2??"")}" placeholder="${t("lx_ayah")}"></div>
- <div class="lrng"><select data-lf="${id}|${k}|r">${rateOpts(p.r)}</select><span class="muted" data-lcnt="${id}|${k}">${n?n+" "+t("lx_ayahs"):""}</span></div>${daily12(sid,k,rec)}${focusFields(id,k,p)}</div>`}
-function lsQa(sid,q,rec=LS.recs[sid]||{}){const last=lsLast(sid,"q");const id=esc(sid);return `<div class="lpart"><div class="between"><b>🔤 ${t("lx_qa")}</b><button type="button" class="btn l s" data-lx="cont|${id}|q">${t("lx_cont")}</button></div>${last?`<div class="muted" style="font-size:12px">${t("lx_last")} (${esc(last.date)}): ${esc(tx3(QAIDAH[last.st-1]))}${last.r?" · "+t("lx_r_"+last.r):""}</div>`:""}
- <div class="lrng"><select data-lf="${id}|q|st"><option value="">—</option>${QAIDAH.map((x,i)=>`<option value="${i+1}" ${+q.st===i+1?"selected":""}>${i+1}. ${esc(tx3(x))}</option>`).join("")}</select></div>
- <div class="lrng"><select data-lf="${id}|q|r">${rateOpts(q.r)}</select></div>${daily12(sid,"q",rec)}</div>`}
+ <div class="lrng"><span class="muted" data-lcnt="${id}|${k}">${n?n+" "+t("lx_ayahs"):""}</span></div>${ratings15(id,k,p)}${daily12(sid,k,rec)}${focusFields(id,k,p)}</div>`}
+function lsQa(sid,q,rec=LS.recs[sid]||{}){const last=lsLast(sid,"q");const id=esc(sid);return `<div class="lpart"><div class="between"><b>🔤 ${t("lx_qa")}</b><button type="button" class="btn l s" data-lx="cont|${id}|q">${t("lx_cont")}</button></div>${last?`<div class="muted" style="font-size:12px">${t("lx_last")} (${esc(last.date)}): ${esc(passage15("q",last))}${last.r?" · "+t("lx_r_"+last.r):""}</div>`:""}
+ <div class="ratings15"><label>${t("lx_from")}<select data-lf="${id}|q|st">${qaOptions15(q.st)}</select></label><label>${t("lx_to")}<select data-lf="${id}|q|end15">${qaOptions15(q.end15)}</select></label></div>
+ ${ratings15(id,"q",q)}${daily12(sid,"q",rec)}</div>`}
 function lsCard(sid){const s=LS.stu[sid],r=LS.recs[sid]||{};const id=esc(sid);
  return `<div class="card lcard${r.att==="A"||r.att==="E"?" abs":""}" data-sid="${id}"><div class="between"><h3>${esc(stuLabel(s))}</h3><span class="muted" lang="ar">${esc(lang==="ar"?"":s.nameAr||"")}</span></div><div class="muted" style="font-size:12px" dir="ltr">${esc([s.code,s.country].filter(Boolean).join(" · "))}</div>
  <select class="attsel a-${r.att||"none"}" data-lxs="${id}" aria-label="${esc(t("attendance"))}"><option value="">— ${esc(t("lx_attPick"))}</option>${ATT_CODES.map(k=>`<option value="${k}" ${r.att===k?"selected":""}>${ATT_IC[k]} ${esc(t("lx_att"+k))}</option>`).join("")}</select>
- ${lessonDue14(sid)} ${LS.day9?.[sid]?`<details open class="p9"><summary>${learnerText("Teacher plan","Plan du professeur","خطة المعلم")}</summary>${planText9(LS.day9[sid])}</details>`:""}${hasQa(s)||quota12(LS.targets12?.[sid]||[],LS.date,"q")||LS.day9?.[sid]?.q||r.q?.st||r.credit12?.q?lsQa(sid,r.q||{}):""}${hasQ(s)||["n","v","w"].some(k=>quota12(LS.targets12?.[sid]||[],LS.date,k)||LS.day9?.[sid]?.[k]||r[k]?.s1||r.credit12?.[k])?lsPart(sid,"n",r.n||{})+`<details class="lrev" ${r.v?.s1||r.credit12?.v?.amount?"open":""}><summary>🔁 ${t("lx_rev")}</summary>${revSuggest(sid)}${lsPart(sid,"v",r.v||{})}</details><details class="lrev" ${r.w?.s1||r.credit12?.w?.amount?"open":""}><summary>🗓 ${long9()}</summary>${lsPart(sid,"w",r.w||{})}</details>`:""} <details class="lrev" ${r.til?.s1||r.credit12?.til?.amount?"open":""}><summary>${labels12().til}</summary>${lsPart(sid,"til",r.til||{})}</details>
+ ${lessonDue14(sid)} ${hasQa(s)||quota12(LS.targets12?.[sid]||[],LS.date,"q")||LS.day9?.[sid]?.q||r.q?.comment15||r.q?.r||r.q?.tj||r.q?.st||r.credit12?.q?lsQa(sid,r.q||{}):""}${hasQ(s)||["n","v","w"].some(k=>quota12(LS.targets12?.[sid]||[],LS.date,k)||LS.day9?.[sid]?.[k]||r[k]?.s1||r.credit12?.[k])?lsPart(sid,"n",r.n||{})+`<details class="lrev" ${r.v?.s1||r.credit12?.v?.amount?"open":""}><summary>🔁 ${t("lx_rev")}</summary>${revSuggest(sid)}${lsPart(sid,"v",r.v||{})}</details><details class="lrev" ${r.w?.s1||r.credit12?.w?.amount?"open":""}><summary>🗓 ${long9()}</summary>${lsPart(sid,"w",r.w||{})}</details>`:""} <details class="lrev" ${r.til?.s1||r.credit12?.til?.amount?"open":""}><summary>${labels12().til}</summary>${lsPart(sid,"til",r.til||{})}</details>
  <input class="lcmt" list="lbank" data-lf="${id}|c|c" value="${esc(r.c||"")}" placeholder="${t("lx_cmt")}"></div>`}
 async function lessonView(u){if(LS.dirty.size)await lsFlush();await loadHol();const cl=await lsClasses(u,true);
  if(!cl.length)return head("🕌 "+t("lessonReg"))+`<p class="empty">${u.role==="teacher"?t("waitLink"):t("none")}</p>`;
@@ -1972,7 +2101,7 @@ async function lsTracker(s,r){const u=auth.user();
   if(r.v&&r.v.s1&&r.v.r){const v1=+r.v.s1,v2=+(r.v.s2||r.v.s1);for(let x=Math.min(v1,v2);x<=Math.max(v1,v2);x++)grades[x]={g:r.v.r,d:isoDate()}}
   await api.set("trackers",id,{studentId:s.id,studentName:s.name,curId:"quran",items,grades,updated:isoDate(),updatedBy:u.name,teacherUids:s.teacherUids||[],parentEmails:viewers(s)})}
  else if(r.v&&r.v.s1&&r.v.r){const id=s.id+"_quran";const d=await api.get("trackers",id,true);if(d){const grades={...(d.grades||{})};const v1=+r.v.s1,v2=+(r.v.s2||r.v.s1);for(let x=Math.min(v1,v2);x<=Math.max(v1,v2);x++)grades[x]={g:r.v.r,d:isoDate()};const {id:_i,...rest}=d;await api.set("trackers",id,{...rest,grades,updated:isoDate(),updatedBy:u.name})}}
- if(r.q&&r.q.st){const id=s.id+"_qaidah";const d=await api.get("trackers",id,true);const items={...(d?.items||{})};const k=+r.q.st;for(let j=1;j<k;j++)items[j]="done";if(items[k]!=="done")items[k]="inprogress";
+ if(r.q&&r.q.st){const id=s.id+"_qaidah";const d=await api.get("trackers",id,true);const items={...(d?.items||{})};const k=+(r.q.end15||r.q.st);for(let j=1;j<k;j++)items[j]="done";if(items[k]!=="done")items[k]="inprogress";
   await api.set("trackers",id,{studentId:s.id,studentName:s.name,curId:"qaidah",items,updated:isoDate(),updatedBy:u.name,teacherUids:s.teacherUids||[],parentEmails:viewers(s)})}}
 async function lsFlush(opts={}){clearTimeout(LS.t);while(LS.flushing){try{await LS.flushing}catch(e){}}
  const run=(async()=>{const ids=new Set(LS.dirty);LS.dirty.clear();
@@ -2015,13 +2144,15 @@ function lessonField(e){const el=e.target;const [sid,k,f]=el.dataset.lf.split("|
  const prev=r.credit12?.[k];if(f==="unit12"&&prev?.auto14)num.value="";(r.credit12??={})[k]={amount:num.value===""?null:+num.value,unit,auto14:false};if(f==="unit12")auto14(r,k,el.closest(".lpart"));refreshDue14(el.closest(".lcard"),sid);lsMark(sid);return
  }
  if(k==="c"){r.c=el.value;lsMark(sid);return}
- const p=r[k]||(r[k]={});let v=el.value;if(["s1","s2","a1","a2","st"].includes(f))v=v===""?"":+v;
+ const p=r[k]||(r[k]={});let v=el.value;if(["s1","s2","a1","a2","st","end15"].includes(f))v=v===""?"":+v;
  if((f==="a1"||f==="a2")&&v!==""){const sn=+(f==="a1"?p.s1:(p.s2||p.s1));if(sn&&v>SURAH_AY[sn-1]){v=SURAH_AY[sn-1];el.value=v}if(v<1){v=1;el.value=1}}
+ if(k==="q"&&f==="end15"&&v&&(!p.st||+v<+p.st)){el.value=p.end15||"";toast(t("lx_from")+" → "+t("lx_to"));return}
+ if(k==="q"&&f==="st"&&(!v||p.end15<v)){p.end15="";el.closest(".lpart").querySelector('[data-lf$="|end15"]').value=""}
  p[f]=v;if(["s1","s2","a1","a2"].includes(f))delete p.suggested13;const card=el.closest(".lcard");
  if(f==="s1"){p.s2=v;const s2=card.querySelector(`[data-lf="${sid}|${k}|s2"]`);if(s2)s2.value=v;if(v&&!p.a1){p.a1=1;const a1=card.querySelector(`[data-lf="${sid}|${k}|a1"]`);if(a1)a1.value=1}}
  if(!r.att&&(p.s1||p.r||p.st)){r.att="P";lsSetAtt(card,"P")}
  const cnt=card.querySelector(`[data-lcnt="${sid}|${k}"]`);if(cnt){const n=p.s1&&p.a1?ayCount(p.s1,p.a1,p.s2,p.a2):0;cnt.textContent=n?n+" "+t("lx_ayahs"):""}
- if(["s1","s2","a1","a2","st"].includes(f)){auto14(r,k,el.closest(".lpart"));refreshDue14(card,sid)}lsMark(sid)}
+ if(["s1","s2","a1","a2","st","end15"].includes(f)){auto14(r,k,el.closest(".lpart"));refreshDue14(card,sid)}lsMark(sid)}
 function perRange(k){const d=new Date(),t0=isoDate(),dow=d.getDay();if(k==="week")return [addDay(t0,-dow),addDay(t0,6-dow)];if(k==="lweek")return [addDay(t0,-dow-7),addDay(t0,-dow-1)];
  const m=k==="lmonth"?new Date(d.getFullYear(),d.getMonth()-1,1):new Date(d.getFullYear(),d.getMonth(),1);const e=new Date(m.getFullYear(),m.getMonth()+1,0);const f=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");return [f(m),f(e)]}
 async function lsumView(u){if(LS.dirty.size)await lsFlush();const cl=await lsClasses(u);if(!cl.length)return head("📊 "+t("lsum"))+`<p class="empty">${t("none")}</p>`;
@@ -2260,7 +2391,7 @@ async function parentTrackerCards(sid,trs){const curs=await curricula();return c
 function revSuggest(sid){const items=(LS.trk||{})[sid]||{};const mem=[];for(let i=1;i<=114;i++)if(items[i]==="memorised"||items[i]==="strong")mem.push(i);if(!mem.length)return "";
  const last={};for(const d of LS.hist||[])if(d.sid===sid&&d.v&&d.v.s1){const a=+d.v.s1,b=+(d.v.s2||d.v.s1);for(let k=Math.min(a,b);k<=Math.max(a,b);k++)if(!last[k]||d.date>last[k])last[k]=d.date}
  const total=mem.reduce((x,k)=>x+SURAH_AY[k-1],0),target=Math.max(10,Math.ceil(total/7));
- const G=(LS.grd||{})[sid]||{};const wk=k=>G[k]&&G[k].g==="nr"?0:1;const order=mem.slice().sort((a,b)=>wk(a)-wk(b)||(last[a]||"").localeCompare(last[b]||"")||b-a);const pick=[];let sum=0;for(const k of order){if(sum>=target||pick.length>=4)break;pick.push(k);sum+=SURAH_AY[k-1]}
+ const G=(LS.grd||{})[sid]||{};const wk=k=>G[k]&&["wk","nr"].includes(G[k].g)?0:1;const order=mem.slice().sort((a,b)=>wk(a)-wk(b)||(last[a]||"").localeCompare(last[b]||"")||b-a);const pick=[];let sum=0;for(const k of order){if(sum>=target||pick.length>=4)break;pick.push(k);sum+=SURAH_AY[k-1]}
  return `<div class="sug"><span class="muted">💡 ${t("rv_sug")}:</span> ${pick.map(k=>`<button type="button" class="chip" data-lx="sug|${esc(sid)}|${k}" title="${last[k]?esc(t("rv_last")+" "+last[k]):esc(t("rv_never"))}">${esc(lang==="ar"?SURAH_AR[k-1]:SURAH_LA[k-1])}${last[k]?"":" •"}</button>`).join(" ")}</div>`}
 const ring=(p,label,sub)=>{const r=34,c=2*Math.PI*r,o=c*(1-Math.min(100,Math.max(0,p))/100);return `<div class="ring"><svg viewBox="0 0 84 84" width="84" height="84" aria-hidden="true"><circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--bg2)" stroke-width="9"/><circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--ok,#2e7d32)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${o.toFixed(1)}" transform="rotate(-90 42 42)"/><text x="42" y="47" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor">${p}%</text></svg><div><b>${esc(label)}</b>${sub?`<div class="muted" style="font-size:12px">${esc(sub)}</div>`:""}</div></div>`};
 function quranRings(items){items=items||{};let a=0,ja=0;for(let i=0;i<114;i++){const v=items[i+1];if(v==="memorised"||v==="strong"){a+=SURAH_AY[i];if(i>=77)ja+=SURAH_AY[i]}}
@@ -3428,7 +3559,7 @@ function metrics7(cl,rows,lessons,tasks,answers,logs){
  return {progress,due,done:due.filter(x=>x.status==="done").length,
  issues:due.filter(x=>x.status!=="done"),taught:[...days].filter(k=>taught.has(k)).length,
  students:new Set(cl.flatMap(c=>c.studentIds||[])).size,
- rated:rated.length,repeat:rated.filter(l=>l.n.r==="nr").length,
+ rated:rated.length,repeat:rated.filter(l=>["wk","nr"].includes(l.n.r)).length,
  graded:sub.filter(x=>x.mark!=null).length,submitted:sub.length,jobs:jobs.length,
  observed:observed.length,timely:observed.filter(x=>first.get(x.c.id+"_"+x.day).stamp<=x.at+3600000).length}
 }
@@ -3616,13 +3747,13 @@ function revisionWeek(lessons,track,start){
    if(!p?.s1||!SURAH_AY[+p.s1-1]||!+p.a1)continue;
    const label=rngTxt(p);
    if((done.get(label)||"")>x.date)continue;
-   if(p.r==="nr")add(label,x.date,4,weak);
+   if(["wk","nr"].includes(p.r))add(label,x.date,4,weak);
    else if(p===x.n)add(label,x.date,x.date>=addDay(start,-7)?3:1,recent)
   }
  }
  for(let i=114;i>=1;i--){
   if(!["memorised","strong"].includes(track?.items?.[i]))continue;
-  const d=last.get(i)||"",needs=track.grades?.[i]?.g==="nr";
+  const d=last.get(i)||"",needs=["wk","nr"].includes(track.grades?.[i]?.g);
   add(sNm(i),d,needs?4:2,needs?weak:d?t("rv_last")+" "+d:t("rv_never"))
  }
  const list=[...topics.values()].sort((a,b)=>b.priority-a.priority||(a.priority===2?a.day.localeCompare(b.day):b.day.localeCompare(a.day)));
@@ -3655,8 +3786,8 @@ function focusTypes(){
 }
 function focusFields(id,k,p){
  const tr=p4;
- return `<details class="f5extra" ${p.tj||p.hIssue||p.tIssue?"open":""}><summary>${tr("Tajweed & practice notes (optional)","Tajwid et points à travailler (facultatif)","التجويد وملاحظات التدريب (اختياري)")}</summary>
- <label>${tr("Tajweed rating","Évaluation du tajwid","تقييم التجويد")}<select data-lf="${id}|${k}|tj">${rateOpts(p.tj)}</select></label>
+ return `<details class="f5extra" ${p.hIssue||p.tIssue?"open":""}><summary>${tr("Tajweed & practice notes (optional)","Tajwid et points à travailler (facultatif)","التجويد وملاحظات التدريب (اختياري)")}</summary>
+
  ${["hIssue","tIssue"].map((f,i)=>`<label>${i?tr("Tajweed focus","Point de tajwid","موضع التجويد"):tr("Hifz focus","Point de mémorisation","موضع الحفظ")}<select data-lf="${id}|${k}|${f}"><option value="">—</option>${focusTypes().filter((_,j)=>i?j>=4:j<4).map(([key,label])=>`<option value="${key}" ${p[f]===key?"selected":""}>${label}</option>`).join("")}</select></label>`).join("")}</details>`
 }
 function focusData(rows,today){
@@ -3679,7 +3810,7 @@ function focusData(rows,today){
     issues.get(key).days.add(d.date)
    }
    if(!repeats.has(label))repeats.set(label,{last:p.r,n:0});
-   if(p.r==="nr")repeats.get(label).n++
+   if(["wk","nr"].includes(p.r))repeats.get(label).n++
   }
  }
  const stats=(start,end)=>[0,1,2,3].map(i=>{
@@ -3688,7 +3819,7 @@ function focusData(rows,today){
  });
  const weeks=Array.from({length:4},(_,i)=>{const start=addDay(today,-27+i*7),end=addDay(start,6);return {start,end,m:stats(start,end)}});
  const marks=active.filter(x=>attCounted(x.att)),scores=[...byDay.values()];
- return {weeks,total:stats(weeks[0].start,today),issues,repeat:[...repeats].filter(([,x])=>x.last==="nr").sort((a,b)=>b[1].n-a[1].n),
+ return {weeks,total:stats(weeks[0].start,today),issues,repeat:[...repeats].filter(([,x])=>["wk","nr"].includes(x.last)).sort((a,b)=>b[1].n-a[1].n),
  absent:marks.length>=2&&marks.slice(0,2).every(d=>d.att==="A"),
  drop:scores.length>=6&&acMean(scores.slice(3,6))-acMean(scores.slice(0,3))>=2}
 }
@@ -3752,7 +3883,7 @@ function report6Body(result,s,c,log,comments,partial,today){
  }
  const tagged=focusTypes().filter(([k])=>z.issues.has(k)).sort(([a],[b])=>z.issues.get(b).size-z.issues.get(a).size);
  if(tagged.length)body+=table([tr("Practice focus","Point à travailler","موضع التدريب"),tr("Days","Jours","الأيام"),tr("Suggested practice","Exercice conseillé","التدريب المقترح")],tagged.map(([k,label,tip])=>[label,z.issues.get(k).size,tip]));
- const part=p=>p?.s1?[rngTxt(p),RATES.some(([k])=>k===p.r)?t("lx_r_"+p.r):"",RATES.some(([k])=>k===p.tj)?taj+" · "+t("lx_r_"+p.tj):""].filter(Boolean).join(" · "):"—";
+ const part=p=>p?.s1?[rngTxt(p),RATES.some(([k])=>k===p.r)?t("lx_r_"+p.r):"",RATES.some(([k])=>k===p.tj)?taj+" · "+rate15(p.tj,true):""].filter(Boolean).join(" · "):"—";
  if(log||prefix.length===10)body+=table([dateLabel,t("attendance"),hifz,t("lx_rev"),long9(),t("lx_cmt")],entries.map(d=>[d.date,ATT_CODES.includes(d.att)?t("lx_att"+d.att):"—",...(["A","E"].includes(d.att)?["—","—","—","—"]:[part(d.n),part(d.v),part(d.w),d.c||"—"])]));
  const remarks=comments?entries.filter(d=>d.c?.trim?.()):[];
  if(remarks.length)body+=table([dateLabel,tr("Lesson comments","Commentaires de cours","تعليقات الدروس")],remarks.map(d=>[d.date,d.c]));
@@ -3795,7 +3926,7 @@ async function focusView(u){
    box.querySelectorAll("[data-focus5]").forEach(b=>b.onclick=()=>change(b.dataset.focus5,c.id));
    box.querySelectorAll("[data-week5]").forEach(b=>b.onclick=()=>{const d=box.querySelectorAll(".f5matrix ~ details")[Number(b.dataset.week5)];if(d){d.open=!d.open;if(d.open)d.scrollIntoView({block:"nearest"})}});
    if(c&&s)report6Bind(box,u,s,c,roll,reg===null,today);
-   const rev=box.querySelector("[data-v=revisionWeek]");if(rev)rev.onclick=()=>{revChoice={uid:u.uid,id:s.id}}
+   const rev=box.querySelector("[data-profile9]");if(rev)rev.onclick=()=>{revChoice={uid:u.uid,id:s.id}}
   },0)
  }
  if(!c||!s){bind();return heading+`<div id="f5wrap">${form}${empty}</div>`}
@@ -3847,7 +3978,7 @@ async function focusView(u){
  ${learning.length?`<p>${tr("In progress","En cours","قيد الحفظ")} · ${esc(learning.map(k=>sNm(+k)).join(" · "))}</p>`:""}
  ${next?`<p class="f5tip"><b>${tr("Practise next","À revoir ensuite","تدرّب الآن")} · ${esc(next)}</b></p>`:""}${acMeter(goal,q).replaceAll("<b dir=\"ltr\">—","<b dir=\"ltr\">0")}${left}${course}
  ${!goal&&!missing?`<small>${tr("No monthly target set.","Aucun objectif mensuel.","لم يُحدد هدف شهري.")}</small>`:""}
- ${appointed?.note?`<p>${esc(appointed.note)}</p>`:""}<p><button class="btn p" data-v="revisionWeek">${t("revisionWeek")} ↗</button></p></section>
+ ${appointed?.note?`<p>${esc(appointed.note)}</p>`:""}<p>${profile9(s)}</p></section>
  <section class="card"><h3>${tr("Practice priorities","Priorités de révision","أولويات التدريب")}</h3>
  ${repeat?`<p>${t("lx_r_nr")} · ${repeat}</p>`:""}${practice||`<p>${tr("No specific mistakes tagged in 28 days.","Aucune erreur précisée depuis 28 jours.","لم تُحدّد أخطاء بعينها خلال ٢٨ يومًا.")}</p>`}</section></div></div></div>`
 }
@@ -4126,6 +4257,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
  if(b.dataset.heat12){b.closest(".heat12").querySelector('[role="status"]').textContent=b.dataset.heat12;return}
  if(b.dataset.til12){if(TR.timer)await saveTracker();TR.revisionUid=null;TR.til12=auth.user().uid;render();return}
  if(b.dataset.trrev||b.dataset.cur||b.dataset.trs)TR.til12=null;
+ if(b.dataset.lx?.startsWith("assign15|")){await assign15(b.dataset.lx.split("|")[1]);return}
  if(b.dataset.lx){lessonClick(b);return}
  if((b.dataset.v||b.dataset.lang||b.dataset.att)&&(LS.dirty.size||LS.flushing)&&!await lsFlush())return;
  if(b.dataset.v&&TR.timer)await saveTracker();
@@ -4136,7 +4268,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
  if(b.dataset.trrev){if(TR.timer)await saveTracker();TR.revisionUid=auth.user()?.uid;api.clearCache?.();render();return}
  if(b.dataset.cur){TR.revisionUid=null;if(TR.timer)await saveTracker();TR.cid=b.dataset.cur;render();return}
  if(b.dataset.juz){TR.juz=b.dataset.juz;render();return}
- if(b.dataset.tk&&TR.edit&&TR.gm){const k=b.dataset.tk;const cyc=["","ex","vg","gd","nr"];const cur0=(TR.grades[k]||{}).g||"";const ng=cyc[(cyc.indexOf(cur0)+1)%cyc.length];if(ng)TR.grades[k]={g:ng,d:isoDate()};else delete TR.grades[k];const old=b.querySelector(".gtag");if(old)old.remove();const tg=grTag(TR.grades[k]);if(tg){const host=b.classList.contains("ti")?b:(b.querySelector(".row")||b);host.insertAdjacentHTML(b.classList.contains("ti")?"beforeend":"afterbegin",tg)}queueTracker();return}
+ if(b.dataset.tk&&TR.edit&&TR.gm){const k=b.dataset.tk;const cyc=["","ex","vg","gd","wk","nr"];const cur0=(TR.grades[k]||{}).g||"";const ng=cyc[(cyc.indexOf(cur0)+1)%cyc.length];if(ng)TR.grades[k]={g:ng,d:isoDate()};else delete TR.grades[k];const old=b.querySelector(".gtag");if(old)old.remove();const tg=grTag(TR.grades[k]);if(tg){const host=b.classList.contains("ti")?b:(b.querySelector(".row")||b);host.insertAdjacentHTML(b.classList.contains("ti")?"beforeend":"afterbegin",tg)}queueTracker();return}
  if(b.dataset.tk&&TR.edit){const k=b.dataset.tk;const cyc=TR.cid==="quran"?QST:LST;const nv=cyc[(cyc.indexOf(TR.items[k]||"")+1)%cyc.length];if(nv)TR.items[k]=nv;else delete TR.items[k];b.className=(b.classList.contains("ti")?"ti ":"li ")+(STC[nv]||"");const em=b.querySelector("em")||b.querySelector(".pill");if(em){em.textContent=nv?t(nv):t("notStarted");if(em.classList.contains("pill"))em.className="pill "+(nv==="done"?"ok":nv?"warn":"")}const cur=(await curricula()).find(c=>c.id===TR.cid);const sm=summary(cur,TR.items);const ss=document.getElementById("trsum");if(ss)ss.textContent=sm.line;queueTracker();return}
  if(b.hasAttribute("data-reset")){api.reset&&api.reset();return}
  if(b.dataset.act){ACT[b.dataset.act]&&ACT[b.dataset.act](b.dataset.id,b);return}
