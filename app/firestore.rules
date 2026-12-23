@@ -62,16 +62,22 @@ service cloud.firestore {
     match /classes/{id} {
       allow read: if canSee('classes') || (isTeacher() && resource.data.teacherUid == request.auth.uid)
         || (isTeacher() && resource.data.teacherEmail == myEmail());   // families read their own copy in /pub
-      allow create: if isAdmin() || (can('classes') && request.resource.data.get('studentIds', []).size() == 0);
+      allow create: if isAdmin() || (can('classes') && request.resource.data.get('studentIds', []).size() == 0 && !request.resource.data.keys().hasAny(['days','time','schedule','sessionMinutes','tz','tzId']));
       allow delete: if can('classes');
       // only the proprietor changes who is in a halaqa
-      allow update: if isAdmin() || (can('classes') && unchanged(['studentIds', 'parentEmails'])) || (isTeacher() && resource.data.teacherEmail == myEmail()
+      allow update: if isAdmin() || (can('classes') && unchanged(['studentIds', 'parentEmails', 'days', 'time', 'schedule', 'sessionMinutes', 'tz', 'tzId'])) || (isTeacher() && resource.data.teacherEmail == myEmail()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['teacherUid']) && request.resource.data.teacherUid == request.auth.uid)
-        // the halaqa's own teacher may change its lesson link, days/times and their WhatsApp number
+        // the halaqa's own teacher may change its lesson link and their WhatsApp number
         || (isTeacher() && resource.data.teacherUid == request.auth.uid && tEdit('halaqa')
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['link', 'platform', 'teacherWa', 'schedule', 'days', 'time'])
-        && request.resource.data.get('schedule', '') is string && request.resource.data.get('schedule', '').size() <= 200
-        && request.resource.data.get('days', []) is list && request.resource.data.get('days', []).size() <= 7);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['link', 'platform', 'teacherWa']))
+        || (isTeacher() && resource.data.teacherUid == request.auth.uid
+          && ((me().role == 'principal' && 'time11' in me().get('editPerms', []))
+            || (me().role == 'teacher' && 'time11' in me().get('tEdit', [])))
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['schedule', 'days', 'time', 'sessionMinutes'])
+          && request.resource.data.schedule is string && request.resource.data.schedule.size() <= 200
+          && request.resource.data.days is list && request.resource.data.days.size() <= 7
+          && request.resource.data.time == '' && request.resource.data.sessionMinutes is int
+          && request.resource.data.sessionMinutes >= 1 && request.resource.data.sessionMinutes <= 1440);
     }
     match /staffActivity/{event} {
       allow read: if canSee('students');
