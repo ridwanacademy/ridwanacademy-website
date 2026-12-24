@@ -154,6 +154,12 @@ service cloud.firestore {
         && request.resource.data.questions is list && request.resource.data.questions.size() > 0
         && request.resource.data.questions.size() <= 100 && request.resource.data.created == request.time;
     }
+    match /observations/{id} {        // supervision: private to the Admin and the Principal
+      allow read: if isStaff();
+      allow create: if isStaff() && request.resource.data.by == request.auth.uid && request.resource.data.scores is map;
+      allow update: if isStaff() && (resource.data.by == request.auth.uid || isAdmin()) && request.resource.data.by == resource.data.by && request.resource.data.scores is map;
+      allow delete: if isAdmin() || (isStaff() && resource.data.by == request.auth.uid);
+    }
     match /errlog/{id} {              // technical error notes from signed-in users' devices; only the Admin reads or deletes them
       allow create: if signedIn() && request.resource.data.keys().hasOnly(['at','msg','src','build','role','view','dev','lang'])
         && request.resource.data.msg is string && request.resource.data.msg.size() <= 300
