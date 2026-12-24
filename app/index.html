@@ -376,7 +376,7 @@ Object.assign(I.en,{"hw_title": "Points & weights", "hw_semTitle": "Semester & y
 Object.assign(I.en,{"hw_link": "Link for the homework (optional · not the class meeting link)", "hw_meetQ": "This looks like a live-class meeting link (Google Meet / Zoom). Is that really the homework link?"});Object.assign(I.fr,{"hw_link": "Lien du devoir (facultatif · pas le lien du cours en direct)", "hw_meetQ": "Ce lien ressemble au lien du cours en direct (Google Meet / Zoom). Est-ce vraiment le lien du devoir ?"});Object.assign(I.ar,{"hw_link": "رابط الواجب (اختياري · ليس رابط الحصة المباشرة)", "hw_meetQ": "هذا الرابط يشبه رابط الحصة المباشرة (Google Meet / Zoom). هل هو فعلًا رابط الواجب؟"});
 const t=k=>I[lang][k]??I.en[k]??k;
 // ---- new-version check: an old saved copy offers a one-tap update ----
-const BUILD="20261224.6";
+const BUILD="20261224.7";
 const platformHome="https://ridwanacademy-website.pages.dev/app/";
 const fixedRelease=/^[a-f0-9]{8}\.ridwanacademy-website\.pages\.dev$/i.test(location.hostname);
 const upText=(en,fr,ar)=>lang==="ar"?ar:lang==="fr"?fr:en;
@@ -4517,7 +4517,7 @@ async function workSync(h){
  for(const sid of h.studentIds){
  const s=people[sid];if(!s||!s.studentEmail)continue;const se=s.studentEmail.trim().toLowerCase();
  await api.set("pub","h_"+h.id+"_"+sid,{kind:"hw",classId:h.classId,refId:h.id,sid,teacherUid:h.teacherUid,parentEmails:h.work?[se]:viewers(s),data:pubHw(h)});
- if(w)await api.set("workKeys",h.id+"_"+sid,{workId:h.id,sid,classId:h.classId,teacherUid:h.teacherUid,parentEmails:[se],show:!!w.showRes,keys:w.questions.map(q=>({v:q.key??""})),fb:w.questions.map(q=>q.fb||"")});
+ if(w)await api.set("workKeys",h.id+"_"+sid,{workId:h.id,sid,classId:h.classId,teacherUid:h.teacherUid,parentEmails:[se],show:!!w.showRes,keys:w.questions.map(q=>({v:q.key??""})),fb:w.questions.map(q=>q.fb||"")}).catch(e=>console.warn("workKeys",e.code||e.message));
  if(h.work&&s.parentEmails?.length)await api.set("pub","due8_"+h.id+"_"+sid,deadline8(h,sid,s))}
 }
 async function workBuild(kind,fromBank=false,draft=null){
