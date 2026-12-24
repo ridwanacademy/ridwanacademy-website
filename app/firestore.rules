@@ -260,19 +260,33 @@ service cloud.firestore {
         && request.auth.uid in get(/databases/$(db)/documents/students/$(resource.data.studentId)).data.get('teacherUids', []));
       allow delete: if can('tracker');
     }
-    // report cards: teachers fill their own students' semester cards until shared; the Principal comments and decides; families read only shared cards
+    // report cards: teachers fill their own students' semester cards until issued; only the Admin edits and issues them; families read only issued cards
     match /repcards/{id} {
       function rcStu(d) { return get(/databases/$(db)/documents/students/$(d.sid)).data; }
-      function rcTeach(d) { return isTeacher() && tEdit('scores') && request.auth.uid in rcStu(d).teacherUids && d.sem in [1, 2, 3] && d.shared == false; }
-      function rcText(d) { return d.get('comment', '').size() <= 400 && d.get('pcomment', '').size() <= 400 && d.get('snap', '').size() <= 20000; }
+      function rcTeach(d) { return isTeacher() && tEdit('scores') && request.auth.uid in rcStu(d).teacherUids && d.sem in [1, 2, 3, 4] && d.shared == false; }
+      function rcText(d) { return d.get('comment', '').size() <= 400 && d.get('snap', '').size() <= 20000; }
       allow read: if isStaff() || (isTeacher() && request.auth.uid in resource.data.teacherUids) || (resource.data.shared == true && isParentOf(resource.data));
       allow create: if rcText(request.resource.data) && request.resource.data.by == request.auth.uid && request.resource.data.parentEmails is list && request.resource.data.teacherUids is list
-        && (can('students') || rcTeach(request.resource.data) && !request.resource.data.keys().hasAny(['pcomment', 'decision', 'snap'])
-          || isStaff() && request.resource.data.sem == 4 && request.resource.data.shared == false);
+        && (isAdmin() || (rcTeach(request.resource.data) && !request.resource.data.keys().hasAny(['decision', 'snap'])));
       allow update: if rcText(request.resource.data) && request.resource.data.by == request.auth.uid && unchanged(['sid', 'yr', 'sem'])
-        && (can('students')
-          || rcTeach(request.resource.data) && resource.data.shared == false && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['marks', 'qp', 'cond', 'comment', 'at', 'by'])
-          || isStaff() && resource.data.sem == 4 && resource.data.shared == false && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pcomment', 'decision', 'at', 'by']));
+        && (isAdmin() || (rcTeach(request.resource.data) && resource.data.shared == false && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['marks', 'qp', 'cond', 'comment', 'at', 'by'])));
+      allow delete: if isAdmin();
+    }
+    // subject teachers: only the Admin assigns; the assigned teacher writes only that subject's marks, until the card is issued
+    match /subteach/{id} {
+      allow read: if isStaff() || (isTeacher() && (resource.data.uid == request.auth.uid || resource.data.ct == request.auth.uid));
+      allow write: if isAdmin();
+    }
+    match /submarks/{id} {
+      function stOf(d) { return get(/databases/$(db)/documents/subteach/$(d.cid + '_' + d.sub)).data; }
+      function issued(d) { return exists(/databases/$(db)/documents/repcards/$(d.card)) && get(/databases/$(db)/documents/repcards/$(d.card)).data.shared == true; }
+      function stMark(v) { return v == null || (v is number && v >= 0 && v <= 100); }
+      allow read: if isStaff() || (isTeacher() && (resource.data.uid == request.auth.uid || resource.data.ct == request.auth.uid));
+      allow create, update: if isAdmin() || (isTeacher() && request.resource.data.uid == request.auth.uid && request.resource.data.by == request.auth.uid
+        && stOf(request.resource.data).uid == request.auth.uid && request.resource.data.sid in stOf(request.resource.data).sids && request.resource.data.ct == stOf(request.resource.data).ct
+        && request.resource.data.card == request.resource.data.yk + '_' + string(request.resource.data.sem) + '_' + request.resource.data.sid && id == request.resource.data.card + '_' + request.resource.data.sub
+        && stMark(request.resource.data.m) && stMark(request.resource.data.x) && request.resource.data.r is string && request.resource.data.r.size() <= 100
+        && !issued(request.resource.data));
       allow delete: if isAdmin();
     }
     match /curricula/{id} {
