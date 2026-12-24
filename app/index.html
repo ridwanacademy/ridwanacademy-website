@@ -346,7 +346,7 @@ Object.assign(I.ar,{"an_web": "الجميع + الموقع العام", "an_webO
 Object.assign(I.en,{"bk_title": "Backup & restore", "bk_help": "A backup is one file with all the platform’s records: students, halaqat, lessons, attendance, marks, rewards, plans, fees, certificates, messages and library progress. Keep it somewhere safe (Google Drive or your computer).", "bk_last": "Last backup", "bk_never": "Never", "bk_download": "Download full backup", "bk_restore": "Restore from a backup", "bk_records": "records", "bk_tipsH": "Good habits", "bk_tips": "• Download a backup every week, and before big changes.\n• Upload the file to a private Google Drive folder.\n• Keep the last 4 weekly files and one per month.\n• The file has private information about children: never share it.", "bk_bad": "This is not a Ridwan backup file.", "bk_add": "Add missing records only (safe)", "bk_addH": "Records that exist now are left exactly as they are. Use this to bring back deleted records.", "bk_all": "Restore everything from the file", "bk_allH": "Records in the file replace the current ones with the same ID. Newer changes to those records are lost.", "bk_allQ": "Replace current records with the ones in this file? Newer changes to those records will be lost.", "bk_done": "Restore finished", "bk_due": "Time for a backup", "bk_ago": "Last backup {n} days ago"});Object.assign(I.fr,{"bk_title": "Sauvegarde et restauration", "bk_help": "Une sauvegarde est un fichier avec toutes les données de la plateforme : élèves, halaqat, leçons, présence, notes, récompenses, plans, frais, certificats, messages et progrès de la bibliothèque. Garde-le en lieu sûr (Google Drive ou ton ordinateur).", "bk_last": "Dernière sauvegarde", "bk_never": "Jamais", "bk_download": "Télécharger la sauvegarde complète", "bk_restore": "Restaurer une sauvegarde", "bk_records": "éléments", "bk_tipsH": "Bonnes habitudes", "bk_tips": "• Télécharge une sauvegarde chaque semaine et avant les grands changements.\n• Mets le fichier dans un dossier Google Drive privé.\n• Garde les 4 dernières semaines et une par mois.\n• Le fichier contient des informations privées sur les enfants : ne le partage jamais.", "bk_bad": "Ce fichier n’est pas une sauvegarde Ridwan.", "bk_add": "Ajouter seulement ce qui manque (sûr)", "bk_addH": "Les éléments actuels restent tels quels. Sert à récupérer des éléments supprimés.", "bk_all": "Tout restaurer depuis le fichier", "bk_allH": "Les éléments du fichier remplacent les actuels ayant le même identifiant. Les changements plus récents sur ces éléments sont perdus.", "bk_allQ": "Remplacer les éléments actuels par ceux du fichier ? Les changements plus récents seront perdus.", "bk_done": "Restauration terminée", "bk_due": "C’est le moment de faire une sauvegarde", "bk_ago": "Dernière sauvegarde il y a {n} jours"});Object.assign(I.ar,{"bk_title": "النسخ الاحتياطي والاستعادة", "bk_help": "النسخة الاحتياطية ملف واحد فيه كل سجلات المنصة: الطلاب، والحلقات، والدروس، والحضور، والدرجات، والمكافآت، والخطط، والرسوم، والشهادات، والرسائل، وتقدّم المكتبة. احفظه في مكان آمن (Google Drive أو حاسوبك).", "bk_last": "آخر نسخة احتياطية", "bk_never": "لم تُنشأ بعد", "bk_download": "تنزيل نسخة احتياطية كاملة", "bk_restore": "الاستعادة من نسخة احتياطية", "bk_records": "سجلًّا", "bk_tipsH": "عادات جيدة", "bk_tips": "• نزّل نسخة احتياطية كل أسبوع وقبل أي تغيير كبير.\n• ارفع الملف إلى مجلد خاص في Google Drive.\n• احتفظ بآخر ٤ نسخ أسبوعية ونسخة لكل شهر.\n• الملف فيه معلومات خاصة عن الأطفال: لا تشاركه أبدًا.", "bk_bad": "هذا ليس ملف نسخة احتياطية من رضوان.", "bk_add": "إضافة السجلات الناقصة فقط (آمن)", "bk_addH": "تبقى السجلات الموجودة الآن كما هي. استخدمه لإرجاع سجلات حُذفت.", "bk_all": "استعادة كل شيء من الملف", "bk_allH": "تحلّ سجلات الملف محل السجلات الحالية ذات الرقم نفسه، وتضيع التعديلات الأحدث عليها.", "bk_allQ": "هل تريد استبدال السجلات الحالية بسجلات هذا الملف؟ ستضيع التعديلات الأحدث عليها.", "bk_done": "انتهت الاستعادة", "bk_due": "حان وقت النسخة الاحتياطية", "bk_ago": "آخر نسخة احتياطية قبل {n} يومًا"});
 const t=k=>I[lang][k]??I.en[k]??k;
 // ---- new-version check: an old saved copy offers a one-tap update ----
-const BUILD="20261224.1";
+const BUILD="20261224.2";
 const platformHome="https://ridwanacademy-website.pages.dev/app/";
 const fixedRelease=/^[a-f0-9]{8}\.ridwanacademy-website\.pages\.dev$/i.test(location.hostname);
 const upText=(en,fr,ar)=>lang==="ar"?ar:lang==="fr"?fr:en;
@@ -2945,7 +2945,10 @@ Object.assign(ACT,{
  }
 });
 
-const NM_KINDS=["juz","book","level","semester","sotm","other"];let NMF="todo";
+const NM_KINDS=["juz","book","level","semester","sotm","other"];
+// Common cumulative certificate stages (المراحل التراكمية): [first juz, juz count, English scope, Arabic name]
+const QSTAGES=[[30,1,"Juz' Amma (An-Naba to An-Nas)","مرحلة جزء عمّ"],[29,2,"Juz' Tabarak to An-Nas","مرحلة جزء تبارك"],[28,3,"Juz' Qad Sami'a to An-Nas","مرحلة قد سمع"],[26,5,"Juz' Al-Ahqaf to An-Nas","مرحلة خمسة أجزاء"],[21,10,"Juz' Al-'Ankabut to An-Nas","مرحلة عشرة أجزاء"],[16,15,"Juz' Al-Kahf to An-Nas","مرحلة نصف القرآن (15 جزءاً)"],[11,20,"Juz' At-Tawbah to An-Nas","مرحلة عشرين جزءاً"],[1,30,"Complete Quran (Al-Fatihah to An-Nas)","مرحلة ختم القرآن الكريم"]];
+const qStageTitle=i=>{const x=QSTAGES[i-1];return x?{en:`Stage ${i} · ${x[2]} · ${x[1]} Juz'`,ar:`المرحلة ${i}: ${x[3]}`}:null};let NMF="todo";
 const nmGradeW=g=>g?t("gr_"+g):"";
 async function nomsList(u){try{if(u.role==="admin"||u.role==="principal"||can(u,"students"))return await api.list("noms");return await api.list("noms",["teacherUid","==",u.uid])}catch(e){return []}}
 let NMU="";async function nomsView(u){if(NMU!==u.uid){NMU=u.uid;NMF="listen"}const N=(await nomsList(u)).sort((a,b)=>(b.created||"").localeCompare(a.created||""));const P=u.role==="principal",A=u.role==="admin";
@@ -2976,13 +2979,16 @@ Object.assign(ACT,{
  roster.sort((a,b)=>String(a[1]||"").localeCompare(b[1]||""));
  const juzLabel=lt("Qur’an · Juz","Coran · Juz","القرآن الكريم · الجزء");
  const fields=[{k:"who",l:t("student"),type:"select",opts:pairs},{k:"kind",l:t("nm_kind"),type:"select",opts:NM_KINDS.map(k=>[k,k==="juz"?juzLabel:t("nm_k_"+k)])},
+ {k:"qmode",l:lt("Qur’an certificate","Certificat du Coran","نوع شهادة القرآن"),type:"select",opts:[["juz",lt("One Juz","Un juz","جزء واحد")],["stage",lt("Stage (المرحلة)","Étape (المرحلة)","مرحلة تراكمية")]]},
  {k:"juz",l:juzLabel,type:"select",opts:[["","—"],...Array.from({length:30},(_,i)=>[i+1,juzLabel+" "+(i+1)])]},
+ {k:"stage",l:lt("Stage","Étape","المرحلة"),type:"select",opts:[["","—"],...QSTAGES.map((x,i)=>[i+1,`${lt("Stage","Étape","المرحلة")} ${i+1} · ${x[3]} · ${x[2]} (${x[1]})`])]},
  {k:"title",l:t("nm_what"),req:1},{k:"titleAr",l:t("ct_whatAr")},
  {k:"examiner",l:examinerLabel(),type:"select",opts:[["","—"],...roster.map(([id,n])=>[id,displayPerson(n,"","",id)])]},...testFields(),
  {k:"note",l:lt("Instructions shared with the student and teacher","Consignes pour l’élève et l’enseignant","تعليمات للطالب والمعلم"),type:"area"}];
  form("🏅 "+t("nm_new"),fields,async v=>{
   const [cid,id]=v.who.split("|"),c=cl.find(x=>x.id===cid),s=st.find(x=>x.id===id);
-  const q=v.kind==="juz",base={sid:id,studentName:s.name,classId:cid,className:c.name,kind:v.kind,title:q?"Juz "+v.juz:v.title.slice(0,120),titleAr:q?"الجزء "+v.juz:v.titleAr.slice(0,120),note:v.note.slice(0,300),by:u.uid};
+  const q=v.kind==="juz",stg=q&&v.qmode==="stage"?qStageTitle(+v.stage):null;if(q&&v.qmode==="stage"&&!stg)throw Error(lt("Choose the stage.","Choisissez l’étape.","اختر المرحلة."));if(stg)v.juz=String(QSTAGES[+v.stage-1][0]);
+  const base={sid:id,studentName:s.name,classId:cid,className:c.name,kind:v.kind,title:stg?stg.en.slice(0,120):q?"Juz "+v.juz:v.title.slice(0,120),titleAr:stg?stg.ar.slice(0,120):q?"الجزء "+v.juz:v.titleAr.slice(0,120),note:v.note.slice(0,300),by:u.uid};
   if(v.kind==="sotm"){
    await api.add("noms",{...base,teacherUid:c.teacherUid||u.uid,teacherName:c.teacherName||"",status:"pending",byName:u.name,created:new Date().toISOString(),parentEmails:viewers(s)});NMF="pending"
   }else{
@@ -2999,15 +3005,15 @@ Object.assign(ACT,{
  const el=document.querySelector("form.mbox select[name=kind]").form,controls=el.elements;
  const help=document.createElement("div");help.className="muted";el.querySelector("h2").after(help);
  function toggle(){
-  const q=controls.kind.value==="juz",test=controls.kind.value!=="sotm";
-  for(const k of ["title","titleAr","juz","day","clock","examiner"]){
-   const show=k==="juz"?q:k.startsWith("title")?!q:test;
+  const q=controls.kind.value==="juz",test=controls.kind.value!=="sotm",stg=controls.qmode.value==="stage";
+  for(const k of ["title","titleAr","qmode","juz","stage","day","clock","examiner"]){
+   const show=k==="qmode"?q:k==="juz"?q&&!stg:k==="stage"?q&&stg:k.startsWith("title")?!q:test;
    controls[k].parentNode.style.display=show?"":"none";controls[k].disabled=!show;controls[k].required=show&&k!=="titleAr"
   }
   help.textContent=test?lt("Both receive an in-app appointment in their local time.","Chacun reçoit le rendez-vous dans son heure locale.","سيظهر الموعد للطالب والمعلم داخل المنصة بالتوقيت المحلي لكل منهما."):"";
   el.querySelector(".btn.p").textContent=test?lt("Schedule & notify","Planifier et prévenir","جدولة وإشعار"):t("save")
  }
- controls.kind.onchange=toggle;toggle()},
+ controls.kind.onchange=toggle;controls.qmode.onchange=toggle;toggle()},
 
 
 
