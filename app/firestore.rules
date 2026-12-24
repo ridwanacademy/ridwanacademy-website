@@ -260,6 +260,21 @@ service cloud.firestore {
         && request.auth.uid in get(/databases/$(db)/documents/students/$(resource.data.studentId)).data.get('teacherUids', []));
       allow delete: if can('tracker');
     }
+    // report cards: teachers fill their own students' semester cards until shared; the Principal comments and decides; families read only shared cards
+    match /repcards/{id} {
+      function rcStu(d) { return get(/databases/$(db)/documents/students/$(d.sid)).data; }
+      function rcTeach(d) { return isTeacher() && tEdit('scores') && request.auth.uid in rcStu(d).teacherUids && d.sem in [1, 2, 3] && d.shared == false; }
+      function rcText(d) { return d.get('comment', '').size() <= 400 && d.get('pcomment', '').size() <= 400 && d.get('snap', '').size() <= 20000; }
+      allow read: if isStaff() || (isTeacher() && request.auth.uid in resource.data.teacherUids) || (resource.data.shared == true && isParentOf(resource.data));
+      allow create: if rcText(request.resource.data) && request.resource.data.by == request.auth.uid && request.resource.data.parentEmails is list && request.resource.data.teacherUids is list
+        && (can('students') || rcTeach(request.resource.data) && !request.resource.data.keys().hasAny(['pcomment', 'decision', 'snap'])
+          || isStaff() && request.resource.data.sem == 4 && request.resource.data.shared == false);
+      allow update: if rcText(request.resource.data) && request.resource.data.by == request.auth.uid && unchanged(['sid', 'yr', 'sem'])
+        && (can('students')
+          || rcTeach(request.resource.data) && resource.data.shared == false && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['marks', 'qp', 'cond', 'comment', 'at', 'by'])
+          || isStaff() && resource.data.sem == 4 && resource.data.shared == false && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pcomment', 'decision', 'at', 'by']));
+      allow delete: if isAdmin();
+    }
     match /curricula/{id} {
       allow read: if signedIn();
       allow write: if can('tracker');
