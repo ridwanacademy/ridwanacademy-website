@@ -5,6 +5,14 @@ rules_version = '2';
 // 'parentEmails' on records = everyone allowed to view them: the parents and, if any, the student's own login email
 service cloud.firestore {
   match /databases/{db}/documents {
+    // Student queries: require the authenticated address on every result.
+    match /students/{studentKey} {
+      allow list: if hasUser() && me().role == 'student' && resource.data.studentEmail == myEmail();
+    }
+    match /{studentSection}/{recordKey} {
+      allow list: if studentSection in ['lessons','notes','pub','trackers','scores','rewards','exams','certificates']
+        && hasUser() && me().role == 'student' && myEmail() in resource.data.parentEmails;
+    }
     function signedIn() { return request.auth != null; }
     function me() { return get(/databases/$(db)/documents/users/$(request.auth.uid)).data; }
     function isAdmin() { return signedIn() && exists(/databases/$(db)/documents/users/$(request.auth.uid)) && me().role == 'admin'; }
