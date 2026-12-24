@@ -1,0 +1,32 @@
+# Automatic tests after every change: every page, every role, computer and phone (demo data only).
+name: Automatic tests
+on:
+  push:
+    branches: [main]
+    paths: ["app/**", "library/**", "index.html", "tools/**", ".github/workflows/tests.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Script syntax
+        run: |
+          node -e "const s=require('fs').readFileSync('app/index.html','utf8');const m=[...s.matchAll(/<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/g)];let bad=0;m.forEach((x,i)=>{try{new (Object.getPrototypeOf(async function(){}).constructor)(x[1])}catch(e){bad=1;console.log('Syntax error in script',i,e.message)}});process.exit(bad)"
+          node --check app/quizimport.js && node --check app/cert.js
+      - name: Quick-import reader
+        run: node tools/parser_test.js
+      - name: Install browser
+        run: pip install playwright==1.49.1 && python -m playwright install --with-deps chromium
+      - name: Every page, every role, computer and phone
+        run: |
+          python -m http.server 8765 >/dev/null 2>&1 &
+          sleep 2
+          python tools/smoke.py http://localhost:8765

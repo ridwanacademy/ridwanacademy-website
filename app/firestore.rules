@@ -154,6 +154,13 @@ service cloud.firestore {
         && request.resource.data.questions is list && request.resource.data.questions.size() > 0
         && request.resource.data.questions.size() <= 100 && request.resource.data.created == request.time;
     }
+    match /errlog/{id} {              // technical error notes from signed-in users' devices; only the Admin reads or deletes them
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['at','msg','src','build','role','view','dev','lang'])
+        && request.resource.data.msg is string && request.resource.data.msg.size() <= 300
+        && shortStr(request.resource.data,'src',120) && shortStr(request.resource.data,'build',40) && shortStr(request.resource.data,'role',20)
+        && shortStr(request.resource.data,'view',40) && shortStr(request.resource.data,'dev',20) && shortStr(request.resource.data,'lang',5) && shortStr(request.resource.data,'at',40);
+      allow read, delete: if isAdmin();
+    }
     match /workKeys/{attempt} {       // answer keys per student copy: staff only, or the student after submitting when results are shown
       allow read: if canSee('students') || (isTeacher() && resource.data.teacherUid == request.auth.uid)
         || (hasUser() && me().role == 'student' && myEmail() in resource.data.parentEmails && resource.data.show == true
