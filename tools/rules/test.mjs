@@ -142,4 +142,19 @@ await t('parent cannot add a line',no(setDoc(doc(as('pa'),'changes/g4'),cg('pa')
 await t('Admin reads the log',ok(getDocs(query(collection(as('ad'),'changes'),where('at','>=',new Date('2026-01-01'))))));
 await t('nobody edits a line, not even the Admin',no(updateDoc(doc(as('ad'),'changes/g1'),{by:'x'})));
 await t('nobody deletes a line, not even the Admin',no(deleteDoc(doc(as('ad'),'changes/g1'))));
+const RL={en:'[]',fr:'[]',ar:'[]',at:1};
+await t('Admin saves the academy rules',ok(setDoc(doc(as('ad'),'settings/rules'),RL)));
+for(const [w,k] of [['Principal','pr'],['teacher','t1'],['parent','pa']]){await t(w+' reads the academy rules',ok(getDoc(doc(as(k),'settings/rules'))));await t(w+' cannot change the academy rules',no(setDoc(doc(as(k),'settings/rules'),RL)));await t(w+' cannot delete the academy rules',no(deleteDoc(doc(as(k),'settings/rules'))))}
+const ag={agreed:{v:1,at:serverTimestamp()}};
+await t('parent records their agreement',ok(updateDoc(doc(as('pa'),'users/pa'),ag)));
+await t('student records their agreement',ok(updateDoc(doc(as('st'),'users/st'),ag)));
+await t('parent cannot agree for someone else',no(updateDoc(doc(as('pa'),'users/px'),ag)));
+await t('parent cannot back-date the agreement',no(updateDoc(doc(as('pa'),'users/pa'),{agreed:{v:1,at:new Date('2026-01-01')}})));
+await t('parent cannot make themselves Admin with it',no(updateDoc(doc(as('pa'),'users/pa'),{...ag,role:'admin'})));
+await t('parent cannot give themselves permissions with it',no(updateDoc(doc(as('pa'),'users/pa'),{...ag,perms:['fees']})));
+await t('parent cannot change their email with it',no(updateDoc(doc(as('pa'),'users/pa'),{...ag,email:'z@x.co'})));
+await t('parent cannot add other data to it',no(updateDoc(doc(as('pa'),'users/pa'),{agreed:{v:1,at:serverTimestamp(),x:'y'}})));
+await t('teacher cannot change their own profile this way',no(updateDoc(doc(as('t1'),'users/t1'),ag)));
+await t('parent cannot remove their profile',no(deleteDoc(doc(as('pa'),'users/pa'))));
+await t('Admin still edits accounts',ok(updateDoc(doc(as('ad'),'users/px'),{name:'P'})));
 console.log(`${n-bad}/${n} passed`);await env.cleanup();process.exit(bad?1:0);

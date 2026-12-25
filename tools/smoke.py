@@ -25,6 +25,13 @@ async def run(p, viewport, mobile):
         await pg.wait_for_timeout(1200)
         await pg.click(f"[data-demo^='{who}']")
         await pg.wait_for_timeout(2500)
+        if who in ("parent", "ibrahim"):  # families must agree to the academy rules first
+            if not await pg.query_selector("#agC"):
+                problems.append(f"{who}: the rules were not shown before the platform")
+            else:
+                await pg.check("#agC")
+                await pg.click("[data-ag=yes]")
+                await pg.wait_for_timeout(2500)
         views = await pg.evaluate("[...new Set([...document.querySelectorAll('[data-v]')].map(x=>x.dataset.v))]")
         for v in views:
             n = len(errors)
