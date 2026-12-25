@@ -1,8 +1,0 @@
-import {initializeTestEnvironment as init} from '@firebase/rules-unit-testing';
-import {doc,setDoc,collection,query,where,getDocs} from 'firebase/firestore';
-import fs from 'fs';const K=['students','lessons','scores','rewards','trackers','notes','exams','pub','certificates','fees','dms'];
-for(const f of ['live.txt','firestore.rules']){const env=await init({projectId:'demo-ridwan',firestore:{rules:fs.readFileSync(f,'utf8'),host:'127.0.0.1',port:8080}});await env.clearFirestore();
-await env.withSecurityRulesDisabled(async c=>{const d=c.firestore();await setDoc(doc(d,'users/pa'),{role:'parent',email:'pa@x.co'});await setDoc(doc(d,'users/st'),{role:'student',email:'st@x.co'});await setDoc(doc(d,'users/t1'),{role:'teacher',email:'t1@x.co'});await setDoc(doc(d,'users/pr'),{role:'principal',perms:['students']});for(const k of K)await setDoc(doc(d,k+'/a'),{classId:'c1',sid:'s1',studentId:'s1',teacherUid:'t1',teacherUids:['t1'],parentEmails:['pa@x.co','st@x.co'],date:'2027-01-01'})});
-for(const u of ['pa','st'])for(const k of K)try{const r=await getDocs(query(collection(env.authenticatedContext(u,{email:u+'@x.co'}).firestore(),k),where('parentEmails','array-contains',u+'@x.co')));console.log('CMP',f,u,k,'ok',r.size)}catch(e){console.log('CMP',f,u,k,'DENIED',String(e.message).replace(/\s+/g,' ').slice(0,260))}
-for(const u of ['t1'])for(const w of [[where('teacherUid','==','t1')],[where('classId','==','c1'),where('teacherUid','==','t1')]])try{const r=await getDocs(query(collection(env.authenticatedContext(u,{email:u+'@x.co'}).firestore(),'lessons'),...w));console.log('CMP',f,u,'lessons',w.length,'ok',r.size)}catch(e){console.log('CMP',f,u,'DENIED')}
-await env.cleanup()}process.exit(0)
