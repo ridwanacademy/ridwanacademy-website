@@ -389,7 +389,7 @@ Object.assign(I.en,{"fo_title": "Money overview", "fo_famOwe": "families with un
 Object.assign(I.en,{"mkg_Bp": "Very good", "mkg_Cp": "Good", "mkg_Dp": "Satisfactory", "mkg_D": "Average", "mkg_E": "Pass", "mkg_F": "Fail"});Object.assign(I.fr,{"mkg_Bp": "Très bien", "mkg_Cp": "Bien", "mkg_Dp": "Satisfaisant", "mkg_D": "Moyen", "mkg_E": "Passable", "mkg_F": "Échec"});Object.assign(I.ar,{"mkg_Bp": "جيد جدًا", "mkg_Cp": "جيد", "mkg_Dp": "مُرضٍ", "mkg_D": "متوسط", "mkg_E": "مقبول", "mkg_F": "راسب"});
 const t=k=>I[lang][k]??I.en[k]??k;
 // ---- new-version check: an old saved copy offers a one-tap update ----
-const BUILD="20261225.3";
+const BUILD="20261225.4";
 const platformHome="https://ridwanacademy-website.pages.dev/app/";
 const fixedRelease=/^[a-f0-9]{8}\.ridwanacademy-website\.pages\.dev$/i.test(location.hostname);
 const upText=(en,fr,ar)=>lang==="ar"?ar:lang==="fr"?fr:en;
@@ -663,6 +663,7 @@ const app=document.getElementById("app");
 let view="";const NAV={admin:[["dash","🏠"],["students","🧒"],["classes","📚"],["teachers","🧑‍🏫"],["tracker","📖"],["lsum","📊"],["homework","📝"],["accounts","👥"],["fees","💳"],["certs","🏅"],["news","📣"]],teacher:[["myClasses","📚"],["lessonReg","🕌"],["lsum","📊"],["tracker","📖"],["progress","📈"],["reports","🗒️"],["homework","📝"],["fees","💳"],["news","📣"]],parent:[["children","👨‍👩‍👧"],["messages","💬"],["tracker","📖"],["news","📣"]],student:[["myLearning","🎒"],["messages","💬"],["tracker","📖"],["news","📣"]]};
 NAV.admin.splice(1,0,["messages","💬"]);NAV.admin.splice(3,0,["applicants","🗂"]);NAV.teacher.splice(1,0,["messages","💬"]);
 NAV.teacher.splice(3,0,["marks","🎯"]);NAV.admin.splice(NAV.admin.findIndex(x=>x[0]==="lsum")+1,0,["progress","📈"]);NAV.parent.splice(1,0,["progress","📈"]);NAV.student.splice(1,0,["progress","📈"]);for(const r of ["admin","teacher","parent","student"])NAV[r].push(["library","📗"]);NAV.teacher.push(["noms","🏅"],["hof","🏆"]);NAV.admin.splice(NAV.admin.findIndex(x=>x[0]==="teachers")+1,0,["observe","👁"]);NAV.admin.push(["noms","🏅"],["hof","🏆"]);NAV.parent.splice(2,0,["hof","🏆"]);NAV.student.splice(2,0,["hof","🏆"]);NAV.admin.splice(NAV.admin.findIndex(x=>x[0]==="lsum")+1,0,["marks","🎯"]);
+I.en.rcards="Report cards";I.fr.rcards="Bulletins";I.ar.rcards="بطاقات التقارير";NAV.admin.splice(NAV.admin.findIndex(x=>x[0]==="marks")+1,0,["rcards","📄"]);NAV.teacher.splice(NAV.teacher.findIndex(x=>x[0]==="marks")+1,0,["rcards","📄"]);NAV.parent.splice(1,0,["rcards","📄"]);NAV.student.splice(1,0,["rcards","📄"]);
 const PERMS=["dash","students","classes","tracker","accounts","fees","certs","news"];
 const DEF_PERMS=["dash","students","classes","tracker","fees","accounts","certs","news"];
 const can=(u,k)=>u&&(u.role==="admin"||(u.role==="principal"&&(u.perms||[]).includes(k)));
@@ -671,11 +672,11 @@ const T_PERMS=["lessons","tracker","notes","homework","halaqa","scores","fees","
 const canEdit=(u,k)=>u&&(u.role==="admin"||(u.role==="principal"&&(u.editPerms||["fees"]).includes(k)));
 const tSee=(u,k)=>!u||u.role!=="teacher"||(u.tSee||T_PERMS).includes(k);
 const tEdit=(u,k)=>!u||u.role!=="teacher"||(u.tEdit||T_EDITABLE).includes(k);
-const TEACH_VIEWS=["planner15","revisionWeek","hours9","myClasses","lessonReg","progress","homework","messages","marks","noms","hof"];
+const TEACH_VIEWS=["planner15","revisionWeek","hours9","myClasses","lessonReg","progress","homework","messages","marks","rcards","noms","hof"];
 const isRO=(u,v)=>!!u&&u.role==="principal"&&!TEACH_VIEWS.includes(v)&&!canEdit(u,permOf(v));
 Object.assign(I.en,{workQuiz:"Quiz form",workTask:"Assignment generator",workReview:"Submissions",workOpen:"Open / results"});Object.assign(I.fr,{workQuiz:"Questionnaire",workTask:"Créer un devoir",workReview:"Copies",workOpen:"Ouvrir / résultats"});Object.assign(I.ar,{workQuiz:"نموذج اختبار",workTask:"إنشاء واجب",workReview:"الإجابات",workOpen:"فتح / النتائج"});if(workEnabled){I.en.homework="Homework & Exams";I.fr.homework="Devoirs et examens";I.ar.homework="الواجبات والاختبارات"}
 I.en.attendanceLog="Attendance log";I.fr.attendanceLog="Registre des présences";I.ar.attendanceLog="سجل الحضور";NAV.admin.splice(1,0,["attendanceLog","🗓️"]);
-const permOf=k=>k==="attendanceLog"?"students":k==="teachers"||k==="observe"?"classes":k==="lsum"||k==="applicants"||k==="marks"||k==="progress"||k==="homework"?"students":k;
+const permOf=k=>k==="attendanceLog"?"students":k==="teachers"||k==="observe"?"classes":k==="lsum"||k==="applicants"||k==="marks"||k==="rcards"||k==="progress"||k==="homework"?"students":k;
 const TEACH_NAV=[["myClasses","🎓"],["lessonReg","🕌"],["homework","📝"]];
 const T_NAV={marks:u=>tSee(u,"scores"),lessonReg:u=>tEdit(u,"lessons"),lsum:u=>tSee(u,"lessons"),tracker:u=>tSee(u,"tracker"),progress:u=>tSee(u,"scores"),homework:u=>tSee(u,"homework"),fees:u=>tSee(u,"fees"),news:u=>tSee(u,"news")};
 const NAV_PRI=["dash","attendanceLog","myClasses","children","myLearning","lessonReg","messages","students","marks","library","tracker"];
@@ -1853,6 +1854,7 @@ const VIEWS={observe:observeView,cal7:calendar7,course7,desk7,own7:desk7,insight
  async messages(u){return MS.th?chatView(u):threadsView(u)},
  async applicants(u){return applicantsView(u)},
  async marks(u){return marksView(u)},
+ async rcards(u){return rcardsView(u)},
  async library(){setTimeout(()=>location.href="/library/",50);return head("📗 "+t("library"))+`<p class="muted">⏳</p>`},
  async noms(u){return nomsView(u)},
  async hof(u){return hofView(u)},
@@ -3003,7 +3005,7 @@ function rcAddSub(){const u=auth.user(),tr=learnerText;if(u.role!=="admin")retur
  <h3 style="margin:14px 0 6px">＋ ${tr("Add a subject","Ajouter une matière","إضافة مادة")}</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px"><label>English<input data-n="0" maxlength="40"></label><label>Français<input data-n="1" maxlength="40"></label><label>العربية<input data-n="2" maxlength="40" dir="rtl"></label><label>${tr("Counts with","Compte avec","تُحسب مع")}<select data-g><option value="o">${tr("Other subjects","Autres matières","المواد الأخرى")}</option><option value="q">${tr("Qur’an","Coran","القرآن")}</option></select></label></div>
  <p class="muted" style="font-size:13px">${tr("One name is enough; it is used for the other languages too. A subject appears on a card only when the student has a mark in it.","Un seul nom suffit ; il sert aussi pour les autres langues. Une matière apparaît seulement si l’élève y a une note.","يكفي اسم واحد ويُستخدم للغات الأخرى. تظهر المادة في البطاقة فقط إذا كان للطالب درجة فيها.")}</p>
  <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn l" data-x>${t("close")}</button><button class="btn g" data-add>＋ ${t("add")}</button></div>`);
- const put=async subs=>{await api.set("settings","rcsubs",{subs});RCX=subs;m.remove();toast("✓ "+t("saved"));await rcOpen();rcAddSub()};
+ const put=async subs=>{await api.set("settings","rcsubs",{subs});RCX=subs;m.remove();toast("✓ "+t("saved"));if(document.querySelector(".rcList"))await rcOpen();rcAddSub()};
  m.onclick=async e=>{const b=e.target.closest("button");if(!b)return;try{
   if(b.dataset.rcd){if(!confirm(tr("Remove this subject? Marks already entered for it will no longer show on cards that are not shared yet.","Retirer cette matière ? Ses notes n’apparaîtront plus sur les bulletins non partagés.","إزالة هذه المادة؟ لن تظهر درجاتها في البطاقات غير المشتركة.")))return;for(const a of await api.list("subteach",["sub","==",b.dataset.rcd]))await api.del("subteach",a.id);await put(RCX.filter(x=>x.k!==b.dataset.rcd))}
   else if("add" in b.dataset){const v=[...m.querySelectorAll("[data-n]")].map(x=>x.value.trim()),f=v.find(Boolean);if(!f)throw Error(tr("Write the subject name.","Écrivez le nom de la matière.","اكتب اسم المادة."));
@@ -3146,7 +3148,7 @@ function lvEdit(D,c){const u=auth.user(),tr=learnerText;if(u.role!=="admin")retu
  m.querySelectorAll("[data-la]").forEach(a=>a.onchange=()=>m.querySelectorAll("[data-ls]").forEach(e=>{if(e.dataset.lk===a.dataset.la)e.value=a.value}));
  m.querySelector("[data-ok]").onclick=async e=>{e.target.disabled=true;try{for(const s of D.stu){const lv={...(s.levels||{})};m.querySelectorAll("[data-ls]").forEach(x=>{if(x.dataset.ls!==s.id)return;if(x.value)lv[x.dataset.lk]=+x.value;else delete lv[x.dataset.lk]});
    if(K.some(k=>(lv[k]||"")!==(s.levels?.[k]||""))){await api.update("students",s.id,{levels:lv});s.levels=lv}}
-  await stSync().catch(()=>{});m.remove();toast("✓ "+t("saved"));await rcOpen()}catch(x){e.target.disabled=false;alertBox(m.querySelector(".mbox"),x.message)}}}
+  await stSync().catch(()=>{});m.remove();toast("✓ "+t("saved"));if(document.querySelector(".rcList"))await rcOpen()}catch(x){e.target.disabled=false;alertBox(m.querySelector(".mbox"),x.message)}}}
 const RCV={n:null};
 async function rcOpen(){const u=auth.user(),D=MK.D,c=MK.c,tr=learnerText,[S]=await Promise.all([mkSettings(true),syLoad(true),rcxLoad()]);if(RCV.n==null)RCV.n=rcSemNow();
  const all=u.role==="admin"||u.role==="principal",docs=await (all?api.list("repcards",["yr","==",SY.label]):api.list("repcards",["teacherUids","array-contains",u.uid])).catch(()=>null);
@@ -3187,6 +3189,16 @@ function rcFill(x,n,save,next,boss){const tr=learnerText,d=x.d,lock=k=>!boss&&!!
 async function rcFamily(sid){const u=auth.user(),fam=["parent","student"].includes(u.role),em=(u.email||"").toLowerCase();
  const L=await (fam?api.list("repcards",[["parentEmails","array-contains",em],["shared","==",true]]):u.role==="teacher"?api.list("repcards",["teacherUids","array-contains",u.uid]):api.list("repcards",["sid","==",sid])).catch(()=>[]);
  return L.filter(x=>x.sid===sid&&x.shared&&x.snap).sort((a,b)=>(b.yr+b.sem).localeCompare(a.yr+a.sem)).map(x=>({...x,m:JSON.parse(x.snap)}))}
+async function rcardsView(u){const tr=learnerText;
+ if(u.role==="parent"||u.role==="student"){const em=u.email.toLowerCase(),st=await (u.role==="student"?learnerProfiles(em):api.list("students",["parentEmails","array-contains",em])),R=await Promise.all(st.map(s=>rcFamily(s.id)));RCF=R.flat();
+  return head("📄 "+t("rcards"),tr("Semester and yearly report cards appear here when the academy issues them.","Les bulletins de semestre et de l’année apparaissent ici dès leur remise.","تظهر هنا بطاقات الفصول والعام عند إصدارها."))+(st.map((s,i)=>`<div class="card" style="margin-bottom:14px"><h2 style="margin:0 0 8px">🧒 ${esc(stuLabel(s))}</h2>${R[i].map(x=>`<div class="item"><div><b>${x.sem<4?tr("Semester","Semestre","الفصل")+" "+x.sem:tr("Year","Année","العام")} · ${esc(x.yr)}</b><div class="muted">${pc(x.m.fin)} · <bdi dir="ltr">${mkGrade(x.m.fin)}</bdi> · ${esc(mkWord(x.m.fin))}</div></div><button class="btn g" data-rcfam="${RCF.indexOf(x)}">👁 ${tr("Open","Ouvrir","فتح")}</button></div>`).join("")||`<p class="empty">${tr("No report card yet.","Pas encore de bulletin.","لا توجد بطاقة بعد.")}</p>`}</div>`).join("")||`<p class="empty">${t("none")}</p>`)}
+ const [cl,mySt]=await Promise.all([tSee(u,"scores")?mkClasses(u):[],stMine(u),syLoad()]);RCCL=cl;const ad=u.role==="admin";
+ return head("📄 "+t("rcards"),ad?tr("Choose a halaqa. Teachers fill the marks; you check and issue the cards.","Choisissez une halaqa. Les enseignants remplissent les notes ; vous vérifiez et délivrez.","اختر حلقة. المعلمون يعبّئون الدرجات وأنت تراجع وتصدر البطاقات."):tr("Choose a halaqa.","Choisissez une halaqa.","اختر حلقة."),ad?`<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn l" data-rctool="y">🗓 ${tr("School year dates","Dates de l’année","تواريخ العام")}</button><button class="btn l" data-rctool="s">＋ ${tr("Add subject","Ajouter une matière","إضافة مادة")}</button><button class="btn l" data-rctool="t">👩‍🏫 ${tr("Subject teachers","Enseignants par matière","معلمو المواد")}</button></div>`:"")+mySt+
+ `<div class="grid">${cl.map((c,i)=>`<div class="card"><h3 style="margin:0">📚 ${esc(c.name)}</h3><p class="muted" style="margin:4px 0 10px">${esc(teachLabel(c)||"")} · ${(c.studentIds||[]).length} 👥</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn p" data-rcc="${i}">📄 ${t("rcards")}</button>${ad?`<button class="btn l" data-rccl="${i}">🎚 ${tr("Subject levels","Niveaux par matière","مستويات المواد")}</button>`:""}</div></div>`).join("")}</div>${cl.length||mySt?"":`<p class="empty">${t("none")}</p>`}`}
+let RCF=[],RCCL=[];document.addEventListener("click",async e=>{const b=e.target.closest?.("[data-rcc],[data-rccl],[data-rctool],[data-rcfam]");if(!b)return;const d=b.dataset,u=auth.user();
+ if(d.rcfam!=null){const x=RCF[+d.rcfam];return rcPrint([x.m],`${x.m.name} · ${x.yr} · ${x.sem}`)}
+ if(d.rctool==="y")return syEdit();b.disabled=true;try{if(d.rctool){await rcxLoad();d.rctool==="s"?rcAddSub():await stAssign()}
+  else{const c=RCCL[+(d.rcc??d.rccl)];MK.c=c;MK.cid=c.id;MK.D=await mkData(u,c);if(d.rcc!=null)await rcOpen();else{await rcxLoad();lvEdit(MK.D,c)}}}catch(x){toast(x.message)}finally{b.disabled=false}});
 async function marksView(u){const cl=await mkClasses(u),mySt=await stMine(u);if(!cl.length)return head("🎯 "+t("mk_title"))+(mySt||`<p class="empty">${t("none")}</p>`);
  if(!cl.some(c=>c.id===MK.cid))MK.cid=cl[0].id;const c=cl.find(x=>x.id===MK.cid);const months=monthsBack(12);if(!MK.month)MK.month=months[0];
  const [D,S]=await Promise.all([mkData(u,c),mkSettings()]);MK.D=D;MK.c=c;const ed=mkCanEdit(u,c);
