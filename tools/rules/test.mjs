@@ -160,4 +160,13 @@ await t('Admin still edits accounts',ok(updateDoc(doc(as('ad'),'users/px'),{name
 const D30=Array.from({length:30},(_,i)=>new Date(Date.now()-i*864e5).toISOString().slice(0,10));
 await t('teacher lists own lessons of the last 30 days',ok(getDocs(query(collection(as('t1'),'lessons'),where('teacherUid','==','t1'),where('date','in',D30)))));
 await t('teacher cannot list another teacher\'s lessons this way',no(getDocs(query(collection(as('t1'),'lessons'),where('teacherUid','==','t2'),where('date','in',D30)))));
+const wkA={classId:'c1',teacherUid:'t1',title:'Weekly results',type:'custom',date:'2026-12-26',month:'2026-12',outOf:100,cols:[{k:'a',t:'part',l:'Quiz',o:100,w:50}],rows:[],wk:1,pub:0,dr:{s1:{v:{a:98},x:false,c:''}}},wkS={classId:'c1',teacherUid:'t1',assessId:'w1',sid:'s1',title:'Weekly results',type:'custom',date:'2026-12-26',month:'2026-12',score:49,outOf:100,count:null,vals:{a:98},x:false,cols:wkA.cols,comment:'',wk:1,pub:1,parentEmails:['pa@x.co']};
+await t('halaqa teacher saves a weekly sheet',ok(setDoc(doc(as('t1'),'assess/w1'),wkA)));
+await t('halaqa teacher publishes a weekly result',ok(setDoc(doc(as('t1'),'scores/w1_s1'),wkS)));
+await t('Admin publishes a monthly result',ok(setDoc(doc(as('ad'),'scores/mon_c1_2026-12_s1'),{...wkS,per:'m'})));
+await t('another teacher cannot publish for this halaqa',no(setDoc(doc(as('t2'),'scores/w1_s9'),{...wkS,teacherUid:'t2'})));
+await t('parent reads own child\'s result',ok(getDoc(doc(as('pa'),'scores/w1_s1'))));
+await t('another parent cannot read it',no(getDoc(doc(as('px'),'scores/w1_s1'))));
+await t('parent cannot read the teacher\'s sheet or drafts',no(getDoc(doc(as('pa'),'assess/w1'))));
+await t('parent cannot change a result',no(updateDoc(doc(as('pa'),'scores/w1_s1'),{score:100})));
 console.log(`${n-bad}/${n} passed`);await env.cleanup();process.exit(bad?1:0);
