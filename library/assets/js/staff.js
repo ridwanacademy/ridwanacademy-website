@@ -9,7 +9,7 @@
   RA.teacherHome = async () => {
     const [h, c] = await Promise.all([api('home'), api('classes')]);
     RA.unread = h.unread || 0;
-    RA.page('الرئيسية', `<div class="hello"><h1 class="h1">السلام عليكم، أستاذ ${esc(RA.user.name.split(' ')[0])}</h1></div>
+    RA.page('الرئيسية', `<div class="hello"><h1 class="h1">السلام عليكم، أستاذ ${esc(RA.user.name.replace(/^(أ\.|أستاذ|الأستاذ|ا\.)\s*/, '').split(' ')[0])}</h1></div>
       <div class="grid g4" style="margin-top:14px">${stat(h.students, 'طلاب في حلقاتي')}${stat(h.classes, 'حلقات')}${stat(h.quizzes_week, 'اختبارات هذا الأسبوع')}${stat(h.codes_free, 'رموز غير مستخدمة')}</div>
       <div class="grid g2" style="margin-top:16px">
         <section class="card col"><h2 class="h2">ابدأ من هنا</h2>
@@ -17,9 +17,8 @@
           <a class="btn" href="#/t/codes">${icon('key', 18)} أنشئ رموز وصول للطلاب</a>
           <a class="btn" href="#/library">${icon('books', 18)} افتح الكتب واشرح (المؤشّر والقلم في أدوات الدرس)</a></section>
         <section class="card col"><h2 class="h2">دروسي المباشرة</h2>${c.classes.length ? c.classes.map(x => `<div class="row"><span class="grow"><b>${esc(x.name)}</b><div class="sub">${num(x.members.length)} طالبًا${x.live_time ? ' · ' + esc(x.live_time) : ''}</div></span>
-            ${x.live_url ? `<a class="btn small primary" href="${esc(x.live_url)}" target="_blank" rel="noopener">${icon('live', 16)} ابدأ</a>` : '<a class="btn small" href="#/t/class/' + x.id + '">أضف رابطًا</a>'}</div>`).join('') : '<p class="sub">لم تنشئ فصلًا بعد.</p><a class="btn" href="#/t/classes">أنشئ فصلًا</a>'}</section>
-      </div>
-      <div class="card" style="margin-top:16px"><h2 class="h2">تسجيل الصوت للطلاب</h2><p class="sub">افتح أي درس، وستجد زر الميكروفون 🎙 بجانب الآيات والأذكار وأمثلة التجويد. سجّل قراءتك مرة واحدة، فيسمعها كل الطلاب ويقلّدونها، ثم يرسلون تسجيلاتهم إليك.</p></div>`);
+            ${x.live_url ? `<a class="btn small primary" href="${esc(x.live_url)}" target="_blank" rel="noopener">${icon('live', 16)} ابدأ</a>` : '<a class="btn small" href="#/t/class/' + x.id + '">أضف رابطًا</a>'}</div>`).join('') : '<p class="sub">لا توجد حلقات بعد. تُنشأ الحلقات من منصة الأكاديمية.</p>'}</section>
+      </div>`);
   };
 
   // ───────────── classes ─────────────
@@ -60,12 +59,12 @@
           <div class="row"><div class="grow"><label class="f" for="ab">الكتاب</label><select class="input" id="ab" name="book">${bookOpts('')}</select></div>
           <div style="flex:1 1 220px"><label class="f" for="al">الدرس</label><select class="input" id="al" name="lesson"></select></div>
           <div style="width:170px"><label class="f" for="ad">آخر موعد</label><input class="input" id="ad" name="due" type="date"></div></div>
-          <label class="f" for="an">ملاحظة للطلاب (اختياري)</label><input class="input" id="an" name="note" placeholder="مثال: اقرأ الدرس وسجّل الآية واختبر نفسك">
+          <label class="f" for="an">ملاحظة للطلاب (اختياري)</label><input class="input" id="an" name="note" placeholder="مثال: اقرأ الدرس ثم اختبر نفسك">
           <button class="btn primary" style="margin-top:10px">أرسل الواجب للحلقة</button></form>
         <div class="stack" style="margin-top:12px">${r.assignments.length ? r.assignments.map(a => { const b = RA.bookInfo(a.book_key); const done = r.members.filter(s => (byUser[s.id] || []).some(p => p.book_key === a.book_key && +p.lesson === +a.lesson && +p.completed)).length;
-          return `<div class="card row"><span class="grow"><b>${esc(b ? b.title : a.book_key)} · الدرس ${num(a.lesson)}</b><div class="sub">${a.due ? 'حتى ' + esc(a.due) : 'بلا موعد'}${a.note ? ' · ' + esc(a.note) : ''}</div>
+          return `<div class="card row"><span class="grow"><b>${esc(b ? b.title : a.book_key)} · ${esc(RA.lessonName(a.book_key, +a.lesson))}</b><div class="sub">${a.due ? 'حتى ' + esc(a.due) : 'بلا موعد'}${a.note ? ' · ' + esc(a.note) : ''}</div>
             <div class="bar" style="margin-top:6px"><i style="width:${r.members.length ? Math.round(100 * done / r.members.length) : 0}%"></i></div><span class="sub">أكمله ${num(done)} من ${num(r.members.length)}</span></span>
-            <a class="btn small" href="#/t/class/${id}?tab=questions&book=${a.book_key}&lesson=${a.lesson}">الأسئلة</a><button class="btn small danger" data-delasg="${a.id}">حذف</button></div>`; }).join('') : '<p class="empty">لا توجد واجبات.</p>'}</div>`;
+            <a class="btn small" href="#/t/class/${id}?tab=questions&book=${a.book_key}&lesson=${a.lesson}">الأسئلة</a>${done < r.members.length ? `<button class="btn small wa" data-remind="${a.id}">${icon('chat', 14)} تذكير</button>` : ''}<button class="btn small danger" data-delasg="${a.id}">حذف</button></div>`; }).join('') : '<p class="empty">لا توجد واجبات.</p>'}</div>`;
     } else {
       const bkey = query.book || (r.assignments[0] && r.assignments[0].book_key) || 'twh1'; const ln = +(query.lesson || (r.assignments[0] && r.assignments[0].lesson) || 1);
       const [qs, qd] = await Promise.all([api('question_stats', { class_id: id, book: bkey, lesson: ln }), RA.quizData(bkey)]);
@@ -81,22 +80,27 @@
       <div class="card">${body}</div>`, { back: '#/t/classes' });
     const add = $('[data-add]', w); if (add) add.onsubmit = async e => { e.preventDefault(); try { const x = await api('class_add_student', { class_id: id, username: add.username.value }); RA.toast('أُضيف ' + x.student.name); RA.render(); } catch (er) { RA.toast(RA.errText(er)); } };
     $$('[data-rm]', w).forEach(b => b.onclick = async () => { if (await RA.confirm('إزالة الطالب من هذه الحلقة؟', 'أزل')) { await api('class_remove_student', { class_id: id, student: b.dataset.rm }); RA.render(); } });
-    $$('[data-msg]', w).forEach(b => b.onclick = () => RA.messageDialog(b.dataset.msg, b.dataset.name));
     const asg = $('[data-asg]', w);
     if (asg) {
       const fill = async () => { const bk = await RA.book(asg.book.value); asg.lesson.innerHTML = bk.quizLessons.map(l => `<option value="${l}">${esc(bk.labels[l - 1])} — ${esc(bk.lessons[l].title)}</option>`).join(''); };
       asg.book.onchange = fill; fill();
       asg.onsubmit = async e => { e.preventDefault(); try { await api('assignment_save', { class_id: id, book: asg.book.value, lesson: asg.lesson.value, due: asg.due.value, note: asg.note.value }); RA.toast('أُرسل الواجب'); RA.render(); } catch (er) { RA.toast(RA.errText(er)); } };
     }
+    // WhatsApp reminders: one tap per family opens the message ready in the teacher's own WhatsApp.
+    $$('[data-remind]', w).forEach(b => b.onclick = () => {
+      const a = r.assignments.find(x => x.id == b.dataset.remind); const bk = RA.bookInfo(a.book_key);
+      const todo = r.members.filter(s => !(byUser[s.id] || []).some(p => p.book_key === a.book_key && +p.lesson === +a.lesson && +p.completed));
+      const text = who => `السلام عليكم ${who}، تذكير من ${RA.user.name}: واجب «${bk ? bk.title : ''} · ${RA.lessonName(a.book_key, +a.lesson)}»${a.due ? ' حتى ' + a.due : ''}. ${a.note ? a.note + ' ' : ''}بارك الله فيكم.`;
+      const rows = todo.map(s => { const ps = (r.parents || []).filter(p => p.student_id == s.id);
+        const links = ps.filter(p => p.phone).map(p => `<a class="btn small wa" target="_blank" rel="noopener" href="${esc(RA.wa(p.phone, text(p.name)))}">${icon('chat', 14)} ${esc(p.name)}</a>`)
+          .concat(s.phone ? [`<a class="btn small wa" target="_blank" rel="noopener" href="${esc(RA.wa(s.phone, text(s.name)))}">${icon('chat', 14)} الطالب</a>`] : []);
+        return `<div class="remind-row"><b class="grow">${esc(s.name)}</b>${links.length ? links.join('') : `<a class="btn small wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text(s.name))}">${icon('chat', 14)} اختر من واتساب</a>`}</div>`; }).join('');
+      RA.modal('تذكير عبر واتساب', `<p class="sub">لم يكمل هؤلاء الواجب بعد. اضغط الزر لتفتح الرسالة جاهزة في واتساب، ثم اختر رقم وليّ الأمر وأرسلها.</p>
+        <div class="stack">${rows || '<p class="empty">أكمل الجميع الواجب.</p>'}</div>`);
+    });
     $$('[data-delasg]', w).forEach(b => b.onclick = async () => { await api('assignment_delete', { id: b.dataset.delasg }); RA.render(); });
     const qf = $('[data-qs]', w); if (qf) qf.onsubmit = e => { e.preventDefault(); RA.go(`#/t/class/${id}?tab=questions&book=${qf.book.value}&lesson=${qf.lesson.value}`); };
   }, { roles: ['teacher', 'admin'] });
-
-  RA.messageDialog = (to, name) => RA.modal('رسالة إلى ' + name, `<form><textarea class="input" name="body" placeholder="اكتب ملاحظتك أو تشجيعك…" required></textarea>
-      <label class="row" style="margin-top:8px;gap:8px"><input type="checkbox" name="parents" checked> أرسلها أيضًا إلى وليّ الأمر المرتبط</label>
-      <button class="btn primary block" style="margin-top:12px">إرسال</button></form>`, (m, close) => {
-    $('form', m).onsubmit = async e => { e.preventDefault(); const f = e.target; try { await api('message_send', { to, body: f.body.value, parents: f.parents.checked ? 1 : 0 }); close(); RA.toast('أُرسلت الرسالة'); } catch (er) { RA.toast(RA.errText(er)); } };
-  });
 
   // ───────────── one student's report (teachers, overseer and parents) ─────────────
   RA.studentReport = async (sid, backHref) => {
@@ -124,7 +128,7 @@
       <div class="grid g2">${books.map(b => { const ps = by[b.key] || []; const done = ps.filter(p => +p.completed).length; const pct = b.quiz ? Math.round(100 * done / b.quiz) : 0;
         return `<div class="card"><b>${esc(b.title)}</b>${r.books.includes(b.key) ? '' : ' <span class="pill gray">غير مفتوح</span>'}<div class="bar" style="margin:8px 0"><i style="width:${pct}%"></i></div>
           <span class="sub">${num(done)} من ${num(b.quiz)} درسًا · النجوم ${num(ps.reduce((a, p) => a + (+p.stars || 0), 0))}</span>
-          <details style="margin-top:8px"><summary class="sub" style="cursor:pointer">تفاصيل الدروس</summary><div class="tablewrap"><table class="t"><tbody>${ps.sort((a, b2) => a.lesson - b2.lesson).map(p => `<tr><td>الدرس ${num(p.lesson)}</td><td>${+p.completed ? '<span class="pill">مكتمل</span>' : p.read_at ? '<span class="pill gold">قرأه</span>' : '<span class="pill gray">فتحه</span>'}</td><td>${+p.quiz_best ? num(p.quiz_best) + '٪' : '—'}</td><td>${RA.starsHtml(+p.stars || 0)}</td></tr>`).join('')}</tbody></table></div></details></div>`; }).join('') || '<p class="card empty">لم يبدأ أي كتاب بعد.</p>'}</div>
+          <details style="margin-top:8px"><summary class="sub" style="cursor:pointer">تفاصيل الدروس</summary><div class="tablewrap"><table class="t"><tbody>${ps.sort((a, b2) => RA.order(b.key).indexOf(+a.lesson) - RA.order(b.key).indexOf(+b2.lesson)).map(p => `<tr><td>${esc(RA.lessonName(b.key, +p.lesson))}</td><td>${+p.completed ? '<span class="pill">مكتمل</span>' : p.read_at ? '<span class="pill gold">قرأه</span>' : '<span class="pill gray">فتحه</span>'}</td><td>${+p.quiz_best ? num(p.quiz_best) + '٪' : '—'}</td><td>${RA.starsHtml(+p.stars || 0)}</td></tr>`).join('')}</tbody></table></div></details></div>`; }).join('') || '<p class="card empty">لم يبدأ أي كتاب بعد.</p>'}</div>
       <div class="section-title"><h2 class="h2">آخر الاختبارات</h2></div>
       <div class="card tablewrap">${r.attempts.length ? `<table class="t"><thead><tr><th>الكتاب والدرس</th><th>النوع</th><th>النتيجة</th><th>التاريخ</th></tr></thead><tbody>${r.attempts.map(a => { const b = RA.bookInfo(a.book_key); return `<tr><td>${esc(b ? b.title : a.book_key)} · ${num(a.lesson)}</td><td>${{ lesson: 'درس', unit: 'وحدة', review: 'مراجعة' }[a.kind] || ''}</td><td>${num(a.score)}/${num(a.total)}</td><td>${RA.fmtDate(a.created_at)}</td></tr>`; }).join('')}</tbody></table>` : '<p class="empty">لا توجد اختبارات بعد.</p>'}</div>`, { back: backHref });
     const ub = $('[data-unl]', w); if (ub) ub.onclick = () => RA.modal('فتح كتاب للطالب بدون رمز', `<form><select class="input" name="book">${bookOpts('twh1', true)}</select><button class="btn primary block" style="margin-top:10px">افتح</button></form>`, (m, close) => {
@@ -133,21 +137,6 @@
     $$('[data-sign]', w).forEach(b => b.onclick = async () => { const x = toSign[+b.dataset.sign]; await api('sign', { student: sid, book: x.b.key, lesson: x.n, kind: x.kind, signer_name: RA.user.name }); RA.toast('تمّ التوقيع، جزاك الله خيرًا'); RA.render(); });
   };
   RA.route('/t/student/:id', id => RA.studentReport(id, '#/t/classes'), { roles: ['teacher', 'admin'] });
-
-  // ───────────── recordings to review ─────────────
-  RA.route('/t/recordings', async (query) => {
-    const status = query.status || 'new';
-    const r = await api('recordings', { status });
-    const w = RA.page('تسجيلات الطلاب', `<h1 class="h1">تسجيلات الطلاب</h1><p class="sub">استمع، ثم اختر «ممتاز» أو «أعد المحاولة» واكتب ملاحظة قصيرة. يرى الطالب ردّك فورًا.</p>
-      <div class="row" style="margin:12px 0;gap:8px">${[['new', 'جديدة'], ['retry', 'طُلبت إعادتها'], ['good', 'ممتازة'], ['all', 'الكل']].map(([k, t]) => `<a class="chip ${status === k ? 'on' : ''}" href="#/t/recordings?status=${k}">${t}</a>`).join('')}</div>
-      <div class="stack">${r.recordings.length ? r.recordings.map(x => { const b = RA.bookInfo(x.book_key); return `<div class="card col" data-id="${x.id}">
-        <div class="row"><b class="grow">${esc(x.student)}</b><span class="sub">${RA.fmtDate(x.created_at)}</span></div>
-        <a class="sub" href="#/lesson/${x.book_key}/${x.lesson}?sec=${x.item_key.split(':')[0]}">${esc(b ? b.title : '')} · الدرس ${num(x.lesson)} · ${esc(RA.SECN[x.item_key.split(':')[0]] || '')}</a>
-        <audio controls preload="none" src="api/?a=rec_file&id=${x.id}"></audio>
-        <input class="input" placeholder="ملاحظة للطالب (اختياري)" value="${esc(x.feedback || '')}" data-fb aria-label="ملاحظة">
-        <div class="row"><button class="btn primary" data-st="good">${icon('check', 18)} ممتاز</button><button class="btn" data-st="retry">${icon('review', 18)} أعد المحاولة</button></div></div>`; }).join('') : '<p class="card empty">لا توجد تسجيلات هنا.</p>'}</div>`);
-    $$('[data-st]', w).forEach(b => b.onclick = async () => { const c = b.closest('[data-id]'); await api('recording_feedback', { id: c.dataset.id, status: b.dataset.st, feedback: $('[data-fb]', c).value }); RA.toast('أُرسل ردّك'); c.remove(); });
-  }, { roles: ['teacher', 'admin'] });
 
   // ───────────── access codes ─────────────
   RA.route('/t/codes', async () => {
@@ -175,14 +164,14 @@
     RA.page('لوحة الإدارة', `<h1 class="h1">لوحة إدارة المكتبة</h1>
       <div class="grid g4" style="margin-top:14px">${stat(o.students, 'طالبًا')}${stat(o.teachers, 'معلّمًا')}${stat(o.parents, 'وليّ أمر')}${stat(o.active_week, 'نشطون هذا الأسبوع')}${stat(o.codes_used + ' / ' + o.codes_total, 'رموز مستخدمة')}${stat(o.quizzes_week, 'اختبارات هذا الأسبوع')}${stat(o.lessons_done, 'دروس أُكملت')}</div>
       <div class="grid g2" style="margin-top:16px"><section class="card col"><h2 class="h2">إدارة</h2>
-        <a class="btn primary" href="#/t/codes">${icon('key', 18)} كل رموز الوصول</a><a class="btn" href="#/a/import">${icon('books', 18)} استيراد الكتب أو تحديثها</a>
+        <a class="btn primary" href="#/t/codes">${icon('key', 18)} كل رموز الوصول</a>${RA.canEdit() ? `<a class="btn" href="#/edit">${icon('pen', 18)} تعديل المحتوى: الدروس والأسئلة والكتب</a><a class="btn" href="#/a/import">${icon('books', 18)} استيراد الكتب أو تحديثها</a><a class="btn" href="#/a/prices">${icon('card', 18)} أسعار الكتب</a>` : ''}
         <a class="btn" href="#/t/classes">${icon('class', 18)} كل الحلقات وتقدّم الطلاب</a><a class="btn" href="/app/">${icon('shield', 18)} المعلّمون والطلاب وأولياء الأمور (المنصة)</a></section>
         <section class="card"><h2 class="h2">الاشتراكات حسب الكتاب</h2><div class="tablewrap"><table class="t"><tbody>${o.by_book.length ? o.by_book.map(x => `<tr><td>${esc(x.book_key === 'ALL' ? 'كل الكتب' : (RA.bookInfo(x.book_key) || {}).title || x.book_key)}</td><td>${num(x.n)}</td></tr>`).join('') : '<tr><td class="sub">لا اشتراكات بعد.</td></tr>'}</tbody></table></div></section></div>`);
   };
 
   RA.route('/a/import', async () => {
     const w = RA.page('استيراد الكتب', `<h1 class="h1">استيراد الكتب</h1>
-      <p class="sub">اختر ملف المكتبة المضغوط (ridwan-library.zip). تُقرأ الكتب على جهازك وتُحفظ في قاعدة بيانات المنصة، ولا تُنشر في أي مكان آخر. استخدم هذه الصفحة أيضًا عند تحديث الكتب لاحقًا.</p>
+      <p class="sub">اختر ملف المكتبة المضغوط (ridwan-library.zip). تُقرأ الكتب على جهازك وتُحفظ في قاعدة بيانات المنصة، ولا تُنشر في أي مكان آخر. تعديلاتك من صفحة «المحتوى» تبقى محفوظة. استخدم هذه الصفحة أيضًا عند تحديث الكتب لاحقًا.</p>
       <form class="card col" data-imp style="margin-top:12px"><label class="f" for="zf">ملف المكتبة (zip)</label><input class="input" id="zf" type="file" accept=".zip,application/zip" required>
         <label class="f" for="fl">عدد الدروس المجانية في كل كتاب</label><input class="input" id="fl" type="number" min="0" max="5" value="1" style="width:100px">
         <button class="btn primary" style="margin-top:12px">${icon('books', 18)} استورد الكتب</button></form>
@@ -195,31 +184,20 @@
       btn.disabled = false; };
   }, { roles: ['admin'] });
 
-  RA.route('/a/users', async (query) => {
-    const role = query.role || 'teacher';
-    const r = await api('users', { role: role === 'all' ? '' : role, q: query.q || '' });
-    const roleName = { teacher: 'معلّم', admin: 'مشرف', student: 'طالب', parent: 'وليّ أمر' };
-    const w = RA.page('المستخدمون', `<div class="row" style="justify-content:space-between"><h1 class="h1">المستخدمون</h1><button class="btn gold" data-new>${icon('plus', 18)} حساب معلّم جديد</button></div>
-      <div class="row" style="margin:12px 0;gap:8px">${[['teacher', 'المعلّمون'], ['student', 'الطلاب'], ['parent', 'أولياء الأمور'], ['admin', 'المشرفون'], ['all', 'الكل']].map(([k, t]) => `<a class="chip ${role === k ? 'on' : ''}" href="#/a/users?role=${k}">${t}</a>`).join('')}
-        <form class="row grow" data-q style="min-width:220px"><input class="input grow" name="q" placeholder="بحث بالاسم" value="${esc(query.q || '')}" aria-label="بحث"></form></div>
-      <div class="card tablewrap"><table class="t"><thead><tr><th>الاسم</th><th>اسم المستخدم</th><th>الدور</th><th>آخر دخول</th><th></th></tr></thead><tbody>${r.users.map(u => `<tr><td><b>${esc(u.name)}</b>${+u.disabled ? ' <span class="pill red">موقوف</span>' : ''}</td><td class="code">${esc(u.username)}</td><td>${roleName[u.role]}</td><td>${RA.ago(u.last_seen)}</td>
-        <td><div class="row" style="gap:6px">${u.role === 'student' ? `<a class="btn small" href="#/a/student/${u.id}">التقرير</a><button class="btn small" data-unlock="${u.id}">افتح كتابًا</button>` : ''}<button class="btn small" data-pw="${u.id}">كلمة مرور</button>${u.id != RA.user.id ? `<button class="btn small ${+u.disabled ? '' : 'danger'}" data-dis="${u.id}" data-v="${+u.disabled ? 0 : 1}">${+u.disabled ? 'تفعيل' : 'إيقاف'}</button>` : ''}</div></td></tr>`).join('') || '<tr><td colspan="5" class="empty">لا يوجد.</td></tr>'}</tbody></table></div>`);
-    const qf = $('[data-q]', w); qf.onsubmit = e => { e.preventDefault(); RA.go(`#/a/users?role=${role}&q=${encodeURIComponent(qf.q.value)}`); };
-    $('[data-new]', w).onclick = () => RA.modal('حساب جديد', `<form><label class="f" for="ur">الدور</label><select class="input" id="ur" name="role"><option value="teacher">معلّم (مجاني، كل الكتب)</option><option value="admin">مشرف عام</option></select>
-        <label class="f" for="un">الاسم</label><input class="input" id="un" name="name" required><label class="f" for="uu">اسم المستخدم (بالإنجليزية)</label><input class="input" id="uu" name="username" dir="ltr" required>
-        <label class="f" for="up">كلمة مرور مؤقتة</label><input class="input" id="up" name="password" type="text" dir="ltr" required><p class="sub">أرسل الاسم وكلمة المرور للمعلّم، واطلب منه تغييرها من «حسابي».</p>
-        <div class="err" hidden></div><button class="btn primary block" style="margin-top:10px">إنشاء</button></form>`, (m, close) => {
-      $('form', m).onsubmit = async e => { e.preventDefault(); const f = e.target; try { await api('user_create', Object.fromEntries(new FormData(f))); close(); RA.toast('أُنشئ الحساب'); RA.render(); } catch (er) { const b = $('.err', f); b.textContent = RA.errText(er); b.hidden = false; } };
-    });
-    $$('[data-pw]', w).forEach(b => b.onclick = () => RA.modal('كلمة مرور جديدة', `<form><input class="input" name="password" dir="ltr" placeholder="٦ أحرف على الأقل" required><button class="btn primary block" style="margin-top:10px">حفظ</button></form>`, (m, close) => {
-      $('form', m).onsubmit = async e => { e.preventDefault(); try { await api('user_update', { id: b.dataset.pw, password: e.target.password.value }); close(); RA.toast('تغيّرت كلمة المرور'); } catch (er) { RA.toast(RA.errText(er)); } };
-    }));
-    $$('[data-dis]', w).forEach(b => b.onclick = async () => { await api('user_update', { id: b.dataset.dis, disabled: +b.dataset.v }); RA.render(); });
-    $$('[data-unlock]', w).forEach(b => b.onclick = () => RA.modal('فتح كتاب للطالب بدون رمز', `<form><select class="input" name="book">${bookOpts('twh1', true)}</select><button class="btn primary block" style="margin-top:10px">افتح</button></form>`, (m, close) => {
-      $('form', m).onsubmit = async e => { e.preventDefault(); await api('user_update', { id: b.dataset.unlock, unlock: e.target.book.value }); close(); RA.toast('فُتح الكتاب للطالب'); };
-    }));
+  RA.route('/a/student/:id', id => RA.studentReport(id, '#/t/classes'), { roles: ['admin'] });
+
+  // ───────────── book prices (admin) ─────────────
+  RA.route('/a/prices', async () => {
+    const p = await api('pay_config');
+    const row = (k, l) => `<label class="price-row"><span>${esc(l)}</span><input class="input" data-price="${k}" inputmode="decimal" dir="ltr" value="${esc(p.prices[k] || '')}" placeholder="—"></label>`;
+    const w = RA.page('الأسعار', `<h1 class="h1">أسعار الكتب</h1><p class="sub">اترك الخانة فارغة لكتاب لا يُباع. لا يوجد دفع داخل المكتبة: يدفع وليّ الأمر للأكاديمية ثم تعطيه رمز الوصول.</p>
+      <form class="card" data-pf style="margin-top:12px"><label class="f" for="cur">العملة</label><select class="input" id="cur" name="cur" style="width:120px" dir="ltr">${['USD', 'EUR', 'GBP', 'SAR'].map(c => `<option ${c === p.currency ? 'selected' : ''}>${c}</option>`).join('')}</select>
+        <div class="price-grid" style="margin-top:10px">${row('ALL', 'كل الكتب (عرض كامل)')}${(RA.catalog || []).map(b => row(b.key, b.title)).join('')}</div>
+        <label class="agree"><input type="checkbox" name="show" ${p.show ? 'checked' : ''}><span>أظهر الأسعار للطلاب وأولياء الأمور</span></label>
+        <button class="btn primary" style="margin-top:12px">حفظ</button></form>`, { back: '#/' });
+    $('[data-pf]', w).onsubmit = async e => { e.preventDefault(); const f = e.target, prices = {}; $$('[data-price]', f).forEach(i => { prices[i.dataset.price] = i.value.trim(); });
+      try { await api('prices_save', { currency: f.cur.value, prices, show: f.show.checked }); RA._pay = null; RA.toast('حُفظت الأسعار'); } catch (x) { RA.toast(RA.errText(x)); } };
   }, { roles: ['admin'] });
-  RA.route('/a/student/:id', id => RA.studentReport(id, '#/a/users?role=student'), { roles: ['admin'] });
 
   // ───────────── parents ─────────────
   RA.parentHome = async () => {
@@ -231,6 +209,6 @@
         <div class="row"><button class="btn primary" data-act="${esc(k.id)}">📖 اقرأ مع ${esc(k.name.split(' ')[0])}</button><a class="btn small" href="#/p/child/${k.id}">التقرير والتوقيعات ←</a></div></div>`).join('')
         : '<p class="card empty">لا يظهر أبناء بعد. تأكّد أن بريدك مسجّل لدى الأكاديمية.</p>'}</div>`);
     $$('[data-act]', w).forEach(b => b.onclick = () => RA.actAs(b.dataset.act));
-  };;
+  };
   RA.route('/p/child/:id', id => RA.studentReport(id, '#/'), { roles: ['parent'] });
 })(window.RA);

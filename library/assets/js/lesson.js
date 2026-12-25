@@ -28,11 +28,11 @@
     const [bk] = await Promise.all([RA.book(key), RA.loadFR().catch(() => null), RA.user.role === 'student' ? RA.loadProgress() : null]);
     const info = RA.bookInfo(key);
     const L = bk.lessons[n];
-    if (!L) return RA.go('#/book/' + key);
+    if (!L || (bk.order && !bk.order.includes(n) && !RA.canEdit())) return RA.go('#/book/' + key);
     const unit = bk.units.find(u => u.lessons.includes(n)) || { title: '' };
     const label = bk.labels[n - 1] || num(n);
     const stu = RA.user.role === 'student', staff = RA.isStaff();
-    const all = Object.keys(bk.lessons).map(Number).sort((a, b) => a - b);
+    const all = bk.order || Object.keys(bk.lessons).map(Number).sort((a, b) => a - b);
     const prevN = all[all.indexOf(n) - 1], nextN = all[all.indexOf(n) + 1];
     const hasQuiz = bk.quizLessons.includes(n);
 
@@ -90,7 +90,7 @@
       const d = L[k];
       if (k === 'goals') return d.map((x, i) => `<div class="item goal" style="--sc:${SEC.goals[3]}">${stu ? `<button class="ck ${goalsState[i] ? 'on' : ''}" data-goal="${i}" aria-pressed="${!!goalsState[i]}" aria-label="أستطيع هذا">${goalsState[i] ? '✓' : ''}</button>` : `<span class="num">${num(i + 1)}</span>`}<div class="txt">${pairHtml(x)}</div></div>`).join('')
         + (stu ? '<p class="sub">ضع علامة ✓ عندما تستطيع تحقيق الهدف.</p>' : '');
-      if (k === 'pics') return (L.picHead ? `<div class="boxy" style="text-align:center">${pairHtml(L.picHead)}</div>` : '') + `<div class="pics">${d.map(p => `<figure class="pic" style="margin:0"><img src="${esc(p[0])}" alt="${esc(p[1])}" loading="lazy" data-zoom><figcaption class="cap"><div class="ar">${esc(p[1])}</div>${RA.tr(p) ? `<div class="trl">${esc(RA.tr(p))}</div>` : ''}</figcaption></figure>`).join('')}</div>`;
+      if (k === 'pics') return (L.picHead ? `<div class="boxy" style="text-align:center">${pairHtml(L.picHead)}</div>` : '') + `<div class="pics">${d.map(p => `<figure class="pic" style="margin:0"><img src="${esc(RA.img(p[0]))}" alt="${esc(p[1])}" loading="lazy" data-zoom><figcaption class="cap"><div class="ar">${esc(p[1])}</div>${RA.tr(p) ? `<div class="trl">${esc(RA.tr(p))}</div>` : ''}</figcaption></figure>`).join('')}</div>`;
       if (k === 'letters') return d.map((g, i) => withAudio(k, i, null, `<div class="col" style="align-items:center">${g.h ? `<div class="boxy" style="text-align:center;width:100%">${pairHtml(g.h)}</div>` : ''}<div class="chipsrow">${String(g.chips || '').split(' ').filter(Boolean).map(c => `<span class="letter">${esc(c)}</span>`).join('')}</div>${g.note ? `<div style="text-align:center">${pairHtml(g.note)}</div>` : ''}</div>`)).join('');
       if (k === 'tables') return d.map((tb, ti) => `<div class="col"><div class="boxy" style="text-align:center">${pairHtml(tb.h)}</div><div class="tablewrap"><table class="ttable"><thead><tr>${tb.cols.map(c => `<th>${esc(c)}</th>`).join('')}${staff || stu ? '<th class="sr">صوت</th>' : ''}</tr></thead><tbody>${tb.rows.map((r, ri) => {
           const tr = RA.prefs.lang === 'fr' ? r[2] : RA.prefs.lang === 'en' ? r[1] : '';
@@ -124,7 +124,7 @@
     // Story steps: first step groups the goals with the links, the last step invites the quiz
     const steps = L.checks ? [] : (() => { const s = []; const intro = sections.filter(k => ['goals', 'before', 'after'].includes(k)); if (intro.length) s.push(intro); sections.filter(k => !intro.includes(k)).forEach(k => s.push([k])); s.push(['__done']); return s; })();
 
-    const w = RA.page(info.title, '', { back: '#/book/' + key });
+    const w = RA.page(info.title, '', { back: '#/book/' + key, size: 'read' });
     const live = () => (st.classes || []).find(c => c.live_url);
     const draw = () => {
       ink.keep();
@@ -132,7 +132,7 @@
       const head = `<div class="lesson-head"><span class="n"><small>الدرس</small>${esc(label)}</span>
         <div class="grow"><div class="unitname">${esc(unit.title)}</div><h1>${esc(L.title)}</h1>${RA.tr(L.t, 0) ? `<div class="tr">${esc(RA.tr(L.t, 0))}</div>` : ''}</div></div>`;
       const bar = `<div class="lesson-bar" role="toolbar" aria-label="أدوات الدرس">
-        ${L.checks ? '' : `<button class="btn ${st.story ? 'primary' : ''}" data-mode aria-pressed="${st.story}">${st.story ? 'خطوة بخطوة' : 'الدرس كاملًا'}</button>`}
+        ${L.checks ? '' : `<button class="btn ${st.story ? 'primary' : ''}" data-mode aria-pressed="${st.story}" aria-label="${st.story ? 'خطوة بخطوة' : 'الدرس كاملًا'}" title="${st.story ? 'خطوة بخطوة' : 'الدرس كاملًا'}">${icon(st.story ? 'steps' : 'notes', 18)}<span class="hide-sm">${st.story ? 'خطوة بخطوة' : 'الدرس كاملًا'}</span></button>`}
         <button class="btn" data-aa aria-label="حجم الخط واللغة">${icon('aa', 20)}<span class="hide-sm">الخط واللغة</span></button>
         <button class="btn ${st.tool !== null ? 'primary' : ''}" data-tools aria-pressed="${st.tool !== null}" aria-label="أدوات الكتابة">${icon('pen', 18)}<span class="hide-sm">أدوات</span></button>
         <button class="btn" data-note aria-label="ملاحظة">${icon('notes', 18)}<span class="hide-sm">ملاحظة</span>${st.notes.length ? ` (${num(st.notes.length)})` : ''}</button>
@@ -151,7 +151,7 @@
       } else body = `<div class="stack">${sections.map(k => secHtml(k, 0, true)).join('')}</div><div id="endmark"></div>`;
       w.innerHTML = `${lv ? `<div class="card live" style="margin-bottom:12px"><span class="dotlive"></span><div class="grow"><b>الدرس المباشر مع ${esc(lv.teacher)}</b>${lv.live_time ? `<div class="sub">${esc(lv.live_time)}</div>` : ''}</div><a class="btn primary small" href="${esc(lv.live_url)}" target="_blank" rel="noopener">${icon('live', 18)} انضم</a></div>` : ''}
         ${head}${bar}<div class="content-wrap" id="cw">${body}<div class="layer" id="layer"><canvas id="cv-hl" style="opacity:.42"></canvas><canvas id="cv-pen"></canvas></div></div>
-        ${st.notes.length ? `<div class="section-title"><h2 class="h2">ملاحظاتي على هذا الدرس</h2><a href="#/notes">كل ملاحظاتي ←</a></div><div class="grid g2">${st.notes.map(x => `<div class="card" style="background:${esc(x.color || '#fff')}"><b>${esc(x.title || 'ملاحظة')}</b><p style="white-space:pre-line;margin:6px 0 0">${esc(x.body)}</p></div>`).join('')}</div>` : ''}
+        ${st.notes.length ? `<div class="section-title"><h2 class="h2">ملاحظاتي على هذا الدرس</h2><a href="#/notes">كل ملاحظاتي ←</a></div><div class="grid g2">${st.notes.map(x => `<div class="card note-paper" style="background:${RA.noteColor(x.color)}"><b>${esc(x.title || 'ملاحظة')}</b><p style="white-space:pre-line;margin:6px 0 0">${esc(x.body)}</p></div>`).join('')}</div>` : ''}
         <div class="navlessons">${prevN ? `<a class="btn" href="#/lesson/${key}/${prevN}">${icon('back', 18)} الدرس السابق</a>` : '<span></span>'}
           ${nextN ? `<a class="btn primary" href="#/lesson/${key}/${nextN}">الدرس التالي ${icon('next', 18)}</a>` : `<a class="btn" href="#/book/${key}">فهرس الكتاب</a>`}</div>`;
       wire();
@@ -221,11 +221,13 @@
       el.addEventListener('wheel', e => { if (e.ctrlKey || e.metaKey) { e.preventDefault(); setFs(RA.prefs.fs * Math.exp(-e.deltaY / 400)); } }, { passive: false });
     }
     function aaDialog() {
-      RA.modal('الخط واللغة', `<label class="f" for="fsr">حجم الخط <span id="fsv">${num(Math.round(RA.prefs.fs / 22 * 100))}٪</span></label>
+      RA.modal('الخط واللغة والمظهر', `<label class="f" for="fsr">حجم الخط <span id="fsv">${num(Math.round(RA.prefs.fs / 22 * 100))}٪</span></label>
         <div class="row"><button class="btn" data-m aria-label="تصغير">−</button><input id="fsr" type="range" min="16" max="44" value="${RA.prefs.fs}" class="grow" style="accent-color:var(--green)"><button class="btn" data-p aria-label="تكبير">+</button></div>
         <p class="sub">على الهاتف واللوح: كبّر أو صغّر بإصبعين على الدرس. على الحاسوب: Ctrl مع عجلة الفأرة.</p>
         <label class="f" for="lg">لغة الشرح</label><select id="lg" class="input"><option value="en">English</option><option value="fr">Français</option><option value="ar">العربية فقط</option></select>
+        <span class="f">المظهر (الوضع الليلي يريح العين في الظلام)</span>${RA.nightPicker()}
         <button class="btn primary block" style="margin-top:16px" data-close>تمّ</button>`, (m) => {
+        RA.bindNight(m);
         $('#fsr', m).oninput = e => setFs(+e.target.value);
         $('[data-m]', m).onclick = () => setFs(RA.prefs.fs - 2); $('[data-p]', m).onclick = () => setFs(RA.prefs.fs + 2);
         const lg = $('#lg', m); lg.value = RA.prefs.lang; lg.onchange = () => { RA.setPref('lang', lg.value); draw(); };
@@ -310,12 +312,12 @@
 
   // ───────────── recorder: teachers record reference audio; students record their reading ─────────────
   RA.recorder = (o) => {
-    const canRec = !!(navigator.mediaDevices && window.MediaRecorder);
+    const canRec = !window.RA_DEMO && !!(navigator.mediaDevices && window.MediaRecorder);
     const title = o.mode === 'teacher' ? 'تسجيل صوت المعلّم' : 'سجّل قراءتك';
     RA.modal(title, `<div class="recorder">
         ${o.mode === 'student' && o.ref ? `<p class="sub">استمع أولًا إلى قراءة المعلّم، ثم سجّل قراءتك.</p><audio controls src="${esc(o.ref.url)}"></audio>` : ''}
         ${o.mode === 'teacher' && o.existing ? `<p class="sub">التسجيل الحالي:</p><audio controls src="${esc(o.existing.url)}"></audio>` : ''}
-        ${canRec ? `<button class="recbtn" data-rec aria-label="ابدأ التسجيل">${icon('mic', 34)}</button><p data-status class="sub">اضغط للتسجيل، ثم اضغط مرة أخرى للإيقاف.</p>` : '<p class="sub">المتصفح لا يدعم التسجيل المباشر. اختر ملفًا صوتيًا من جهازك.</p>'}
+        ${canRec ? `<button class="recbtn" data-rec aria-label="ابدأ التسجيل">${icon('mic', 34)}</button><p data-status class="sub">اضغط للتسجيل، ثم اضغط مرة أخرى للإيقاف.</p>` : (window.RA_DEMO ? '<p class="sub">في النسخة التجريبية اختر ملفًا صوتيًا من جهازك. على موقعك يعمل زر التسجيل بالميكروفون مباشرة.</p>' : '<p class="sub">المتصفح لا يدعم التسجيل المباشر. اختر ملفًا صوتيًا من جهازك.</p>')}
         <audio controls data-preview hidden></audio>
         <label class="btn small" style="cursor:pointer">أو اختر ملفًا صوتيًا<input type="file" accept="audio/*" capture data-file hidden></label>
         <div class="row" style="width:100%"><button class="btn primary grow" data-send disabled>${o.mode === 'teacher' ? 'حفظ للطلاب' : 'أرسل إلى المعلّم'}</button>

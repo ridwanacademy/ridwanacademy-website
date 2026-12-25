@@ -1,6 +1,6 @@
 /* Ridwan Library: keeps the app files available on weak internet. Book content comes from the platform database. */
-const V = 'ra-lib-v2';
-const SHELL = ['./', 'index.html', 'assets/app.css?v=2', 'assets/js/fb.js?v=2', 'assets/js/core.js?v=2', 'assets/js/views.js?v=2', 'assets/js/lesson.js?v=2', 'assets/js/quiz.js?v=2', 'assets/js/staff.js?v=2', 'data/catalog.json', 'img/logo-96.png', 'img/logo-192.png'];
+const V = 'ra-lib-v3';
+const SHELL = ['./', 'index.html', 'assets/app.css?v=3', 'assets/js/fb.js?v=3', 'assets/js/core.js?v=3', 'assets/js/views.js?v=3', 'assets/js/lesson.js?v=3', 'assets/js/quiz.js?v=3', 'assets/js/staff.js?v=3', 'assets/js/editor.js?v=3', 'data/catalog.json', 'img/logo-96.png', 'img/logo-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('ra-') && k !== V && !k.startsWith('ridwan-')).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

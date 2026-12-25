@@ -16,6 +16,34 @@
         <p class="sub" style="margin-top:12px">ليس لديك حساب؟ تواصل مع الأكاديمية.</p></div></div></div></div>`;
   }, { public: true });
 
+  // ───────────── privacy ─────────────
+  RA.route('/privacy', async () => {
+    const html = `<article class="card privacy"><h1 class="h1">سياسة الخصوصية</h1>
+      <p>هذه المكتبة تديرها أكاديمية رضوان أونلاين لتعليم أبنائنا، وتستخدم حساب منصة الأكاديمية نفسه. نحفظ ما يلزم للتعلّم فقط، ولا نبيع البيانات، ولا نعرض إعلانات.</p>
+      <h2 class="h2">ما الذي نحفظه؟</h2>
+      <ul><li>الاسم وبيانات الدخول المسجّلة في منصة الأكاديمية. كلمة المرور لا تراها الإدارة ولا المعلّمون.</li>
+        <li>التقدّم في الدروس، ونتائج الاختبارات، والأسئلة التي يخطئ فيها الطالب لتعود إليه في المراجعة.</li>
+        <li>الملاحظات والرسومات على الصفحات، والتوقيعات على تحدّيات الأسرة.</li></ul>
+      <h2 class="h2">من يرى بيانات الطالب؟</h2>
+      <ul><li>الطالب نفسه ووليّ أمره المسجّل في الأكاديمية.</li><li>معلّمو حلقاته.</li><li>إدارة الأكاديمية.</li></ul>
+      <p>لا يرى الطلاب بيانات بعضهم. والملاحظات والرسومات يراها صاحبها وحده داخل المكتبة.</p>
+      <h2 class="h2">حذف البيانات</h2>
+      <p>لتصحيح البيانات أو حذفها يتواصل الطالب أو وليّ أمره مع إدارة الأكاديمية.</p>
+      <h2 class="h2">الحفظ والأمان</h2>
+      <p>تُحفظ البيانات في خدمة Google Firebase، ويُتصل بها اتصالًا مشفّرًا (https).</p>
+      <details class="privacy-en" lang="en"><summary>In English</summary>
+        <p>Ridwan Online Academy runs this library to teach our children, using the same account as the academy platform. We keep only what learning needs, never sell data and show no ads.</p>
+        <p><b>What we keep:</b> name and sign-in details from the platform (staff cannot see passwords); lesson progress and quiz results; notes and drawings; family-challenge signatures.</p>
+        <p><b>Who sees it:</b> the student, their registered parent, the teachers of their halaqat and the academy's administration. Students never see each other's data; notes and drawings show only to the person who made them.</p>
+        <p><b>Correcting or deleting data:</b> contact the academy. Data is stored with Google Firebase over an encrypted connection.</p></details>
+      <details class="privacy-en" lang="fr" dir="ltr"><summary>En français</summary>
+        <p>Ridwan Online Academy gère cette bibliothèque avec le même compte que la plateforme. Nous gardons seulement ce qui sert à apprendre, sans vente de données ni publicité : nom et identifiants, progression et résultats, notes et dessins, signatures familiales.</p>
+        <p>L'élève, son parent enregistré, les enseignants de ses halaqat et l'administration voient ces données ; les notes et dessins ne s'affichent que pour leur auteur. Pour corriger ou supprimer des données, contactez l'académie. Les données sont stockées chez Google Firebase, avec une connexion chiffrée.</p></details>
+    </article>`;
+    if (RA.user) RA.page('الخصوصية', html, { back: '#/me' });
+    else document.getElementById('app').innerHTML = `<div class="wrap" style="max-width:820px;margin:0 auto;padding:18px 16px 40px"><a class="btn" href="#/login" style="margin-bottom:12px">${icon('back', 18)} صفحة الدخول</a>${html}</div>`;
+  }, { public: true });
+
   // ───────────── home ─────────────
   RA.route('/', async () => {
     const role = RA.user.role;
@@ -34,12 +62,12 @@
         const bk = await RA.book(b.key).catch(() => null);
         const l = bk && bk.lessons[h.last.lesson];
         cont = `<a class="card continue" href="#/lesson/${b.key}/${h.last.lesson}">
-          <div class="grow"><div class="kicker">تابع من حيث توقّفت</div><h2>${esc(l ? l.title : '')}</h2><div class="sub">${esc(b.title)}</div></div>
+          <span class="thumb">${RA.coverHtml(b, { noLock: true })}</span><div class="grow"><div class="kicker">تابع من حيث توقّفت</div><h2>${esc(l ? l.title : '')}</h2><div class="sub">${esc(b.title)}</div></div>
           <span class="btn gold">أكمل القراءة</span></a>`;
       }
     } else {
       const first = mine[0] || cat[0];
-      if (first) cont = `<a class="card continue" href="#/book/${first.key}"><div class="grow"><div class="kicker">ابدأ رحلتك</div><h2>${esc(first.title)}</h2><div class="sub">الدرس الأول ينتظرك</div></div><span class="btn gold">ابدأ الآن</span></a>`;
+      if (first) cont = `<a class="card continue" href="#/book/${first.key}"><span class="thumb">${RA.coverHtml(first, { noLock: true })}</span><div class="grow"><div class="kicker">ابدأ رحلتك</div><h2>${esc(first.title)}</h2><div class="sub">الدرس الأول ينتظرك</div></div><span class="btn gold">ابدأ الآن</span></a>`;
     }
     const live = cls.classes.filter(c => c.live_url).map(c => `<div class="card live"><span class="dotlive"></span><div class="grow"><b>الدرس المباشر: ${esc(c.name)}</b><div class="sub">${esc(c.teacher)}${c.live_time ? ' · ' + esc(c.live_time) : ''}</div></div>
       <a class="btn primary small" href="${esc(c.live_url)}" target="_blank" rel="noopener">${icon('live', 18)} انضم</a></div>`).join('');
@@ -47,12 +75,12 @@
     const todo = asg.assignments.filter(a => !+a.completed);
     const asgHtml = todo.length ? todo.slice(0, 6).map(a => {
       const b = RA.bookInfo(a.book_key); const late = a.due && a.due < today;
-      return `<a class="lessonrow" href="#/lesson/${a.book_key}/${a.lesson}"><span class="num open">${num(a.lesson)}</span>
+      return `<a class="lessonrow" href="#/lesson/${a.book_key}/${a.lesson}"><span class="num open">${esc(RA.label(a.book_key, +a.lesson))}</span>
         <span class="t" style="font-family:var(--ui);font-size:15px"><b>${esc(b ? b.title : a.book_key)}</b><small>${a.note ? esc(a.note) : 'اقرأ الدرس ثم اختبر نفسك'}</small></span>
         ${a.due ? `<span class="pill ${late ? 'red' : 'gold'}">${late ? 'متأخر' : 'حتى'} ${esc(a.due)}</span>` : ''}</a>`;
     }).join('') : '<p class="empty">لا توجد واجبات الآن. أحسنت!</p>';
-    const books = mine.length ? mine.map(b => { const s = RA.bookStats(b.key); return `<a class="card" href="#/book/${b.key}" style="display:flex;gap:12px;align-items:center">
-        <span class="num" style="background:${b.color};color:#fff">${esc(b.subject.charAt(0))}</span>
+    const books = mine.length ? mine.map(b => { const s = RA.bookStats(b.key); return `<a class="card bookprog" href="#/book/${b.key}">
+        <span class="thumb">${RA.coverHtml(b, { noLock: true })}</span>
         <span class="grow"><b>${esc(b.title)}</b><div class="bar" style="margin:6px 0"><i style="width:${s.pct}%"></i></div><span class="sub">${num(s.done)} من ${num(s.total)} درسًا · ${RA.starsHtml(Math.min(3, Math.round(s.stars / Math.max(1, s.done))))}</span></span></a>`; }).join('')
       : `<div class="card"><p>لم تفتح أي كتاب بعد. أدخل رمز الوصول الذي أعطتك إيّاه الأكاديمية.</p><button class="btn gold" data-redeem>${icon('key', 18)} أدخل رمز الوصول</button></div>`;
     const badges = RA.badges();
@@ -65,8 +93,6 @@
         <section class="card col"><h2 class="h2">مراجعتي اليوم</h2>
           ${h.review_due ? `<p>عندك <b>${num(h.review_due)}</b> سؤالًا أخطأت فيها سابقًا. راجعها الآن لتثبت في ذاكرتك.</p><a class="btn primary" href="#/review">${icon('review', 18)} ابدأ المراجعة</a>`
             : '<p class="sub">لا توجد أسئلة للمراجعة اليوم. الأسئلة التي تخطئ فيها تعود إليك بعد يوم، ثم بعد ٣ أيام، ثم بعد أسبوع.</p>'}
-          ${RA.unread ? `<a class="btn" href="#/messages">${icon('mail', 18)} رسائل جديدة من المعلّم (${num(RA.unread)})</a>` : ''}
-          ${h.recordings_reviewed ? `<a class="btn" href="#/me">${icon('mic', 18)} المعلّم استمع إلى ${num(h.recordings_reviewed)} من تسجيلاتك</a>` : ''}
         </section>
       </div>
       <div class="section-title"><h2 class="h2">كتبي وتقدّمي</h2><a href="#/library">كل الكتب ←</a></div>
@@ -104,12 +130,32 @@
     };
   });
 
+  // ───────────── book prices ─────────────
+  RA.payConfig = () => RA._pay || (RA._pay = api('pay_config').catch(() => ({ enabled: false, prices: {} })));
+  // Prices read left to right ("$15", "£12.50") even inside Arabic text.
+  RA.money = (v, cur) => {
+    let s;
+    try { s = new Intl.NumberFormat('en', { style: 'currency', currency: cur, currencyDisplay: 'narrowSymbol', minimumFractionDigits: +v % 1 ? 2 : 0 }).format(+v); }
+    catch (_) { s = v + ' ' + cur; }
+    return '\u2066' + s + '\u2069';
+  };
+  RA.route('/buy/:key', async key => {
+    const cfg = await RA.payConfig(); const all = key === 'ALL', b = all ? null : RA.bookInfo(key), price = cfg.prices[key]; const back = all || !b ? '#/library' : '#/book/' + key;
+    if (!cfg.enabled || !price || (!all && !b)) return RA.go(back);
+    const w = RA.page('الكتاب وسعره', `<div class="card col" style="max-width:640px;margin:0 auto"><h1 class="h1">${all ? 'كل كتب المكتبة' : esc(b.title)}</h1>
+      <div class="price">${esc(RA.money(price, cfg.currency))}</div><p class="sub">دفعة واحدة، ويبقى الكتاب مفتوحًا للطالب.</p>
+      <p>تواصل مع إدارة الأكاديمية للدفع، ثم أدخل رمز الوصول الذي تعطيك إيّاه.</p>
+      <div class="row">${RA.user.role === 'student' ? `<button class="btn gold" data-redeem>${icon('key', 18)} أدخل رمز الوصول</button>` : ''}<a class="btn" href="/app/">منصة الأكاديمية</a></div></div>`, { back });
+    const r = $('[data-redeem]', w); if (r) r.onclick = () => RA.redeemDialog();
+  }, { roles: ['student', 'parent'] });
+
   // ───────────── library ─────────────
   RA.route('/library', async (q) => {
-    const cat = RA.catalog || [];
+    const cat = (RA.catalog || []).filter(b => b.lessons || RA.canEdit());   // a new book shows once it has lessons
     if (RA.user.role === 'student') await RA.loadProgress();
     let subj = RA.store.get('libSubj', 'all');
     const subjects = [...new Set(cat.map(b => b.subject))];
+    const pay = ['student', 'parent'].includes(RA.user.role) ? await RA.payConfig() : { enabled: false, prices: {} };
     const w = RA.page('المكتبة', '');
     const draw = () => {
       const list = cat.filter(b => subj === 'all' || b.subject === subj);
@@ -121,7 +167,9 @@
         <div class="g-books">${list.map(b => { const s = RA.user.role === 'student' ? RA.bookStats(b.key) : null;
           return `<a class="bookcard" href="#/book/${b.key}">${RA.coverHtml(b)}
             ${s ? `<div class="bar"><i style="width:${s.pct}%"></i></div>` : ''}
-            <div class="meta"><span>${num(b.quiz)} درسًا</span>${s && s.done ? `<span>${num(s.done)} مكتمل</span>` : `<span>${num(b.units)} وحدات</span>`}</div></a>`; }).join('')}</div>`;
+            <div class="meta"><span>${num(b.quiz)} درسًا</span>${s && s.done ? `<span>${num(s.done)} مكتمل</span>` : `<span>${num(b.units)} وحدات</span>`}</div>
+            ${pay.enabled && pay.prices[b.key] && !RA.books.includes(b.key) ? `<span class="price-tag">${esc(RA.money(pay.prices[b.key], pay.currency))}</span>` : ''}</a>`; }).join('')}</div>
+        ${pay.enabled && pay.prices.ALL && RA.books.length < cat.length ? `<a class="card continue" href="#/buy/ALL" style="margin-top:18px"><div class="grow"><div class="kicker">العرض الكامل</div><h2>كل الكتب (${num(cat.length)} كتابًا)</h2><div class="sub">التوحيد والفقه والتجويد والأذكار والآداب والمستوى التمهيدي</div></div><span class="btn gold">${esc(RA.money(pay.prices.ALL, pay.currency))}</span></a>` : ''}`;
       $$('[data-s]', w).forEach(c => c.onclick = () => { subj = c.dataset.s; RA.store.set('libSubj', subj); draw(); });
       const r = $('[data-redeem]', w); if (r) r.onclick = () => RA.redeemDialog();
     };
@@ -137,7 +185,8 @@
     const asg = stu ? (await api('assignments')).assignments.filter(a => a.book_key === key) : [];
     const s = stu ? RA.bookStats(key) : null;
     const open = RA.canOpen(key, 9999);
-    let next = 1;
+    const first = (bk.order || [])[0];
+    let next = first;
     if (stu) for (const n of bk.quizLessons) { if (!+(RA.prog(key, n) || {}).completed) { next = n; break; } next = n; }
     const lessonRow = n => {
       const l = bk.lessons[n]; const p = RA.prog(key, n) || {};
@@ -149,18 +198,19 @@
       return `<a class="lessonrow" href="#/lesson/${key}/${n}"><span class="${cls}">${mark}</span>
         <span class="t">${esc(l.title)}<small>${esc(RA.tr(l.t, 0) || '')}</small></span>
         ${due ? `<span class="pill gold">واجب</span>` : ''}${+p.stars ? RA.starsHtml(+p.stars) : ''}
-        ${!can ? `<span class="pill gray">${icon('lock', 14)}</span>` : (n <= (RA.free || 0) && !open && !RA.isStaff() ? '<span class="pill">مجاني</span>' : '')}
+        ${!can ? `<span class="pill gray">${icon('lock', 14)}</span>` : (RA.isFree(key, n) && !open && !RA.isStaff() ? '<span class="pill">مجاني</span>' : '')}
         ${isReview ? '<span class="pill gold">تقويم</span>' : ''}</a>`;
     };
     const unitDone = u => stu && u.lessons.filter(n => bk.quizLessons.includes(n)).every(n => +(RA.prog(key, n) || {}).completed);
+    const pay = open || RA.isStaff() ? { enabled: false, prices: {} } : await RA.payConfig();
     const w = RA.page(info.title, `
       <div class="bookhead">${RA.coverHtml(info)}
         <div class="col" style="gap:8px"><h1 class="h1">${esc(info.subject)}</h1><div class="sub">${esc(info.level)} · ${num(info.quiz)} درسًا · ${num(info.units)} وحدات</div>
           ${s ? `<div class="bar"><i style="width:${s.pct}%"></i></div><div class="sub">أكملت ${num(s.done)} من ${num(s.total)} (${num(s.pct)}٪)</div>` : ''}
-          <div class="row">${open ? `<a class="btn primary" href="#/lesson/${key}/${next}">${s && s.done ? 'تابع الدرس ' + num(next) : 'ابدأ الدرس الأول'}</a>`
-            : `<a class="btn primary" href="#/lesson/${key}/1">جرّب الدرس الأول مجانًا</a>${stu ? `<button class="btn gold" data-redeem>${icon('key', 18)} افتح الكتاب برمز</button>` : ''}`}
+          <div class="row">${!first ? '' : open ? `<a class="btn primary" href="#/lesson/${key}/${next}">${s && s.done ? 'تابع ' + esc(RA.lessonName(key, next)) : 'ابدأ الدرس الأول'}</a>`
+            : `<a class="btn primary" href="#/lesson/${key}/${first}">جرّب الدرس الأول مجانًا</a>${pay.enabled && pay.prices[key] && (stu || RA.user.role === 'parent') ? `<a class="btn gold" href="#/buy/${key}">${icon('card', 18)} سعر الكتاب · ${esc(RA.money(pay.prices[key], pay.currency))}</a>` : ''}${stu ? `<button class="btn" data-redeem>${icon('key', 18)} عندي رمز</button>` : ''}`}
             ${s && s.total && s.done >= s.total ? `<a class="btn gold" href="#/cert/${key}">${icon('cert', 18)} شهادتي</a>` : ''}</div></div></div>
-      <div class="stack" style="margin-top:18px">${bk.units.map((u, i) => `<details class="card unit" ${i < 2 || u.lessons.includes(next) ? 'open' : ''}>
+      <div class="stack" style="margin-top:18px">${!first ? `<div class="card empty"><p>لا دروس في هذا الكتاب بعد.</p>${RA.canEdit && RA.canEdit() ? `<a class="btn primary" href="#/edit/${key}">أضف الدروس</a>` : ''}</div>` : ''}${bk.units.filter(u => u.lessons.length).map((u, i) => `<details class="card unit" ${i < 2 || u.lessons.includes(next) ? 'open' : ''}>
         <summary>${unitDone(u) ? '🏅' : ''}<span>${esc(u.title)}</span><span class="pill gray">${num(u.lessons.length)}</span><span class="chev">▾</span></summary>
         ${u.lessons.map(lessonRow).join('')}
         ${u.lessons.filter(n => bk.quizLessons.includes(n)).length > 1 && RA.canOpen(key, u.lessons[u.lessons.length - 1]) ? `<div class="lessonrow" style="justify-content:flex-end"><a class="btn small" href="#/unit/${key}/${i}">${icon('quiz', 18)} اختبار الوحدة</a></div>` : ''}
@@ -192,7 +242,7 @@
       res.innerHTML = `<p class="sub">${num(hits.length)}${hits.length === 200 ? '+' : ''} نتيجة</p>` + (hits.length ? `<div class="stack">${hits.map(r => {
         const b = RA.bookInfo(r[0]) || { title: r[0], color: '#999' };
         return `<a class="card hit" href="#/lesson/${r[0]}/${r[1]}?sec=${r[2]}&hl=${encodeURIComponent(term)}"><span style="width:6px;align-self:stretch;border-radius:3px;background:${b.color}"></span>
-          <span class="grow"><span class="where">${esc(b.title)} · الدرس ${num(r[1])} · ${esc(SECN[r[2]] || '')}</span><div class="ar">${RA.highlight(r[3], term)}</div></span></a>`; }).join('')}</div>` : '<p class="empty">لا توجد نتائج. جرّب كلمة أخرى.</p>');
+          <span class="grow"><span class="where">${esc(b.title)} · ${esc(RA.lessonName(r[0], r[1]))} · ${esc(SECN[r[2]] || '')}</span><div class="ar">${RA.highlight(r[3], term)}</div></span></a>`; }).join('')}</div>` : '<p class="empty">لا توجد نتائج. جرّب كلمة أخرى.</p>');
     };
     f.onsubmit = e => { e.preventDefault(); history.replaceState(null, '', '#/search?q=' + encodeURIComponent(f.q.value)); run(); };
     run();
@@ -221,14 +271,14 @@
       w.innerHTML = `<div class="row" style="justify-content:space-between"><h1 class="h1">دفتر ملاحظاتي</h1><button class="btn gold" data-new>${icon('plus', 18)} ملاحظة جديدة</button></div>
         <div class="notes-layout" style="margin-top:14px">
           <aside class="col"><input class="input" placeholder="ابحث في ملاحظاتي…" value="${esc(filter)}" data-filter aria-label="بحث في الملاحظات">
-            ${list.length ? list.map(n => { const b = RA.bookInfo(n.book_key); return `<button class="notecard ${cur && cur.id === n.id ? 'on' : ''}" style="background:${esc(n.color || '#fff')}" data-id="${n.id}">
-              <b>${esc(n.title || 'بلا عنوان')}</b>${b ? `<span class="sub">${esc(b.title)}${n.lesson ? ' · الدرس ' + num(n.lesson) : ''}</span>` : ''}<p>${esc(n.body)}</p></button>`; }).join('') : '<p class="empty">لا توجد ملاحظات بعد.</p>'}</aside>
+            ${list.length ? list.map(n => { const b = RA.bookInfo(n.book_key); return `<button class="notecard note-paper ${cur && cur.id === n.id ? 'on' : ''}" style="background:${RA.noteColor(n.color)}" data-id="${n.id}">
+              <b>${esc(n.title || 'بلا عنوان')}</b>${b ? `<span class="sub">${esc(b.title)}${n.lesson ? ' · ' + esc(RA.lessonName(n.book_key, n.lesson)) : ''}</span>` : ''}<p>${esc(n.body)}</p></button>`; }).join('') : '<p class="empty">لا توجد ملاحظات بعد.</p>'}</aside>
           <section class="card">${cur ? `<form class="col" style="gap:4px">
             <label class="f" for="nt">عنوان الملاحظة</label><input class="input" id="nt" name="title" value="${esc(cur.title)}">
             <div class="row"><div class="grow"><label class="f" for="nb">الكتاب</label><select class="input" id="nb" name="book"><option value="">بلا كتاب</option>${(RA.catalog || []).map(b => `<option value="${b.key}" ${b.key === cur.book_key ? 'selected' : ''}>${esc(b.title)}</option>`).join('')}</select></div>
               <div style="width:110px"><label class="f" for="nl">الدرس</label><input class="input" id="nl" name="lesson" type="number" min="1" value="${esc(cur.lesson || '')}"></div></div>
             <label class="f">لون الملاحظة</label><div class="row">${COLORS.map(c => `<button type="button" class="swatch ${cur.color === c ? 'on' : ''}" style="background:${c}" data-c="${c}" aria-label="لون"></button>`).join('')}</div>
-            <label class="f" for="nx">نص الملاحظة</label><textarea class="input" id="nx" name="body" style="min-height:220px;background:${esc(cur.color)};font-family:var(--read);font-size:20px">${esc(cur.body)}</textarea>
+            <label class="f" for="nx">نص الملاحظة</label><textarea class="input note-paper" id="nx" name="body" style="min-height:220px;background:${RA.noteColor(cur.color)};font-family:var(--read);font-size:20px">${esc(cur.body)}</textarea>
             <div class="row" style="margin-top:10px"><button class="btn primary">حفظ</button>${cur.id ? `<button type="button" class="btn danger" data-del>حذف</button>` : ''}
               ${cur.book_key && cur.lesson ? `<a class="btn" href="#/lesson/${cur.book_key}/${cur.lesson}">افتح الدرس</a>` : ''}</div></form>` : '<p class="empty">اختر ملاحظة أو أنشئ واحدة جديدة.</p>'}</section></div>`;
       $('[data-new]', w).onclick = () => { cur = { id: 0, book_key: '', lesson: '', title: '', body: '', color: COLORS[0] }; draw(); };
@@ -270,10 +320,13 @@
         ${u.role === 'student' ? `<section class="card col"><h2 class="h2">رموز الوصول</h2><p class="sub">الكتب المفتوحة: ${esc((RA.books || []).map(k => (RA.bookInfo(k) || {}).title).join('، ') || 'لا شيء بعد')}</p><button class="btn gold" data-redeem>${icon('key', 18)} أدخل رمزًا</button></section>` : ''}
         ${RA.kids && RA.kids.length ? `<section class="card col"><h2 class="h2">اقرأ مع</h2>${RA.kids.map(k => `<button class="btn" data-act="${esc(k.id)}">📖 ${esc(k.name)}</button>`).join('')}</section>` : ''}
       </div>
-      <button class="btn danger" style="margin-top:18px" data-out>${icon('out', 18)} تسجيل الخروج</button>`);
+      <section class="card col" style="margin-top:14px"><h2 class="h2">المظهر</h2><p class="sub">الوضع الليلي ألوان داكنة تريح العين عند القراءة ليلًا. يُحفظ اختيارك على هذا الجهاز.</p>${RA.nightPicker()}</section>
+      <p class="sub" style="margin-top:18px">${icon('shield', 16)} <a href="#/privacy">الخصوصية وبياناتي</a>: ما الذي نحفظه، ومن يراه، وكيف تطلب حذف حسابك.</p>
+      <button class="btn danger" style="margin-top:8px" data-out>${icon('out', 18)} تسجيل الخروج</button>`);
     const rd = $('[data-redeem]', w); if (rd) rd.onclick = () => RA.redeemDialog();
     $$('[data-act]', w).forEach(b => b.onclick = () => RA.actAs(b.dataset.act));
     $('[data-out]', w).onclick = () => RA.logout();
+    RA.bindNight(w);
   });
 
   // ───────────── messages ─────────────
