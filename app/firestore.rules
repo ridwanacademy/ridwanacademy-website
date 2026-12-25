@@ -126,13 +126,49 @@ service cloud.firestore {
     match /attendance/{id} {         // whole-halaqa register: staff and the halaqa's teacher only (families see attendance in /lessons)
       allow read: if canSee('students') || (isTeacher() && resource.data.teacherUid == request.auth.uid);
       allow create, update: if can('students') || (isTeacher() && tEdit('lessons') && request.resource.data.teacherUid == request.auth.uid
-        && get(/databases/$(db)/documents/classes/$(request.resource.data.classId)).data.teacherUid == request.auth.uid);
+        && get(/databases/$(db)/documents/classes/$(request.resource.data.classId)).data.teacherUid == request.auth.uid)
+        || (subDay(request.resource.data) && id == request.resource.data.classId + '_' + request.resource.data.date);
       allow delete: if can('students');
     }
+    // a substitute teacher records one class on one day, only while the Admin's assignment exists; the lesson stays with the class teacher
+    function subDoc(d) { return get(/databases/$(db)/documents/subs/$(d.classId + '_' + d.date)).data; }
+    function subDay(d) { return isTeacher() && tEdit('lessons') && d.subUid == request.auth.uid && subDoc(d).uid == request.auth.uid && d.teacherUid == subDoc(d).teacherUid; }
+    match /subs/{id} {
+      allow read: if canSee('classes') || (isTeacher() && resource.data.uid == request.auth.uid);
+      allow write: if can('classes');
+    }
+    // make-up classes and who substitutes on which day: class name, date, time and teacher name only
+    match /dayplan/{id} {
+      function mkOwn(d) { return d.kind == 'makeup' && isTeacher() && tEdit('halaqa') && get(/databases/$(db)/documents/classes/$(d.classId)).data.teacherUid == request.auth.uid; }
+      allow read: if hasUser();
+      allow create, update: if (can('classes') || (mkOwn(request.resource.data) && (resource == null || mkOwn(resource.data)))) && request.resource.data.by == request.auth.uid
+        && request.resource.data.keys().hasOnly(['kind','classId','className','orig','date','time','state','teacherUid','by','uid','name']);
+      allow delete: if can('classes') || mkOwn(resource.data);
+    }
+    // absence requests: the family asks, the child's teacher or the staff answers
+    match /absreq/{id} {
+      function abStu() { return get(/databases/$(db)/documents/students/$(request.resource.data.sid)).data; }
+      allow read: if canSee('students') || (isTeacher() && request.auth.uid in resource.data.teacherUids) || isParentOf(resource.data);
+      allow list: if hasUser() && me().role in ['student', 'parent'] && myEmail() in resource.data.parentEmails;
+      allow create: if hasUser() && me().role in ['student', 'parent'] && request.resource.data.by == request.auth.uid && request.resource.data.state == 'new'
+        && request.resource.data.keys().hasOnly(['sid','studentName','teacherUids','parentEmails','from','to','reason','state','by','byName','at'])
+        && (isParentOf(abStu()) || abStu().get('studentEmail', '').lower() == myEmail())
+        && request.resource.data.teacherUids == abStu().get('teacherUids', []) && request.resource.data.parentEmails is list
+        && request.resource.data.parentEmails.size() <= 12 && myEmail() in request.resource.data.parentEmails
+        && request.resource.data.from.size() == 10 && request.resource.data.to.size() == 10
+        && shortStr(request.resource.data, 'studentName', 150) && shortStr(request.resource.data, 'byName', 150) && shortStr(request.resource.data, 'reason', 300);
+      allow update: if isAdmin() || ((can('students') || (isTeacher() && tEdit('lessons') && request.auth.uid in resource.data.teacherUids))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state','answer','aBy','aName','aAt'])
+        && request.resource.data.state in ['yes','no'] && request.resource.data.aBy == request.auth.uid && shortStr(request.resource.data, 'answer', 200));
+      allow delete: if isAdmin() || (signedIn() && resource.data.by == request.auth.uid && resource.data.state == 'new');
+    }
     match /lessons/{id} {           // one record per student per lesson day: attendance, new lesson, revision, rating, comment
-      allow read: if canSee('students') || (isTeacher() && resource.data.teacherUid == request.auth.uid) || isParentOf(resource.data);
+      allow read: if canSee('students') || (isTeacher() && resource.data.teacherUid == request.auth.uid) || isParentOf(resource.data)
+        || (isTeacher() && resource.data.subUid == request.auth.uid);
       allow create, update: if can('students') || (isTeacher() && tEdit('lessons') && request.resource.data.teacherUid == request.auth.uid
-        && get(/databases/$(db)/documents/classes/$(request.resource.data.classId)).data.teacherUid == request.auth.uid);
+        && get(/databases/$(db)/documents/classes/$(request.resource.data.classId)).data.teacherUid == request.auth.uid)
+        || (subDay(request.resource.data) && id == request.resource.data.classId + '_' + request.resource.data.date + '_' + request.resource.data.sid
+          && request.resource.data.sid in subDoc(request.resource.data).sids);
       allow delete: if can('students');
     }
     match /notes/{id} {

@@ -1,0 +1,1 @@
+{"name":"ridwan-rules-test","private":true,"type":"module","dependencies":{"@firebase/rules-unit-testing":"5.0.0","firebase":"12.6.0","firebase-tools":"14.26.0"}}
