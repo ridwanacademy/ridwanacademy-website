@@ -266,6 +266,8 @@ service cloud.firestore {
       function rcTeach(d) { return isTeacher() && tEdit('scores') && request.auth.uid in rcStu(d).teacherUids && d.sem in [1, 2, 3, 4] && d.shared == false; }
       function rcText(d) { return d.get('comment', '').size() <= 400 && d.get('snap', '').size() <= 20000; }
       allow read: if isStaff() || (isTeacher() && request.auth.uid in resource.data.teacherUids) || (resource.data.shared == true && isParentOf(resource.data));
+      // families and student logins list only issued cards that carry their own address
+      allow list: if hasUser() && me().role in ['student', 'parent'] && resource.data.shared == true && myEmail() in resource.data.parentEmails;
       allow create: if rcText(request.resource.data) && request.resource.data.by == request.auth.uid && request.resource.data.parentEmails is list && request.resource.data.teacherUids is list
         && (isAdmin() || (rcTeach(request.resource.data) && !request.resource.data.keys().hasAny(['decision', 'snap'])));
       allow update: if rcText(request.resource.data) && request.resource.data.by == request.auth.uid && unchanged(['sid', 'yr', 'sem'])
