@@ -157,6 +157,15 @@ service cloud.firestore {
           || (me().role in ['admin','principal','teacher'] && id == request.auth.uid && request.resource.data.staff == true));
       allow delete: if isAdmin() || (hasUser() && (id == request.auth.uid || id == myEmail()));
     }
+    // change log: staff and teachers add a line when a mark or fee changes; only the Admin reads it; nobody can edit or delete a line
+    match /changes/{id} {
+      allow read: if isAdmin();
+      allow create: if (isStaff() || isTeacher()) && request.resource.data.uid == request.auth.uid && request.resource.data.at == request.time
+        && request.resource.data.keys().hasOnly(['at','uid','by','area','ref','sid','student','item','sem','cls','ch'])
+        && request.resource.data.area in ['scores','submarks','repcards','fees'] && request.resource.data.ch is list && request.resource.data.ch.size() <= 40
+        && shortStr(request.resource.data, 'by', 150) && shortStr(request.resource.data, 'ref', 200) && shortStr(request.resource.data, 'student', 150)
+        && shortStr(request.resource.data, 'item', 120) && shortStr(request.resource.data, 'cls', 120);
+    }
     // surveys: the Admin asks, families answer once, only the Admin reads the answers
     match /surveys/{id} {
       allow read: if hasUser();

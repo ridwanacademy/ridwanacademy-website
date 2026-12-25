@@ -131,4 +131,15 @@ await t('teacher who is not examining cannot pass it',no(pass('t1','l1')));
 await t('names on the certificate cannot be changed',no(pass('t3','l1',{teacherName2:'x'})));
 await t('second teacher records the pass',ok(pass('t3','l1')));
 await t('first teacher records the pass',ok(pass('t2','l5')));
+// change log
+const cg=(u,o={})=>({at:serverTimestamp(),uid:u,by:u,area:'scores',ref:'a1_s1',sid:'s1',student:'One',item:'Quiz',sem:0,cls:'C1',ch:[{f:'mark',a:'7 / 10',b:'9 / 10'}],...o});
+await t('teacher adds a change line',ok(setDoc(doc(as('t1'),'changes/g1'),cg('t1'))));
+await t('teacher cannot sign as someone else',no(setDoc(doc(as('t1'),'changes/g2'),cg('t2'))));
+await t('teacher cannot back-date a line',no(setDoc(doc(as('t1'),'changes/g3'),cg('t1',{at:new Date('2026-01-01')}))));
+await t('teacher cannot read the log',no(getDocs(collection(as('t1'),'changes'))));
+await t('Principal cannot read the log',no(getDocs(collection(as('pr'),'changes'))));
+await t('parent cannot add a line',no(setDoc(doc(as('pa'),'changes/g4'),cg('pa'))));
+await t('Admin reads the log',ok(getDocs(query(collection(as('ad'),'changes'),where('at','>=',new Date('2026-01-01'))))));
+await t('nobody edits a line, not even the Admin',no(updateDoc(doc(as('ad'),'changes/g1'),{by:'x'})));
+await t('nobody deletes a line, not even the Admin',no(deleteDoc(doc(as('ad'),'changes/g1'))));
 console.log(`${n-bad}/${n} passed`);await env.cleanup();process.exit(bad?1:0);
