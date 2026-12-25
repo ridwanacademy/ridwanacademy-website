@@ -42,6 +42,11 @@ service cloud.firestore {
         && request.resource.data.get('perms', []) == get(/databases/$(db)/documents/invites/$(myEmail())).data.get('perms', [])
         && !request.resource.data.keys().hasAny(['editPerms', 'tSee', 'tEdit']);
       allow update, delete: if isAdmin();
+      // a parent or student may record only one thing on their own profile: that they agreed to the academy rules, and when
+      allow update: if signedIn() && request.auth.uid == uid && resource.data.role in ['student', 'parent']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['agreed'])
+        && request.resource.data.agreed is map && request.resource.data.agreed.keys().hasOnly(['v', 'at'])
+        && request.resource.data.agreed.v is int && request.resource.data.agreed.at == request.time;
     }
     match /invites/{email} {
       allow read: if canSee('accounts') || (signedIn() && myEmail() == email);
