@@ -16,5 +16,6 @@ jobs:
         with: {distribution: temurin, java-version: 21}
       - working-directory: tools/rules
         run: |
+          cp ../../app/firestore.rules .
           npm install --no-audit --no-fund
           npx firebase emulators:exec --project demo-ridwan --only firestore "node test.mjs"
