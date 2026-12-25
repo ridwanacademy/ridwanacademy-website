@@ -29,7 +29,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 .nb{display:inline-block;min-width:18px;background:#c0392b;color:#fff;border-radius:10px;font-size:11px;line-height:18px;padding:0 5px;margin-inline-start:4px;text-align:center;font-weight:700}nav.tabs button{position:relative}
-.raBuild{font:500 12px/1.45 system-ui,sans-serif;text-align:center;color:var(--muted,#536b60);padding:6px 10px}.raBuild a{color:inherit;font-weight:700;text-decoration:underline}.raBuild span{white-space:nowrap}.updbar{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:22;border:0;border-radius:999px;background:#0f4d32;color:#fff;font-weight:700;padding:10px 18px;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer;font-size:14px;max-width:92vw;white-space:normal;line-height:1.4}
+@media (display-mode:standalone) and (max-width:820px){html.droid .tabs{padding-bottom:calc(20px + env(safe-area-inset-bottom))!important}html.droid body{padding-bottom:16px}}.raBuild{font:500 12px/1.45 system-ui,sans-serif;text-align:center;color:var(--muted,#536b60);padding:6px 10px}.raBuild a{color:inherit;font-weight:700;text-decoration:underline}.raBuild span{white-space:nowrap}.raBuild #verState{white-space:normal}header.top>img{flex:none}@media(max-width:480px){header.top{gap:6px!important;padding-left:8px!important;padding-right:8px!important}header.top>img{width:34px!important;height:34px!important}header.top>div:first-of-type{min-width:0;flex:0 1 auto}header.top>div:first-of-type b{font-size:14px;line-height:1.15;display:block}header.top>button,header.top>a{padding-left:9px!important;padding-right:9px!important;flex:none;white-space:nowrap;font-size:13px}header.top .langs button{padding:4px 7px!important;min-width:0!important}}.updbar{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:22;border:0;border-radius:999px;background:#0f4d32;color:#fff;font-weight:700;padding:10px 18px;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer;font-size:14px;max-width:92vw;white-space:normal;line-height:1.4}
 @media(min-width:900px){.updbar{bottom:24px}}
 .msheet{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;animation:fd .15s}
 .mpanel{background:var(--card);width:100%;border-radius:18px 18px 0 0;padding:8px 12px calc(76px + env(safe-area-inset-bottom));max-height:80vh;overflow:auto}
@@ -389,13 +389,24 @@ Object.assign(I.en,{"fo_title": "Money overview", "fo_famOwe": "families with un
 Object.assign(I.en,{"mkg_Bp": "Very good", "mkg_Cp": "Good", "mkg_Dp": "Satisfactory", "mkg_D": "Average", "mkg_E": "Pass", "mkg_F": "Fail"});Object.assign(I.fr,{"mkg_Bp": "Très bien", "mkg_Cp": "Bien", "mkg_Dp": "Satisfaisant", "mkg_D": "Moyen", "mkg_E": "Passable", "mkg_F": "Échec"});Object.assign(I.ar,{"mkg_Bp": "جيد جدًا", "mkg_Cp": "جيد", "mkg_Dp": "مُرضٍ", "mkg_D": "متوسط", "mkg_E": "مقبول", "mkg_F": "راسب"});
 const t=k=>I[lang][k]??I.en[k]??k;
 // ---- new-version check: an old saved copy offers a one-tap update ----
-const BUILD="20261225.5";
+const BUILD="20261225.6";
 const platformHome="https://ridwanacademy-website.pages.dev/app/";
 const fixedRelease=/^[a-f0-9]{8}\.ridwanacademy-website\.pages\.dev$/i.test(location.hostname);
 const upText=(en,fr,ar)=>lang==="ar"?ar:lang==="fr"?fr:en;
+// says plainly whether this device is on the latest version; no floating message
+if(/android/i.test(navigator.userAgent))document.documentElement.classList.add("droid");
+let checkState="";
+function verState(){
+ if(fixedRelease||!checkState)return "";
+ if(checkState==="ok")return newBuild?"":' · ✅ '+upText("Latest version","Dernière version","أحدث إصدار");
+ const other=navigator.onLine&&!/pages\.dev$/i.test(location.hostname);
+ return ' · ⚠️ '+upText("Could not check for a newer version.","Impossible de vérifier s’il y a une nouvelle version.","تعذر التحقق من وجود إصدار أحدث.")+' <a href="#" data-verretry>'+upText("Try again","Réessayer","أعد المحاولة")+'</a>'+(other?' · <a href="'+platformHome+'" target="_blank" rel="noopener">'+upText("Open the other address","Ouvrir l’autre adresse","افتح العنوان الآخر")+'</a>':"")
+}
+function paintVer(){const e=document.getElementById("verState");if(e)e.innerHTML=verState()}
+document.addEventListener("click",e=>{const a=e.target.closest?.("[data-verretry]");if(!a)return;e.preventDefault();a.textContent="⏳";checkUpdate(true).then(paintVer)});
 function versionLine(){
  const label=upText("Version","Version","الإصدار");
- return '<div class="raBuild"><span dir="ltr">'+label+' '+BUILD+'</span>'+(fixedRelease?' · <a href="'+platformHome+'" target="_blank" rel="noopener">'+upText("Open the permanent platform for updates","Ouvrir la plateforme permanente pour les mises à jour","افتح رابط المنصة الدائم للتحديثات")+'</a>':"")+'</div>'
+ return '<div class="raBuild"><span dir="ltr">'+label+' '+BUILD+'</span>'+(fixedRelease?' · <a href="'+platformHome+'" target="_blank" rel="noopener">'+upText("Open the permanent platform for updates","Ouvrir la plateforme permanente pour les mises à jour","افتح رابط المنصة الدائم للتحديثات")+'</a>':"")+'<span id="verState">'+verState()+'</span></div>'
 }
 let releaseCheck=null,releaseTag="",newBuild="",navigating=false,writes=0,trackerFailed=false;
 function updBusy(){
@@ -413,16 +424,9 @@ function reportCheck(ok){
  if(ok){
   failedChecks=0;
   document.getElementById("retryBuild")?.remove();
-  return true
+  checkState="ok";paintVer();return true
  }
- failedChecks++;document.getElementById("retryBuild")?.remove();
-
-
-
-
-
-
-
+ failedChecks++;if(failedChecks>=3){checkState="fail";paintVer()}
  if(failedChecks<=2)retryTimer=setTimeout(foregroundCheck,failedChecks===1?4000:10000);
  return false
 }
