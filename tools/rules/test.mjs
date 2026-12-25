@@ -157,4 +157,7 @@ await t('parent cannot add other data to it',no(updateDoc(doc(as('pa'),'users/pa
 await t('teacher cannot change their own profile this way',no(updateDoc(doc(as('t1'),'users/t1'),ag)));
 await t('parent cannot remove their profile',no(deleteDoc(doc(as('pa'),'users/pa'))));
 await t('Admin still edits accounts',ok(updateDoc(doc(as('ad'),'users/px'),{name:'P'})));
+const D30=Array.from({length:30},(_,i)=>new Date(Date.now()-i*864e5).toISOString().slice(0,10));
+await t('teacher lists own lessons of the last 30 days',ok(getDocs(query(collection(as('t1'),'lessons'),where('teacherUid','==','t1'),where('date','in',D30)))));
+await t('teacher cannot list another teacher\'s lessons this way',no(getDocs(query(collection(as('t1'),'lessons'),where('teacherUid','==','t2'),where('date','in',D30)))));
 console.log(`${n-bad}/${n} passed`);await env.cleanup();process.exit(bad?1:0);
