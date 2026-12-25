@@ -393,7 +393,7 @@ Object.assign(I.en,{"fo_title": "Money overview", "fo_famOwe": "families with un
 Object.assign(I.en,{"mkg_Bp": "Very good", "mkg_Cp": "Good", "mkg_Dp": "Satisfactory", "mkg_D": "Average", "mkg_E": "Pass", "mkg_F": "Fail"});Object.assign(I.fr,{"mkg_Bp": "Très bien", "mkg_Cp": "Bien", "mkg_Dp": "Satisfaisant", "mkg_D": "Moyen", "mkg_E": "Passable", "mkg_F": "Échec"});Object.assign(I.ar,{"mkg_Bp": "جيد جدًا", "mkg_Cp": "جيد", "mkg_Dp": "مُرضٍ", "mkg_D": "متوسط", "mkg_E": "مقبول", "mkg_F": "راسب"});
 const t=k=>I[lang][k]??I.en[k]??k;
 // ---- new-version check: an old saved copy offers a one-tap update ----
-const BUILD="20261225.12";
+const BUILD="20261225.13";
 const platformHome="https://ridwanacademy-website.pages.dev/app/";
 const fixedRelease=/^[a-f0-9]{8}\.ridwanacademy-website\.pages\.dev$/i.test(location.hostname);
 const upText=(en,fr,ar)=>lang==="ar"?ar:lang==="fr"?fr:en;
@@ -3158,7 +3158,7 @@ const rcRank=L=>{const s=L.filter(x=>x.fin!=null).sort((a,b)=>b.fin-a.fin);let k
 // every student's card for one semester (0-2) or the year (3), as plain data that can also be frozen when it is shared
 function rcModels(C,n){const {D,c,S,docs}=C,doc=(i,sid)=>docs.find(x=>x.sid===sid&&x.sem===i+1&&x.yr===SY.label);const att=(sid,a,b)=>{const L=D.lessons.filter(d=>d.sid===sid&&d.date>=a&&d.date<=b&&d.att),k=v=>L.filter(d=>v.includes(d.att)).length;return {n:L.length,in:k(["P","L","LE"])}};
  const asg=(k,sid)=>C.sts.find(a=>a.sub===k&&a.sids.includes(sid));
- const marksOf=(i,sid)=>{const A=rcAuto(D,c,S,sid,SY.sems[i]),M=doc(i,sid)?.marks||{};return Object.fromEntries(rcSubs().map(([k])=>{const z=C.sm.find(x=>x.id===rcCard(i,sid)+"_"+k),own=M[k]&&(M[k].m!=null||M[k].x!=null);return [k,{...((asg(k,sid)?z||M[k]:own?M[k]:z||M[k])||(asg(k,sid)&&asg(k,sid).uid!==c.teacherUid?null:A[k])||{})}]}))};
+ const marksOf=(i,sid)=>{const A=rcAuto(D,c,S,sid,SY.sems[i]),M=doc(i,sid)?.marks||{};return Object.fromEntries(rcSubs().map(([k])=>{const z=C.sm.find(x=>x.id===rcCard(i,sid)+"_"+k),own=M[k]&&(M[k].m!=null||M[k].x!=null);return [k,{...((asg(k,sid)?z||M[k]:own?M[k]:z||M[k])||(asg(k,sid)&&!stU(asg(k,sid)).includes(c.teacherUid)?null:A[k])||{})}]}))};
  const L=D.stu.map(s=>{const d=doc(n,s.id)||{},base={yr:SY.label,sem:n+1,name:s.name,nameAr:s.nameAr||"",code:s.code||"",dob:s.dob||"",age:s.age||"",level:s.level||"",cls:c.name,tch:c.teacherName||"",tchAr:c.teacherNameAr||"",share:SY.q,w:[S.semMonths,S.semExam],issued:isoDate(),sig:RCSG.slice(),comment:d.comment||"",dec:d.decision||"",decT:d.decT||"",qp:d.qp||{},cond:d.cond||{}};
   const days=(a,b)=>new Set(D.lessons.filter(x=>x.date>=a&&x.date<=b).map(x=>x.date)).size;
   if(n<3){const m=SY.sems[n],r=rcSem(marksOf(n,s.id),S,SY.q);return {s,d,marks:marksOf(n,s.id),asg:Object.fromEntries(rcSubs().map(([k])=>[k,asg(k,s.id)]).filter(x=>x[1])),...base,from:m.from,to:m.to,att:att(s.id,m.from,m.rt),days:days(m.from,m.rt),...r,rows:r.rows.map(z=>({...z,lv:s.levels?.[z.k]||""}))}}
@@ -3207,24 +3207,29 @@ async function rcPDF(sheet,title,share){const b64=async u=>{const b=await (await
  const fn=(title||"Ridwan").replace(/[\\/:*?"<>|]/g,"-").slice(0,110)+".pdf",pdf=reportPDF(pages);if(share)return new File([pdf],fn,{type:"application/pdf"});const a=document.createElement("a");a.href=URL.createObjectURL(pdf);a.download=fn;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 // a teacher the Admin assigned to one subject of a halaqa fills only that subject's marks
 const rcCard=(n,sid)=>`${SY.label}_${n+1}_${sid}`.replace(/[^\w-]/g,"-");
-const stRow=(c,k,t0,st)=>{const L=st.filter(s=>(c.studentIds||[]).includes(s.id)).sort((a,b)=>a.name.localeCompare(b.name));return {cid:c.id,cname:c.name,sub:k,sn:rcSub(k),uid:t0.uid,tname:t0.name,ct:c.teacherUid||"",sids:L.map(s=>s.id),sl:L.map(s=>({id:s.id,name:s.name,nameAr:s.nameAr||"",code:s.code||"",lv:s.levels?.[k]||""}))}};
+const stU=a=>a?.uids?.length?a.uids:a?.uid?[a.uid]:[];
+const stRow=(c,k,T0,st)=>{const t0={uid:T0[0]?.uid||"",name:T0.map(x=>x.name).join(", ")};const L=st.filter(s=>(c.studentIds||[]).includes(s.id)).sort((a,b)=>a.name.localeCompare(b.name));return {cid:c.id,cname:c.name,sub:k,sn:rcSub(k),uid:t0.uid,uids:T0.map(x=>x.uid),names:T0.map(x=>x.name),tname:t0.name,ct:c.teacherUid||"",sids:L.map(s=>s.id),sl:L.map(s=>({id:s.id,name:s.name,nameAr:s.nameAr||"",code:s.code||"",lv:s.levels?.[k]||""}))}};
 async function stSync(){if(auth.user()?.role!=="admin")return;const A=await api.list("subteach");if(!A.length)return;const [cl,st]=await Promise.all([api.list("classes"),api.list("students"),rcxLoad()]);
- for(const a of A){const c=cl.find(x=>x.id===a.cid);if(!c){await api.del("subteach",a.id);continue}const o=stRow(c,a.sub,{uid:a.uid,name:a.tname},st),{id,...old}=a;if(Object.keys(o).some(k=>JSON.stringify(o[k])!==JSON.stringify(old[k])))await api.set("subteach",id,o);
-  if(o.ct!==a.ct)for(const x of (await api.list("submarks",["cid","==",a.cid])).filter(x=>x.sub===a.sub))await api.update("submarks",x.id,{ct:o.ct})}}
-async function stAssign(){const u=auth.user(),tr=learnerText;if(u.role!=="admin")return;const [A,us,cl,st]=await Promise.all([api.list("subteach"),api.list("users"),api.list("classes"),api.list("students"),rcxLoad()]);
- const T=us.filter(x=>["teacher","principal","admin"].includes(x.role)).sort((a,b)=>a.name.localeCompare(b.name));cl.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
- const m=mkModal(`<h2>👩‍🏫 ${tr("Subject teachers","Enseignants par matière","معلمو المواد")}</h2><p class="muted" style="font-size:13px">${tr("The teacher you choose fills the marks of this subject for these halaqat, from their Marks page. They see only the students’ names, nothing else about them.","L’enseignant choisi remplit les notes de cette matière pour ces halaqat, depuis sa page Notes. Il ne voit que les noms des élèves.","المعلم الذي تختاره يعبّئ درجات هذه المادة لهذه الحلقات من صفحة الدرجات، ولا يرى سوى أسماء الطلاب.")}</p>
- <div class="list">${A.sort((a,b)=>a.sub.localeCompare(b.sub)||a.cname.localeCompare(b.cname,undefined,{numeric:true})).map(a=>`<div class="item"><div><b>${esc(rcT(rcSub(a.sub)))}</b> · ${esc(a.cname)}<div class="muted">${esc(a.tname)} · ${a.sids.length} 👥</div></div><button class="btn l s" data-std="${esc(a.id)}">🗑</button></div>`).join("")||`<p class="empty">${t("none")}</p>`}</div>
- <h3 style="margin:14px 0 6px">＋ ${tr("Assign a teacher","Affecter un enseignant","تعيين معلم")}</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px"><label>${tr("Subject","Matière","المادة")}<select data-k>${rcSubs().slice().sort((a,b)=>a[1]==="o"?-1:1).map(([k])=>`<option value="${esc(k)}">${esc(rcT(rcSub(k)))}</option>`).join("")}</select></label><label>${t("teacher")}<select data-t>${T.map(x=>`<option value="${esc(x.id)}">${esc(userLabel(x))}</option>`).join("")}</select></label></div>
- <div style="margin:10px 0 4px;font-weight:600">${t("classes")}</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:4px">${cl.map(c=>`<label style="display:flex;flex-direction:row;gap:8px;align-items:center;padding:6px 0"><input type="checkbox" value="${esc(c.id)}" data-c style="width:20px;height:20px">${esc(c.name)}</label>`).join("")}</div>
- <div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px"><button class="btn l" data-x>${t("close")}</button><button class="btn g" data-sta>${t("save")}</button></div>`);
- m.onclick=async e=>{const b=e.target.closest("button");if(!b)return;try{if(b.dataset.std){if(!confirm(tr("Remove this teacher from the subject? Marks already filled are kept.","Retirer cet enseignant de la matière ? Les notes déjà remplies sont conservées.","إزالة هذا المعلم من المادة؟ تبقى الدرجات المعبّأة محفوظة.")))return;await api.del("subteach",b.dataset.std)}
-   else if("sta" in b.dataset){const k=m.querySelector("[data-k]").value,x=T.find(y=>y.id===m.querySelector("[data-t]").value),ids=[...m.querySelectorAll("[data-c]:checked")].map(y=>y.value);if(!x||!ids.length)throw Error(tr("Choose at least one halaqa.","Choisissez au moins une halaqa.","اختر حلقة واحدة على الأقل."));b.disabled=true;
-    for(const id of ids){await api.set("subteach",id+"_"+k,stRow(cl.find(c=>c.id===id),k,{uid:x.id,name:x.name},st));for(const y of (await api.list("submarks",["cid","==",id])).filter(y=>y.sub===k&&y.uid!==x.id))await api.update("submarks",y.id,{uid:x.id})}}
+ for(const a of A){const c=cl.find(x=>x.id===a.cid);if(!c){await api.del("subteach",a.id);continue}const o=stRow(c,a.sub,stU(a).map((id,i)=>({uid:id,name:a.names?.[i]||a.tname})),st),{id,...old}=a;if(Object.keys(o).some(k=>JSON.stringify(o[k])!==JSON.stringify(old[k])))await api.set("subteach",id,o);
+  if(o.ct!==a.ct||!a.uids)for(const x of (await api.list("submarks",["cid","==",a.cid])).filter(x=>x.sub===a.sub))await api.update("submarks",x.id,{ct:o.ct,uid:o.uid,uids:o.uids})}}
+async function stAssign(ed){const u=auth.user(),tr=learnerText;if(u.role!=="admin")return;const [A,us,cl,st]=await Promise.all([api.list("subteach"),api.list("users"),api.list("classes"),api.list("students"),rcxLoad()]);
+ const T=us.filter(x=>["teacher","principal","admin"].includes(x.role)).sort((a,b)=>a.name.localeCompare(b.name)),E=A.find(a=>a.id===ed),on=E?stU(E):[];cl.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));const box=(v,l,a,c)=>`<label style="display:flex;flex-direction:row;gap:8px;align-items:center;padding:6px 0"><input type="checkbox" value="${esc(v)}" ${a} ${c?"checked":""} style="width:20px;height:20px;flex:none">${l}</label>`;
+ const m=mkModal(`<h2>👩‍🏫 ${tr("Subject teachers","Enseignants par matière","معلمو المواد")}</h2><p class="muted" style="font-size:13px">${tr("One or more teachers can share a subject. Each of them can fill and correct its marks for these halaqat, from their Marks page. They see only the students’ names.","Un ou plusieurs enseignants peuvent partager une matière. Chacun peut remplir et corriger ses notes, depuis sa page Notes. Ils ne voient que les noms des élèves.","يمكن أن يشترك معلم أو أكثر في المادة، ولكل منهم تعبئة درجاتها وتصحيحها لهذه الحلقات من صفحة الدرجات. لا يرون سوى أسماء الطلاب.")}</p>
+ ${E?"":`<div class="list">${A.sort((a,b)=>a.sub.localeCompare(b.sub)||a.cname.localeCompare(b.cname,undefined,{numeric:true})).map(a=>`<div class="item"><div><b>${esc(rcT(rcSub(a.sub)))}</b> · ${esc(a.cname)}<div class="muted">${esc(a.tname)} · ${a.sids.length} 👥</div></div><div class="row" style="gap:6px"><button class="btn l s" data-ste="${esc(a.id)}" aria-label="${esc(t("edit"))}">✏️</button><button class="btn l s" data-std="${esc(a.id)}" aria-label="${esc(t("del"))}">🗑</button></div></div>`).join("")||`<p class="empty">${t("none")}</p>`}</div>`}
+ <h3 style="margin:14px 0 6px">${E?`✏️ ${esc(rcT(rcSub(E.sub)))} · ${esc(E.cname)}`:"＋ "+tr("Assign teachers","Affecter des enseignants","تعيين معلمين")}</h3>${E?"":`<label>${tr("Subject","Matière","المادة")}<select data-k>${rcSubs().slice().sort((a,b)=>a[1]==="o"?-1:1).map(([k])=>`<option value="${esc(k)}">${esc(rcT(rcSub(k)))}</option>`).join("")}</select></label>`}
+ <div style="margin:10px 0 4px;font-weight:600">${tr("Teachers (choose one or more)","Enseignants (un ou plusieurs)","المعلمون (واحد أو أكثر)")}</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:4px">${T.map(x=>box(x.id,esc(userLabel(x)),"data-t",on.includes(x.id))).join("")}</div>
+ ${E?"":`<div style="margin:10px 0 4px;font-weight:600">${t("classes")}</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:4px">${cl.map(c=>box(c.id,esc(c.name),"data-c")).join("")}</div>`}
+ <div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px">${E?`<button class="btn l" data-stb>${t("cancel")}</button>`:`<button class="btn l" data-x>${t("close")}</button>`}<button class="btn g" data-sta>${t("save")}</button></div>`);
+ m.onclick=async e=>{const b=e.target.closest("button");if(!b)return;const D=b.dataset;try{if(D.ste){m.remove();return stAssign(D.ste)}if("stb" in D){m.remove();return stAssign()}
+   if(D.std){if(!confirm(tr("Remove these teachers from the subject? Marks already filled are kept.","Retirer ces enseignants de la matière ? Les notes déjà remplies sont conservées.","إزالة هؤلاء المعلمين من المادة؟ تبقى الدرجات المعبّأة محفوظة.")))return;await api.del("subteach",D.std)}
+   else if("sta" in D){const pick=[...m.querySelectorAll("[data-t]:checked")].map(y=>y.value),k=E?E.sub:m.querySelector("[data-k]").value,ids=E?[E.cid]:[...m.querySelectorAll("[data-c]:checked")].map(y=>y.value);if(!pick.length)throw Error(tr("Choose at least one teacher.","Choisissez au moins un enseignant.","اختر معلمًا واحدًا على الأقل."));if(!ids.length)throw Error(tr("Choose at least one halaqa.","Choisissez au moins une halaqa.","اختر حلقة واحدة على الأقل."));b.disabled=true;
+    for(const id of ids){const c=cl.find(x=>x.id===id);if(!c)continue;const old=A.find(a=>a.id===id+"_"+k),all=E?pick:[...new Set([...stU(old),...pick])],L=all.map(q=>T.find(y=>y.id===q)).filter(Boolean).map(y=>({uid:y.id,name:y.name}));if(L.length>10)throw Error(tr("At most 10 teachers.","10 enseignants au maximum.","10 معلمين كحد أقصى."));const o=stRow(c,k,L,st);await api.set("subteach",id+"_"+k,o);for(const y of (await api.list("submarks",["cid","==",id])).filter(y=>y.sub===k&&JSON.stringify(y.uids)!==JSON.stringify(o.uids)))await api.update("submarks",y.id,{uid:o.uid,uids:o.uids})}}
    else return;m.remove();toast("✓ "+t("saved"));if(document.querySelector(".rcList"))await rcOpen();stAssign()}catch(x){b.disabled=false;alertBox(m.querySelector(".mbox"),x.message)}}}
-async function stMine(u){if(u.role==="parent"||u.role==="student")return "";const A=await api.list("subteach",["uid","==",u.uid]).catch(()=>[]);STM=A;return A.length?`<div class="card" style="margin-bottom:14px"><h3 style="margin:0 0 8px">📚 ${learnerText("My subjects","Mes matières","موادّي")}</h3><div class="row" style="gap:8px;flex-wrap:wrap">${A.map((a,i)=>`<button class="btn p" data-stm="${i}">✏️ ${esc(rcT(a.sn||rcSub(a.sub)))} · ${esc(a.cname)}</button>`).join("")}</div></div>`:""}
+// new records list every teacher; older ones only the first
+const stOwn=async(col,u)=>{const L=await Promise.all([api.list(col,["uids","array-contains",u.uid]),api.list(col,["uid","==",u.uid])].map(p=>p.catch(()=>[])));return [...new Map(L.flat().map(x=>[x.id,x])).values()]};
+async function stMine(u){if(u.role==="parent"||u.role==="student")return "";const A=(await stOwn("subteach",u)).sort((a,b)=>a.cname.localeCompare(b.cname,undefined,{numeric:true}));STM=A;return A.length?`<div class="card" style="margin-bottom:14px"><h3 style="margin:0 0 8px">📚 ${learnerText("My subjects","Mes matières","موادّي")}</h3><div class="row" style="gap:8px;flex-wrap:wrap">${A.map((a,i)=>`<button class="btn p" data-stm="${i}">✏️ ${esc(rcT(a.sn||rcSub(a.sub)))} · ${esc(a.cname)}</button>`).join("")}</div></div>`:""}
 let STM=[];document.addEventListener("click",e=>{const b=e.target.closest?.("[data-stm]");if(b)stFill(STM[+b.dataset.stm])});
-async function stFill(a,n0){const u=auth.user(),tr=learnerText;if(!a)return;await syLoad(true);const n=n0??rcSemNow(),M=(await api.list("submarks",["uid","==",u.uid]).catch(()=>[])).filter(x=>x.sub===a.sub&&x.yr===SY.label&&x.sem===n+1);
+async function stFill(a,n0){const u=auth.user(),tr=learnerText;if(!a)return;await syLoad(true);const n=n0??rcSemNow(),M=(await stOwn("submarks",u)).filter(x=>x.sub===a.sub&&x.yr===SY.label&&x.sem===n+1);
  const v=(sid,f)=>esc(M.find(x=>x.sid===sid)?.[f]??""),I=(sid,f,w)=>`<input data-s="${esc(sid)}" data-f="${f}" value="${v(sid,f)}" ${f==="r"?'maxlength="60"':'type="number" min="0" max="100" inputmode="numeric"'} style="width:${w};padding:8px">`;
  document.querySelector(".stBox")?.remove();const m=mkModal(`<div class="between"><h2>📚 ${esc(rcT(a.sn||rcSub(a.sub)))} · ${esc(a.cname)}</h2><button class="btn l" data-x>${t("close")}</button></div><div class="row" style="gap:6px;margin:8px 0">${[0,1,2].map(i=>`<button class="btn ${i===n?"p":"l"} s" data-n="${i}">${tr("Semester","Semestre","الفصل")} ${i+1}</button>`).join("")}</div>
  <p class="muted" style="font-size:13px">${tr("Marks out of 100 for the report card. You can change them until the Admin issues the card.","Notes sur 100 pour le bulletin. Modifiables jusqu’à la remise du bulletin par l’administrateur.","الدرجات من 100 لبطاقة التقرير. يمكنك تعديلها حتى يصدر المسؤول البطاقة.")}</p>
@@ -3233,7 +3238,7 @@ async function stFill(a,n0){const u=auth.user(),tr=learnerText;if(!a)return;awai
  m.querySelector("[data-ok]").onclick=async e=>{const b=e.target,bad=[];b.disabled=true;let k=0;for(const s of a.sl){const g=f=>m.querySelector(`[data-s="${CSS.escape(s.id)}"][data-f="${f}"]`).value.trim(),o={m:rcNum(g("m")),x:rcNum(g("x")),r:g("r")},old=M.find(x=>x.sid===s.id);if(old?(old.m===o.m&&old.x===o.x&&old.r===o.r):(o.m==null&&o.x==null&&!o.r))continue;
    try{await stSave(a,n,s.id,o);k++}catch(x){bad.push(stuLabel(s))}}
   b.disabled=false;if(bad.length)alertBox(m.querySelector(".mbox"),tr("Not saved (the card may already be issued): ","Non enregistré (bulletin peut-être déjà délivré) : ","لم يُحفظ (ربما صدرت البطاقة): ")+bad.join(", "));else{toast("✓ "+t("saved"));m.remove()}}}
-const stSave=(a,n,sid,o)=>{const card=rcCard(n,sid);return api.set("submarks",card+"_"+a.sub,{...o,sid,sub:a.sub,cid:a.cid,uid:a.uid,ct:a.ct||"",yr:SY.label,yk:SY.label.replace(/[^\w-]/g,"-"),sem:n+1,card,by:auth.user().uid,at:Date.now()})};
+const stSave=(a,n,sid,o)=>{const card=rcCard(n,sid);return api.set("submarks",card+"_"+a.sub,{...o,sid,sub:a.sub,cid:a.cid,uid:a.uid,uids:stU(a),ct:a.ct||"",yr:SY.label,yk:SY.label.replace(/[^\w-]/g,"-"),sem:n+1,card,by:auth.user().uid,at:Date.now()})};
 // a level for each student in each of the other subjects; only the Admin sets it (students/{id}.levels)
 const LV_MAX=10,lvTxt=v=>v?learnerText("Level","Niveau","المستوى")+" "+v:"";
 function lvEdit(D,c){const u=auth.user(),tr=learnerText;if(u.role!=="admin")return;const K=rcSubs().filter(x=>x[1]==="o").map(x=>x[0]),op=(v,first)=>`<option value="">${first}</option>`+Array.from({length:LV_MAX},(_,i)=>`<option value="${i+1}" ${String(v||"")===String(i+1)?"selected":""}>${esc(lvTxt(i+1))}</option>`).join("");
@@ -3684,26 +3689,26 @@ function testTime(v){
 function testState(x){
  return ({scheduled:lt("Scheduled","Planifié","مجدول"),practice:lt("More practice","À retravailler","يحتاج إلى مراجعة"),passed:lt("Shahada issued","Shahada délivrée","صدرت الشهادة"),cancelled:lt("Cancelled","Annulé","ملغى")})[x.state]
 }
-const testSummary=x=>`<div style="border-inline-start:4px solid #be9338;padding-inline-start:12px;margin:10px 0;overflow-wrap:anywhere"><strong>${esc(studentLabel(x))} · ${esc(lang==="ar"&&x.titleAr||x.title)}</strong><br><b>${esc(testWhen(x))}</b><br>${examinerLabel()} · ${esc(displayPerson(x.examinerName))}${x.note?`<div>${esc(x.note)}</div>`:""}${x.feedback?`<div>💬 ${esc(x.feedback)}</div>`:""}</div>`;
+const tsNames=x=>[x.examinerName,x.examinerName2].filter(Boolean).map(n=>displayPerson(n)).join(learnerText(" and "," et "," و")),tsMine=(x,u)=>x.examiner===u.uid||x.examiner2===u.uid;
+const testSummary=x=>`<div style="border-inline-start:4px solid #be9338;padding-inline-start:12px;margin:10px 0;overflow-wrap:anywhere"><strong>${esc(studentLabel(x))} · ${esc(lang==="ar"&&x.titleAr||x.title)}</strong><br><b>${esc(testWhen(x))}</b><br>${examinerLabel()} · ${esc(tsNames(x))}${x.note?`<div>${esc(x.note)}</div>`:""}${x.feedback?`<div>💬 ${esc(x.feedback)}</div>`:""}</div>`;
 let offTest=null;
 function testNotice(u){
  const box=document.getElementById("testNotice");
  if(!box||!["student","teacher","principal","admin"].includes(u.role))return;
  const student=u.role==="student";
- const q=student?["studentEmail","==",u.email.trim().toLowerCase()]:["examiner","==",u.uid];
- offTest=api.watchCol("listening",q,rows=>{
+ const parts={},offs=(student?[["studentEmail","==",u.email.trim().toLowerCase()]]:[["examiner","==",u.uid],["examiner2","==",u.uid]]).map((q,i)=>api.watchCol("listening",q,got=>{parts[i]=got;const rows=[...new Map(Object.values(parts).flat().map(x=>[x.id,x])).values()];
   if(!box.isConnected||auth.user()?.uid!==u.uid)return;
   const items=rows.filter(x=>x.state==="scheduled"||x.state==="practice"||(x.state==="cancelled"&&x.at>Date.now()-86400000)||(student&&x.at>Date.now()-7*86400000)).sort((a,b)=>a.at-b.at);
   box.innerHTML=!items.length?"":`<details class="card" style="margin:10px auto;max-width:920px" ${view!=="noms"&&view===navFor(u)[0][0]?"open":""}><summary style="cursor:pointer;font-weight:bold">🔔 ${testLabel()} (${items.length}) · ${esc(testState(items[0]))} · ${esc(testWhen(items[0]))}</summary>${items.map(x=>`<div class="pill">${testState(x)}</div>${testSummary(x)}`).join("")}${student?"":`<button class="btn p" data-act="testOpen">${testLabel()} →</button>`}</details>`
- },()=>{if(box.isConnected)box.textContent=lt("Listening schedule unavailable. Refresh to retry.","Planning indisponible. Actualisez.","تعذر تحميل مواعيد التسميع. أعد التحديث.")})
+ },()=>{if(box.isConnected&&!i)box.textContent=lt("Listening schedule unavailable. Refresh to retry.","Planning indisponible. Actualisez.","تعذر تحميل مواعيد التسميع. أعد التحديث.")}));offTest=()=>offs.forEach(f=>f?.())
 }
 async function testList(u){
  if(u.role!=="teacher")return api.list("listening");
- const rows=await Promise.all(["by","examiner"].map(k=>api.list("listening",[k,"==",u.uid])));
+ const rows=await Promise.all(["by","examiner","examiner2"].map(k=>api.list("listening",[k,"==",u.uid]).catch(e=>{if(k!=="examiner2")throw e;return []})));
  return [...new Map(rows.flat().map(x=>[x.id,x])).values()]
 }
 function testCard(x,u){
- const assigned=x.examiner===u.uid,manage=x.by===u.uid||can(u,"students")||u.role==="admin";
+ const assigned=tsMine(x,u),manage=x.by===u.uid||can(u,"students")||u.role==="admin";
  const btn=(action,label,style="l")=>`<button class="btn ${style} s" data-act="${action}" data-id="${esc(x.id)}">${label}</button>`;
  return `<section class="card"><div class="between"><span class="pill ${x.state==="practice"?"warn":"ok"}">${testState(x)}</span><small>${esc(x.className)}</small></div>${testSummary(x)}
  <div class="row" style="gap:8px;flex-wrap:wrap">${assigned&&x.state==="scheduled"?btn("testReview",lt("Record listening result","Saisir le résultat","تسجيل نتيجة التسميع"),"p"):""}
@@ -3715,7 +3720,7 @@ async function testCurrent(id){
  return x
 }
 function testQueue(x,u){
- return {listeningId:x.id,code:"RA-L-"+x.id,studentId:x.sid,studentName:x.studentName,nominator:x.by,parentEmails:[x.studentEmail],teacherUid:u.uid,teacherName:x.examinerName,kind:x.kind,className:x.className,title:x.title,titleAr:x.titleAr,award:x.title,date:isoDate()}
+ return {listeningId:x.id,code:"RA-L-"+x.id,studentId:x.sid,studentName:x.studentName,nominator:x.by,parentEmails:[x.studentEmail],teacherUid:x.examiner,teacherName:x.examinerName,...(x.examinerName2?{teacherName2:x.examinerName2}:{}),kind:x.kind,className:x.className,title:x.title,titleAr:x.titleAr,award:x.title,date:isoDate()}
 }
 Object.assign(ACT,{
  testOpen:()=>{api.clearCache?.();view="noms";NMU=auth.user().uid;NMF="listen";render()},
@@ -3724,7 +3729,7 @@ Object.assign(ACT,{
  testMove:async id=>{const x=await testCurrent(id);form(studentLabel(x)+" · "+x.title,testFields(),async v=>{await api.update("listening",id,{at:testTime(v),state:"scheduled"})})},
  testReview:async id=>{
   const x=await testCurrent(id),u=auth.user();
-  if(x.examiner!==u.uid||x.state!=="scheduled")return;
+  if(!tsMine(x,u)||x.state!=="scheduled")return;
   if(x.at>Date.now())return toast(lt("The test has not started yet.","L’épreuve n’a pas commencé.","لم يحن موعد الاختبار بعد."));
   form(studentLabel(x)+" · "+x.title,[{k:"result",l:testLabel(),type:"select",opts:[["","—"],["passed",lt("I listened · Ready for Shahada","Écouté · Prêt pour la Shahada","استمعت إليه · مؤهل للشهادة")],["practice",lt("Needs more practice","À retravailler","يحتاج إلى مراجعة")]]},{k:"feedback",l:lt("Feedback visible to student","Conseil visible par l’élève","ملاحظات تظهر للطالب"),type:"area"}],async v=>{
    if(!v.result||v.result==="practice"&&!v.feedback)throw Error(lt("Select a result and explain any revision needed.","Choisissez un résultat et précisez le travail à revoir.","اختر النتيجة ووضح ما يحتاج للمراجعة."));
@@ -3770,42 +3775,49 @@ Object.assign(ACT,{
  if(!staff&&!roster.some(([id])=>id===u.uid))roster.push([u.uid,u.name]);
  roster.sort((a,b)=>String(a[1]||"").localeCompare(b[1]||""));
  const juzLabel=lt("Qur’an · Juz","Coran · Juz","القرآن الكريم · الجزء");
- const fields=[{k:"who",l:t("student"),type:"select",opts:pairs},{k:"kind",l:t("nm_kind"),type:"select",opts:NM_KINDS.map(k=>[k,k==="juz"?juzLabel:t("nm_k_"+k)])},
+ const fields=[{k:"who",l:lt("Students (choose one or more)","Élèves (un ou plusieurs)","الطلاب (واحد أو أكثر)"),type:"checks",opts:pairs},{k:"kind",l:t("nm_kind"),type:"select",opts:NM_KINDS.map(k=>[k,k==="juz"?juzLabel:t("nm_k_"+k)])},
  {k:"qmode",l:lt("Qur’an certificate","Certificat du Coran","نوع شهادة القرآن"),type:"select",opts:[["juz",lt("One Juz","Un juz","جزء واحد")],["stage",lt("Stage (المرحلة)","Étape (المرحلة)","مرحلة تراكمية")]]},
  {k:"juz",l:juzLabel,type:"select",opts:[["","—"],...Array.from({length:30},(_,i)=>[i+1,juzLabel+" "+(i+1)])]},
  {k:"stage",l:lt("Stage","Étape","المرحلة"),type:"select",opts:[["","—"],...QSTAGES.map((x,i)=>[i+1,`${lt("Stage","Étape","المرحلة")} ${i+1} · ${x[3]} · ${x[2]} (${x[1]})`])]},
  {k:"title",l:t("nm_what"),req:1},{k:"titleAr",l:t("ct_whatAr")},
- {k:"examiner",l:examinerLabel(),type:"select",opts:[["","—"],...roster.map(([id,n])=>[id,displayPerson(n,"","",id)])]},...testFields(),
+ {k:"examiner",l:examinerLabel(),type:"select",opts:[["","—"],...roster.map(([id,n])=>[id,displayPerson(n,"","",id)])]},{k:"examiner2",l:lt("Second listening teacher (optional)","Deuxième examinateur (facultatif)","المعلم المستمع الثاني (اختياري)"),type:"select",opts:[["","—"],...roster.map(([id,n])=>[id,displayPerson(n,"","",id)])]},...testFields(),{k:"gap",l:lt("Minutes for each student","Minutes par élève","الدقائق لكل طالب"),type:"number"},
  {k:"note",l:lt("Instructions shared with the student and teacher","Consignes pour l’élève et l’enseignant","تعليمات للطالب والمعلم"),type:"area"}];
  form("🏅 "+t("nm_new"),fields,async v=>{
-  const [cid,id]=v.who.split("|"),c=cl.find(x=>x.id===cid),s=st.find(x=>x.id===id);
+  const who=[].concat(v.who||[]);if(!who.length)throw Error(lt("Choose at least one student.","Choisissez au moins un élève.","اختر طالبًا واحدًا على الأقل."));if(who.length>30)throw Error(lt("At most 30 students at a time.","30 élèves au maximum à la fois.","30 طالبًا كحد أقصى في المرة الواحدة."));
   const q=v.kind==="juz",stg=q&&v.qmode==="stage"?qStageTitle(+v.stage):null;if(q&&v.qmode==="stage"&&!stg)throw Error(lt("Choose the stage.","Choisissez l’étape.","اختر المرحلة."));if(stg)v.juz=String(QSTAGES[+v.stage-1][0]);
-  const base={sid:id,studentName:s.name,classId:cid,className:c.name,kind:v.kind,title:stg?stg.en.slice(0,120):q?"Juz "+v.juz:v.title.slice(0,120),titleAr:stg?stg.ar.slice(0,120):q?"الجزء "+v.juz:v.titleAr.slice(0,120),note:v.note.slice(0,300),by:u.uid,...(v.kind==="sotm"&&pre.som&&v.who===defPair?{som:pre.som,...(pre.score!=null?{score:pre.score}:{})}:{})};
+  // a student who is in two halaqat is booked once for a test
+  const L=(v.kind==="sotm"?who:who.filter((w,i)=>who.findIndex(z=>z.split("|")[1]===w.split("|")[1])===i)).map(w=>{const [cid,id]=w.split("|"),c=cl.find(x=>x.id===cid),s=st.find(x=>x.id===id);return {c,s,base:{sid:id,studentName:s.name,classId:cid,className:c.name,kind:v.kind,title:stg?stg.en.slice(0,120):q?"Juz "+v.juz:v.title.slice(0,120),titleAr:stg?stg.ar.slice(0,120):q?"الجزء "+v.juz:v.titleAr.slice(0,120),note:v.note.slice(0,300),by:u.uid,...(v.kind==="sotm"&&pre.som&&w===defPair?{som:pre.som,...(pre.score!=null?{score:pre.score}:{})}:{})}}});
   if(v.kind==="sotm"){
-   await api.add("noms",{...base,teacherUid:c.teacherUid||u.uid,teacherName:c.teacherName||"",status:"pending",byName:u.name,created:new Date().toISOString(),parentEmails:viewers(s)});NMF="pending"
+   for(const {c,s,base} of L)await api.add("noms",{...base,teacherUid:c.teacherUid||u.uid,teacherName:c.teacherName||"",status:"pending",byName:u.name,created:new Date().toISOString(),parentEmails:viewers(s)});NMF="pending"
   }else{
-   const studentEmail=s.studentEmail?.trim().toLowerCase();
-   if(!studentEmail)throw Error(lt("Link this student’s login first.","Associez d’abord le compte de l’élève.","اربط حساب الطالب أولًا."));
-   const at=testTime(v),examinerName=roster.find(([i])=>i===v.examiner)?.[1];
-   if(!examinerName||q&&!v.juz)throw Error(lt("Complete the appointment details.","Complétez le rendez-vous.","أكمل بيانات الموعد."));
-   const rows=await testList(u);
-   if(rows.some(y=>y.state==="scheduled"&&((y.at===at&&(y.examiner===v.examiner||y.sid===id))||(y.sid===id&&y.kind===v.kind&&y.title===base.title))))throw Error(lt("Already scheduled. Check listening tests.","Déjà planifié. Vérifiez les épreuves.","الموعد محجوز. راجع اختبارات التسميع."));
-   await api.add("listening",{...base,studentEmail,juz:q?+v.juz:0,at,examiner:v.examiner,examinerName,state:"scheduled"});NMF="listen"
+   // everything is checked before the first appointment is saved, so a mistake never leaves half a list
+   const noLogin=L.filter(x=>!x.s.studentEmail?.trim());if(noLogin.length)throw Error(lt("Link the student login first: ","Associez d’abord le compte de : ","اربط حساب الطالب أولًا: ")+noLogin.map(x=>stuLabel(x.s)).join(", "));
+   const nameOf=k=>roster.find(([i])=>i===k)?.[1],examinerName=nameOf(v.examiner),two=v.examiner2?{examiner2:v.examiner2,examinerName2:nameOf(v.examiner2)}:{};
+   if(!examinerName||q&&!v.juz)throw Error(lt("Complete the appointment details.","Complétez le rendez-vous.","أكمل بيانات الموعد."));if(v.examiner2===v.examiner)throw Error(lt("Choose two different teachers.","Choisissez deux enseignants différents.","اختر معلمين مختلفين."));
+   const at=testTime(v),gap=Math.min(180,Math.max(5,+v.gap||15))*6e4,rows=await testList(u),ex=[v.examiner,v.examiner2].filter(Boolean),clash=[];
+   L.forEach((x,i)=>{x.at=at+i*gap;if(rows.some(y=>y.state==="scheduled"&&((y.at===x.at&&(ex.includes(y.examiner)||ex.includes(y.examiner2)||y.sid===x.base.sid))||(y.sid===x.base.sid&&y.kind===v.kind&&y.title===x.base.title))))clash.push(stuLabel(x.s))});
+   if(clash.length)throw Error(lt("Already scheduled, or the time is taken: ","Déjà planifié, ou heure prise : ","محجوز مسبقًا أو الوقت مشغول: ")+clash.join(", "));
+   for(const x of L){await api.add("listening",{...x.base,studentEmail:x.s.studentEmail.trim().toLowerCase(),juz:q?+v.juz:0,at:x.at,examiner:v.examiner,examinerName,...two,state:"scheduled"});const k=paKid(x.s),w=l=>new Date(x.at).toLocaleDateString(l==="ar"?"ar-u-nu-latn-ca-gregory":l==="fr"?"fr":"en-GB",{weekday:"short",day:"numeric",month:"short"});paSend({emails:viewers(x.s)},[`Listening test: ${k}`,`Épreuve orale : ${k}`,`اختبار تسميع: ${k}`],pa3(l=>x.base.title+" · "+w(l)),paHomeOf)}
+   paSend({uids:ex},["Listening tests","Épreuves orales","اختبارات التسميع"],pa3(()=>L.map(x=>paKid(x.s)).join(", ").slice(0,150)),"noms");NMF="listen"
   }
   NMU=u.uid;view="noms"
- },{who:defPair,kind:pre.kind||"juz",title:pre.title||""});
+ },{who:sid||pairs.length===1?[defPair]:[],kind:pre.kind||"juz",title:pre.title||"",gap:"15"});
  const el=document.querySelector("form.mbox select[name=kind]").form,controls=el.elements;
  const help=document.createElement("div");help.className="muted";el.querySelector("h2").after(help);
+ // long lists: filter by name or halaqa, and show how many are chosen
+ const wb=el.querySelector("[name=who]").closest(".checks"),fi=document.createElement("div"),cnt=()=>wb.querySelectorAll("input:checked").length;wb.style.cssText="max-height:210px;overflow:auto;padding:2px";fi.className="row";fi.style.cssText="gap:8px;margin-bottom:6px;align-items:center";fi.innerHTML=`<input type="search" placeholder="${esc(lt("Search by name or halaqa","Chercher par nom ou halaqa","ابحث بالاسم أو الحلقة"))}" style="flex:1;min-width:160px;margin:0"><button type="button" class="btn l s">${esc(lt("Select shown","Tout cocher","تحديد الظاهر"))}</button><span class="muted" role="status"></span>`;wb.before(fi);
+ const say=()=>{const n=cnt();fi.querySelector("span").textContent=n+" ✓";const g=controls.gap?.parentNode;if(g)g.style.display=n>1&&controls.kind.value!=="sotm"?"":"none"},fq=fi.querySelector("input");fq.oninput=()=>{const w=fold(fq.value).trim();wb.querySelectorAll("label").forEach(l=>l.style.display=!w||fold(l.textContent).includes(w)||l.querySelector("input").checked?"":"none")};fq.onkeydown=e=>{if(e.key==="Enter")e.preventDefault()};
+ fi.querySelector("button").onclick=()=>{const v=[...wb.querySelectorAll("label")].filter(l=>l.style.display!=="none").map(l=>l.querySelector("input")),all=v.every(x=>x.checked);v.forEach(x=>x.checked=!all);say()};wb.onchange=say;
  function toggle(){
   const q=controls.kind.value==="juz",test=controls.kind.value!=="sotm",stg=controls.qmode.value==="stage";
-  for(const k of ["title","titleAr","qmode","juz","stage","day","clock","examiner"]){
+  for(const k of ["title","titleAr","qmode","juz","stage","day","clock","examiner","examiner2"]){
    const show=k==="qmode"?q:k==="juz"?q&&!stg:k==="stage"?q&&stg:k.startsWith("title")?!q:test;
-   controls[k].parentNode.style.display=show?"":"none";controls[k].disabled=!show;controls[k].required=show&&k!=="titleAr"
+   controls[k].parentNode.style.display=show?"":"none";controls[k].disabled=!show;controls[k].required=show&&k!=="titleAr"&&k!=="examiner2"
   }
-  help.textContent=test?lt("Both receive an in-app appointment in their local time.","Chacun reçoit le rendez-vous dans son heure locale.","سيظهر الموعد للطالب والمعلم داخل المنصة بالتوقيت المحلي لكل منهما."):"";
+  help.textContent=test?lt("Everyone sees the appointment in their local time. Several students are heard one after another, and either teacher can record the result.","Chacun voit le rendez-vous dans son heure locale. Plusieurs élèves passent l’un après l’autre, et chaque enseignant peut saisir le résultat.","يرى الجميع الموعد بتوقيتهم المحلي. وعند اختيار عدة طلاب يُسمَّع لهم واحدًا بعد الآخر، ويمكن لأي من المعلمين تسجيل النتيجة."):"";
   el.querySelector(".btn.p").textContent=test?lt("Schedule & notify","Planifier et prévenir","جدولة وإشعار"):t("save")
  }
- controls.kind.onchange=toggle;controls.qmode.onchange=toggle;toggle()},
+ controls.kind.onchange=()=>{toggle();say()};controls.qmode.onchange=toggle;toggle();say()},
 
 
 
@@ -3835,7 +3847,7 @@ async function certInfo(c){const u=auth.user();const s=await api.get("students",
 async function certRender(d,langs,print){if(d.listeningId&&auth.user()?.role!=="admin")return;await loadCert();const sig=async uid=>{if(!uid)return "";try{return (await api.get("sigs",uid))?.img||""}catch(e){return ""}};
  const [ts,ps]=await Promise.all([sig(d.teacherUid),sig(d.principalUid)]);
  const M=d.kind==="sotm"&&d.som?.marks?.length?d.som:null,mn=l=>rpMon(M.month,l),cn=d.className||"",fe=d.female,som=M?{marks:M.marks.map(x=>[x.k,x.v,x.o]),month:{en:mn("en"),fr:mn("fr"),ar:mn("ar")},say:{en:`has been chosen as Student of the Month for ${mn("en")}${cn?", "+cn:""}, with the highest total in the class.`,fr:`a été ${fe?"choisie":"choisi"} Élève du mois de ${mn("fr")}${cn?", "+cn:""}, avec le meilleur total de la classe.`,ar:`${fe?"اختيرت طالبةَ":"اختير طالبَ"} الشهر، ${mn("ar")}${cn?"، "+cn:""}، بأعلى مجموع في الحلقة.`}}:{};
- const data={...d,...som,name:d.studentName,langs,score:d.score===""||d.score==null?null:+d.score,teacherSig:ts,principalSig:ps,logo:location.origin+"/assets/logo-512.png",verifyUrl:d.listeningId?platformHome+"#shahada="+encodeURIComponent(d.code):`https://ridwanacademy.com/?verify=${encodeURIComponent(d.code)}#honour`};
+ const data={...d,...som,...(d.teacherName2?{teacherName:d.teacherName+" · "+d.teacherName2}:{}),name:d.studentName,langs,score:d.score===""||d.score==null?null:+d.score,teacherSig:ts,principalSig:ps,logo:location.origin+"/assets/logo-512.png",verifyUrl:d.listeningId?platformHome+"#shahada="+encodeURIComponent(d.code):`https://ridwanacademy.com/?verify=${encodeURIComponent(d.code)}#honour`};
  if(!RCert.open(data,{print,title:`${d.code} · ${d.studentName}`}))toast(t("ct_popup"))}
 const certPub=c=>api.set("certpub",c.code,{code:c.code,name:c.publicName||(c.studentName||"").split(" ")[0],award:c.award||c.title||"",kind:c.kind||"other",date:c.date||""}).catch(()=>{});
 ACT.certPrint=async code=>{const u=auth.user(),privateTest=code.startsWith("RA-L-");if(privateTest&&u.role!=="admin")return;const c=await api.get(privateTest?"shahada":"certificates",code);if(!c){toast(t("none"));return}const d=await certInfo(c);const staff=!c.listeningId&&(u.role==="admin"||can(u,"certs"));
@@ -5235,7 +5247,7 @@ async function centreView(u){
  ]);
  if(auth.user()?.uid!==u.uid)return "";
  for(const n of news)if(["all","web",u.role+"s"].includes(n.audience)||can(u,"news"))put("news"+n.id+n.date,"news",n.title,n.date,"news",tsMs(n.date));
- for(const x of tests)if(["scheduled","practice"].includes(x.state)||x.at>Date.now()-7*86400000)put("test"+x.id+x.state+x.at,"noms",studentLabel(x)+" · "+x.title,testState(x)+" · "+testWhen(x)+" · "+displayPerson(x.examinerName,"","",x.examiner),"noms",Math.min(Date.now(),x.at));
+ for(const x of tests)if(["scheduled","practice"].includes(x.state)||x.at>Date.now()-7*86400000)put("test"+x.id+x.state+x.at,"noms",studentLabel(x)+" · "+x.title,testState(x)+" · "+testWhen(x)+" · "+tsNames(x),"noms",Math.min(Date.now(),x.at));
  for(const x of grades)put("exam"+x.id+x.date,"progress",studentLabel(x)+" · "+x.subject,x.date+" · "+x.mark+" / "+x.outOf,"progress",tsMs(x.date));
  const todo=p4("Due","À rendre","موعد التسليم"),graded=p4("Graded","Corrigé","تم التصحيح");
  if(family){

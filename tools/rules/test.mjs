@@ -1,6 +1,6 @@
 // Tests app/firestore.rules with invented people. Run by GitHub: firebase emulators:exec "node test.mjs"
 import {initializeTestEnvironment as init,assertSucceeds as ok,assertFails as no} from '@firebase/rules-unit-testing';
-import {doc,getDoc,setDoc,updateDoc,deleteDoc,collection,query,where,getDocs} from 'firebase/firestore';
+import {writeBatch,serverTimestamp,doc,getDoc,setDoc,updateDoc,deleteDoc,collection,query,where,getDocs} from 'firebase/firestore';
 import fs from 'fs';
 const env=await init({projectId:'demo-ridwan',firestore:{rules:fs.readFileSync(new URL('../../app/firestore.rules',import.meta.url),'utf8'),host:'127.0.0.1',port:8080}});
 const D='2027-01-10';
@@ -107,4 +107,28 @@ await t('Principal cannot read answers',no(getDocs(collection(as('pr'),'surveyan
 await t('other parent cannot read an answer',no(getDoc(doc(as('px'),'surveyans/v1_pa'))));
 await t('Admin reads answers',ok(getDocs(query(collection(as('ad'),'surveyans'),where('survey','==','v1')))));
 await t('parent cannot create a survey',no(setDoc(doc(as('pa'),'surveys/v3'),{open:true})));
+// several teachers for one subject
+await env.withSecurityRulesDisabled(async c=>{const d=c.firestore();await setDoc(doc(d,'subteach/c1_tafsir'),{cid:'c1',sub:'tafsir',uid:'t1',uids:['t1','t2'],ct:'t1',sids:['s1']})});
+const s2=(u,o={})=>sm({sub:'tafsir',uid:'t1',uids:['t1','t2'],by:u,...o}),TF='submarks/2027_1_s1_tafsir';
+await t('first subject teacher enters marks',ok(setDoc(doc(as('t1'),TF),s2('t1'))));
+await t('second subject teacher corrects them',ok(setDoc(doc(as('t2'),TF),s2('t2',{m:91}))));
+await t('second subject teacher lists his subjects',ok(getDocs(query(collection(as('t2'),'subteach'),where('uids','array-contains','t2')))));
+await t('second subject teacher lists the marks',ok(getDocs(query(collection(as('t2'),'submarks'),where('uids','array-contains','t2')))));
+await t('first subject teacher still lists older records',ok(getDocs(query(collection(as('t1'),'subteach'),where('uid','==','t1')))));
+await t('a third teacher cannot enter marks',no(setDoc(doc(as('t3'),TF),s2('t3'))));
+await t('a third teacher cannot add himself',no(setDoc(doc(as('t3'),TF),s2('t3',{uids:['t1','t2','t3']}))));
+await t('second teacher only for that subject',no(setDoc(doc(as('t2'),'submarks/2027_1_s1_fiqh'),sm({by:'t2'}))));
+// listening test with two teachers
+const lt=(o={})=>({by:'t1',classId:'c1',className:'C1',sid:'s1',studentName:'One',studentEmail:'st@x.co',examiner:'t2',examinerName:'t2',examiner2:'t3',examinerName2:'t3',kind:'book',juz:0,title:'B',titleAr:'',note:'',state:'scheduled',at:Date.now()+36e5,...o});
+await t('teacher books a test with two teachers',ok(setDoc(doc(as('t1'),'listening/l1'),lt())));
+const one=lt();delete one.examiner2;delete one.examinerName2;await t('one teacher still works',ok(setDoc(doc(as('t1'),'listening/l2'),one)));
+await t('the same teacher twice refused',no(setDoc(doc(as('t1'),'listening/l3'),lt({examiner2:'t2',examinerName2:'t2'}))));
+await t('a parent cannot be second teacher',no(setDoc(doc(as('t1'),'listening/l4'),lt({examiner2:'pa',examinerName2:'pa'}))));
+await t('second teacher lists the test',ok(getDocs(query(collection(as('t3'),'listening'),where('examiner2','==','t3')))));
+await env.withSecurityRulesDisabled(async c=>{for(const i of ['l1','l5'])await setDoc(doc(c.firestore(),'listening/'+i),lt({at:Date.now()-6e4}))});
+const pass=(u,id,o={})=>{const d=as(u),b=writeBatch(d);b.update(doc(d,'listening/'+id),{state:'passed',feedback:'',heard:serverTimestamp()});b.set(doc(d,'shahada/RA-L-'+id),{listeningId:id,code:'RA-L-'+id,studentId:'s1',studentName:'One',nominator:'t1',parentEmails:['st@x.co'],teacherUid:'t2',teacherName:'t2',teacherName2:'t3',kind:'book',className:'C1',title:'B',titleAr:'',award:'B',date:D,...o});return b.commit()};
+await t('teacher who is not examining cannot pass it',no(pass('t1','l1')));
+await t('names on the certificate cannot be changed',no(pass('t3','l1',{teacherName2:'x'})));
+await t('second teacher records the pass',ok(pass('t3','l1')));
+await t('first teacher records the pass',ok(pass('t2','l5')));
 console.log(`${n-bad}/${n} passed`);await env.cleanup();process.exit(bad?1:0);
