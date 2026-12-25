@@ -36,6 +36,8 @@ await t('class teacher records his class',ok(L(as('t1'),{...les({date:'2027-01-1
 await t('class teacher sees and corrects the substitute lesson',ok(updateDoc(doc(as('t1'),`lessons/c1_${D}_s1`),{trk:1})));
 await t('teacher cannot record another class',no(L(as('t1'),les({classId:'c2',sid:'s2',date:'2027-01-13',subUid:''}))));
 await t('family reads its lessons',ok(getDocs(query(collection(as('pa'),'lessons'),where('parentEmails','array-contains','pa@x.co')))));
+await env.withSecurityRulesDisabled(async c=>{for(const k of ['scores','rewards','trackers','notes','exams','pub','certificates','fees','dms'])for(const [i,e] of [['p1','pa@x.co'],['p2','px@x.co']])await setDoc(doc(c.firestore(),k+'/'+i),{sid:'s1',studentId:'s1',teacherUid:'t1',teacherUids:['t1'],parentEmails:[e]})});
+for(const k of ['students','scores','rewards','trackers','notes','exams','pub','certificates','fees','dms']){await t('parent lists own '+k,ok(getDocs(query(collection(as('pa'),k),where('parentEmails','array-contains','pa@x.co')))));await t('parent cannot list all '+k,no(getDocs(collection(as('pa'),k))));await t('parent cannot list another family’s '+k,no(getDocs(query(collection(as('pa'),k),where('parentEmails','array-contains','px@x.co')))))}
 await t('other family cannot read them',no(getDoc(doc(as('px'),`lessons/c1_${D}_s1`))));
 // make-up classes
 const mk=(o={})=>({kind:'makeup',classId:'c1',className:'C1',orig:D,date:'2027-01-14',time:'16:00',state:'set',teacherUid:'t1',by:'t1',...o});

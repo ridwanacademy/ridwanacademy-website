@@ -8,10 +8,12 @@ service cloud.firestore {
     // Student queries: require the authenticated address on every result.
     match /students/{studentKey} {
       allow list: if hasUser() && me().role == 'student' && resource.data.studentEmail == myEmail();
+      allow list: if hasUser() && me().role == 'parent' && myEmail() in resource.data.parentEmails;
     }
     match /{studentSection}/{recordKey} {
       allow list: if studentSection in ['lessons','notes','pub','trackers','scores','rewards','exams','certificates']
-        && hasUser() && me().role == 'student' && myEmail() in resource.data.parentEmails;
+        && hasUser() && me().role in ['student', 'parent'] && myEmail() in resource.data.parentEmails;
+      allow list: if studentSection in ['fees', 'dms'] && hasUser() && me().role == 'parent' && myEmail() in resource.data.parentEmails;
     }
     function signedIn() { return request.auth != null; }
     function me() { return get(/databases/$(db)/documents/users/$(request.auth.uid)).data; }
