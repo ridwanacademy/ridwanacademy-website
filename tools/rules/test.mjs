@@ -142,4 +142,7 @@ await t('parent cannot add a line',no(setDoc(doc(as('pa'),'changes/g4'),cg('pa')
 await t('Admin reads the log',ok(getDocs(query(collection(as('ad'),'changes'),where('at','>=',new Date('2026-01-01'))))));
 await t('nobody edits a line, not even the Admin',no(updateDoc(doc(as('ad'),'changes/g1'),{by:'x'})));
 await t('nobody deletes a line, not even the Admin',no(deleteDoc(doc(as('ad'),'changes/g1'))));
+const RL={en:'[]',fr:'[]',ar:'[]',at:1};
+await t('Admin saves the academy rules',ok(setDoc(doc(as('ad'),'settings/rules'),RL)));
+for(const [w,k] of [['Principal','pr'],['teacher','t1'],['parent','pa']]){await t(w+' reads the academy rules',ok(getDoc(doc(as(k),'settings/rules'))));await t(w+' cannot change the academy rules',no(setDoc(doc(as(k),'settings/rules'),RL)));await t(w+' cannot delete the academy rules',no(deleteDoc(doc(as(k),'settings/rules'))))}
 console.log(`${n-bad}/${n} passed`);await env.cleanup();process.exit(bad?1:0);
