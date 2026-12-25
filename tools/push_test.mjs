@@ -1,0 +1,20 @@
+// Checks the phone-alert function: encryption can be opened by the phone, signature is valid, strangers are refused.
+import {seal,vapid,keyOf,whoIs,b64,un64,onRequestGet,onRequestPost} from '../functions/api/push.js';
+import assert from 'node:assert';
+const S=crypto.subtle,E=new TextEncoder(),raw=async k=>new Uint8Array(await S.exportKey('raw',k));
+const srv=await S.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']),env={PUSH_KEY:b64(await raw(srv.publicKey))+'.'+(await S.exportKey('jwk',srv.privateKey)).d};
+const ph=await S.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveBits']),auth=crypto.getRandomValues(new Uint8Array(16)),pub=await raw(ph.publicKey);
+const h=async(salt,ikm,info,n)=>new Uint8Array(await S.deriveBits({name:'HKDF',hash:'SHA-256',salt,info},await S.importKey('raw',ikm,'HKDF',false,['deriveBits']),n*8));
+const cat=(...a)=>Uint8Array.from(a.flatMap(x=>[...x]));
+const open=async m=>{const salt=m.slice(0,16),k=m.slice(21,86),sec=new Uint8Array(await S.deriveBits({name:'ECDH',public:await S.importKey('raw',k,{name:'ECDH',namedCurve:'P-256'},false,[])},ph.privateKey,256)),ikm=await h(auth,sec,cat(E.encode('WebPush: info\0'),pub,k),32),d=new Uint8Array(await S.decrypt({name:'AES-GCM',iv:await h(salt,ikm,E.encode('Content-Encoding: nonce\0'),12)},await S.importKey('raw',await h(salt,ikm,E.encode('Content-Encoding: aes128gcm\0'),16),'AES-GCM',false,['decrypt']),m.slice(86)));return new TextDecoder().decode(d.slice(0,d.lastIndexOf(2)))};
+const sub={e:'https://fcm.googleapis.com/fcm/send/x',p:b64(pub),a:b64(auth)};
+assert.equal(await open(await seal(sub,'سلام é ok')),'سلام é ok');console.log('ok encryption');
+const v=await vapid(keyOf(env),'https://fcm.googleapis.com'),j=v.match(/t=([^,]+)/)[1],i=j.lastIndexOf('.');
+assert(await S.verify({name:'ECDSA',hash:'SHA-256'},srv.publicKey,un64(j.slice(i+1)),E.encode(j.slice(0,i))));console.log('ok signature');
+const rsa=await S.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']),jwk={...await S.exportKey('jwk',rsa.publicKey),kid:'k1'},now=Math.floor(Date.now()/1000);
+const tok=async(c={})=>{const a=b64(E.encode('{"alg":"RS256","kid":"k1"}'))+'.'+b64(E.encode(JSON.stringify({aud:'ridwan-academy',iss:'https://securetoken.google.com/ridwan-academy',sub:'u1',iat:now-5,exp:now+900,...c})));return a+'.'+b64(await S.sign('RSASSA-PKCS1-v1_5',rsa.privateKey,E.encode(a)))};
+let calls=[];globalThis.fetch=async(u,o)=>{if(String(u).includes('googleapis.com/service_accounts'))return new Response(JSON.stringify({keys:[jwk]}));calls.push([u,o]);return new Response('',{status:201})};
+assert(await whoIs(await tok()));assert.equal(await whoIs(await tok({aud:'other'})),null);assert.equal(await whoIs(await tok({exp:now-1})),null);const bad=(await tok()).split('.');bad[1]=b64(E.encode(JSON.stringify({aud:'ridwan-academy',iss:'https://securetoken.google.com/ridwan-academy',sub:'boss',iat:now,exp:now+900})));assert.equal(await whoIs(bad.join('.')),null);console.log('ok logins');
+const post=async(t,list,o='https://ridwanacademy.com',e=env)=>onRequestPost({env:e,request:new Request('https://ridwanacademy.com/api/push',{method:'POST',headers:{origin:o,authorization:'Bearer '+t},body:JSON.stringify({list})})});
+let r=await post(await tok(),[{sub,t:'A',b:'B',go:'dayops',l:'ar'},{sub:{...sub,e:'https://evil.example/x'}},{sub:{...sub,e:'http://169.254.169.254/'}}]);assert.deepEqual(await r.json(),{sent:1,gone:0,of:3});assert.equal(calls.length,1);assert.deepEqual(JSON.parse(await open(new Uint8Array(calls[0][1].body))),{t:'A',b:'B',go:'dayops',l:'ar'});console.log('ok sending, only to phone services');
+assert.equal((await post('x.y.z',[])).status,400);assert.equal((await post('',[])).status,401);assert.equal((await post(await tok(),[],'https://evil.example')).status,403);assert.equal((await post(await tok(),[],undefined,{})).status,503);assert.deepEqual(await onRequestGet({env:{}}).json(),{ready:false,key:''});assert(!JSON.stringify(await onRequestGet({env}).json()).includes(env.PUSH_KEY.split('.')[1]));console.log('ok refusals');

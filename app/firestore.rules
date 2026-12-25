@@ -147,6 +147,30 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['kind','classId','className','orig','date','time','state','teacherUid','by','uid','name']);
       allow delete: if can('classes') || mkOwn(resource.data);
     }
+    // phone alerts: each person's own devices. Staff and teachers may look one up to send an alert; families only that of staff. The Admin lists them for announcements.
+    match /pushsubs/{id} {
+      allow get: if isStaff() || isTeacher() || (hasUser() && (resource.data.staff == true || id == myEmail()));
+      allow list: if isAdmin();
+      allow create, update: if hasUser() && request.resource.data.keys().hasOnly(['subs','lang','role','staff','uid','at']) && request.resource.data.uid == request.auth.uid
+        && request.resource.data.role == me().role && request.resource.data.subs is list && request.resource.data.subs.size() <= 4 && request.resource.data.lang in ['en','fr','ar']
+        && ((me().role in ['student','parent'] && id == myEmail() && request.resource.data.staff == false)
+          || (me().role in ['admin','principal','teacher'] && id == request.auth.uid && request.resource.data.staff == true));
+      allow delete: if isAdmin() || (hasUser() && (id == request.auth.uid || id == myEmail()));
+    }
+    // surveys: the Admin asks, families answer once, only the Admin reads the answers
+    match /surveys/{id} {
+      allow read: if hasUser();
+      allow write: if isAdmin();
+    }
+    match /surveyans/{id} {
+      allow get: if isAdmin() || (signedIn() && id.matches('^.+_' + request.auth.uid + '$'));
+      allow list, update, delete: if isAdmin();
+      allow create: if hasUser() && me().role in ['student','parent'] && request.resource.data.uid == request.auth.uid && request.resource.data.role == me().role
+        && id == request.resource.data.survey + '_' + request.auth.uid
+        && get(/databases/$(db)/documents/surveys/$(request.resource.data.survey)).data.open == true
+        && request.resource.data.keys().hasOnly(['survey','uid','role','name','a','text','at']) && request.resource.data.a is map && request.resource.data.a.size() <= 12
+        && shortStr(request.resource.data, 'text', 600) && shortStr(request.resource.data, 'name', 150);
+    }
     // absence requests: the family asks, the child's teacher or the staff answers
     match /absreq/{id} {
       function abStu() { return get(/databases/$(db)/documents/students/$(request.resource.data.sid)).data; }
@@ -355,7 +379,8 @@ service cloud.firestore {
         && request.resource.data.status == 'new'
         && request.resource.data.created is timestamp && request.resource.data.created > request.time - duration.value(10, 'm') && request.resource.data.created < request.time + duration.value(10, 'm');
       allow read: if canSee('students');
-      allow update: if can('students') && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'staffNote'])
+      allow update: if can('students') && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'staffNote', 'placement'])
+        && (!('placement' in request.resource.data) || (request.resource.data.placement is map && request.resource.data.placement.size() <= 16 && shortStr(request.resource.data.placement, 'note', 400) && shortStr(request.resource.data.placement, 'hifz', 200)))
         && request.resource.data.status in ['new', 'contacted', 'trial', 'enrolled', 'declined'] && shortStr(request.resource.data, 'staffNote', 600);
       allow delete: if can('students');
     }
