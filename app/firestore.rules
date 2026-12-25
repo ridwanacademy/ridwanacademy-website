@@ -260,7 +260,7 @@ service cloud.firestore {
         && request.auth.uid in get(/databases/$(db)/documents/students/$(resource.data.studentId)).data.get('teacherUids', []));
       allow delete: if can('tracker');
     }
-    // report cards: teachers fill their own students' semester cards until issued; only the Admin edits and issues them; families read only issued cards
+    // report cards: teachers add comments, conduct and Qur'an progress until issued; subject marks come only from the Admin or the assigned subject teacher (submarks); only the Admin issues them; families read only issued cards
     match /repcards/{id} {
       function rcStu(d) { return get(/databases/$(db)/documents/students/$(d.sid)).data; }
       function rcTeach(d) { return isTeacher() && tEdit('scores') && request.auth.uid in rcStu(d).teacherUids && d.sem in [1, 2, 3, 4] && d.shared == false; }
@@ -269,9 +269,9 @@ service cloud.firestore {
       // families and student logins list only issued cards that carry their own address
       allow list: if hasUser() && me().role in ['student', 'parent'] && resource.data.shared == true && myEmail() in resource.data.parentEmails;
       allow create: if rcText(request.resource.data) && request.resource.data.by == request.auth.uid && request.resource.data.parentEmails is list && request.resource.data.teacherUids is list
-        && (isAdmin() || (rcTeach(request.resource.data) && !request.resource.data.keys().hasAny(['decision', 'snap'])));
+        && (isAdmin() || (rcTeach(request.resource.data) && !request.resource.data.keys().hasAny(['decision', 'snap', 'marks'])));
       allow update: if rcText(request.resource.data) && request.resource.data.by == request.auth.uid && unchanged(['sid', 'yr', 'sem'])
-        && (isAdmin() || (rcTeach(request.resource.data) && resource.data.shared == false && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['marks', 'qp', 'cond', 'comment', 'at', 'by'])));
+        && (isAdmin() || (rcTeach(request.resource.data) && resource.data.shared == false && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['qp', 'cond', 'comment', 'at', 'by'])));
       allow delete: if isAdmin();
     }
     // subject teachers: only the Admin assigns; the assigned teacher writes only that subject's marks, until the card is issued
