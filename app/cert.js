@@ -3,8 +3,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 // ============ Ridwan Online Academy \u2014 certificate generator (loaded only when a certificate is opened) ============
 (function(){
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const AR_DIG=n=>String(n).replace(/\d/g,d=>"\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669"[d]);
-const INK="#23509b",BLUE="#1d6fa3",RED="#b3261e";
+const AR_DIG=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+const G="#0f4d32",GOLD="#b98a2e",INK="#14603f";
 
 // ---------- country name in each language ----------
 let CC=null;
@@ -20,120 +20,146 @@ function dates(iso,lang){const d=new Date((iso||new Date().toISOString().slice(0
  return {g,h}}
 
 // ---------- wording ----------
-const GR={ex:{en:"Excellent",fr:"Excellent",ar:"\u0645\u0645\u062a\u0627\u0632"},vg:{en:"Very good",fr:"Tr\u00e8s bien",ar:"\u062c\u064a\u062f \u062c\u062f\u064b\u0627"},gd:{en:"Good",fr:"Bien",ar:"\u062c\u064a\u062f"}};
+const GR={ex:{en:"Excellent",fr:"Excellent",ar:"ممتاز"},vg:{en:"Very good",fr:"Tr\u00e8s bien",ar:"جيد جدًا"},gd:{en:"Good",fr:"Bien",ar:"جيد"}};
 const gradeKey=d=>d.grade||(d.score==null?"":d.score>=85?"ex":d.score>=75?"vg":d.score>=60?"gd":"");
-const TITLE={juz:{en:"Certificate of Memorisation",fr:"Certificat de m\u00e9morisation",ar:"\u0634\u0647\u0627\u062f\u0629 \u062d\u0641\u0638"},book:{en:"Certificate of Completion",fr:"Certificat d\u2019ach\u00e8vement",ar:"\u0634\u0647\u0627\u062f\u0629 \u0625\u062a\u0645\u0627\u0645"},level:{en:"Certificate of Completion",fr:"Certificat d\u2019ach\u00e8vement",ar:"\u0634\u0647\u0627\u062f\u0629 \u0625\u062a\u0645\u0627\u0645"},semester:{en:"Certificate of Success",fr:"Certificat de r\u00e9ussite",ar:"\u0634\u0647\u0627\u062f\u0629 \u0646\u062c\u0627\u062d"},sotm:{en:"Certificate of Excellence",fr:"Certificat d\u2019excellence",ar:"\u0634\u0647\u0627\u062f\u0629 \u062a\u0645\u064a\u0651\u0632"},other:{en:"Certificate of Achievement",fr:"Certificat de r\u00e9ussite",ar:"\u0634\u0647\u0627\u062f\u0629 \u0625\u0646\u062c\u0627\u0632"}};
-const SUB={juz:{en:"The Noble Qur\u2019\u0101n",fr:"Le Noble Coran",ar:"\u0627\u0644\u0642\u0631\u0622\u0646 \u0627\u0644\u0643\u0631\u064a\u0645"},book:{en:"Book Completed",fr:"Livre achev\u00e9",ar:"\u0625\u062a\u0645\u0627\u0645 \u0643\u062a\u0627\u0628"},level:{en:"Level Completed",fr:"Niveau achev\u00e9",ar:"\u0625\u062a\u0645\u0627\u0645 \u0645\u0633\u062a\u0648\u0649"},semester:{en:"Semester Examinations",fr:"Examens du semestre",ar:"\u0627\u062e\u062a\u0628\u0627\u0631\u0627\u062a \u0627\u0644\u0641\u0635\u0644 \u0627\u0644\u062f\u0631\u0627\u0633\u064a"},sotm:{en:"Student of the Month",fr:"\u00c9l\u00e8ve du mois",ar:"\u0637\u0627\u0644\u0628 \u0627\u0644\u0634\u0647\u0631"},other:{en:"Special Achievement",fr:"R\u00e9ussite particuli\u00e8re",ar:"\u0625\u0646\u062c\u0627\u0632 \u0645\u0645\u064a\u0651\u0632"}};
-const ORG={en:["Ridwan Online Academy","Administration of the Qur\u2019\u0101n","& Islamic Studies Halaqat"],fr:["Ridwan Online Academy","Administration des halaqat","de Coran et d\u2019\u00e9tudes islamiques"],ar:["\u0623\u0643\u0627\u062f\u064a\u0645\u064a\u0629 \u0631\u0636\u0648\u0627\u0646 \u0644\u0644\u062a\u0639\u0644\u064a\u0645 \u0639\u0646 \u0628\u064f\u0639\u062f","\u0625\u062f\u0627\u0631\u0629 \u0627\u0644\u062d\u0644\u0642\u0627\u062a \u0627\u0644\u0642\u0631\u0622\u0646\u064a\u0629","\u0648\u0627\u0644\u0639\u0644\u0645\u064a\u0629"]};
-const LAB={teacher:{en:"Halaqa Teacher",fr:"Enseignant de la halaqa",ar:"\u0645\u0639\u0644\u0651\u0645 \u0627\u0644\u062d\u0644\u0642\u0629"},principal:{en:"Principal",fr:"Directeur",ar:"\u0645\u062f\u064a\u0631 \u0627\u0644\u0623\u0643\u0627\u062f\u064a\u0645\u064a\u0629"},issued:{en:"Issued by the Administration of Ridwan Online Academy",fr:"D\u00e9livr\u00e9 par l\u2019Administration de Ridwan Online Academy",ar:"\u0635\u0627\u062f\u0631\u0629 \u0639\u0646 \u0625\u062f\u0627\u0631\u0629 \u0623\u0643\u0627\u062f\u064a\u0645\u064a\u0629 \u0631\u0636\u0648\u0627\u0646 \u0644\u0644\u062a\u0639\u0644\u064a\u0645 \u0639\u0646 \u0628\u064f\u0639\u062f"},scan:{en:"Scan to verify",fr:"Scanner pour v\u00e9rifier",ar:"\u0627\u0645\u0633\u062d \u0644\u0644\u062a\u062d\u0642\u0642"},stamp:{en:"Seal",fr:"Sceau",ar:"\u0627\u0644\u062e\u062a\u0645"}};
+const TITLE={juz:{en:"Certificate of Memorisation",fr:"Certificat de m\u00e9morisation",ar:"شهادة حفظ"},book:{en:"Certificate of Completion",fr:"Certificat d\u2019ach\u00e8vement",ar:"شهادة إتمام"},level:{en:"Certificate of Completion",fr:"Certificat d\u2019ach\u00e8vement",ar:"شهادة إتمام"},semester:{en:"Certificate of Success",fr:"Certificat de r\u00e9ussite",ar:"شهادة نجاح"},sotm:{en:"Certificate of Excellence",fr:"Certificat d\u2019excellence",ar:"شهادة تميّز"},other:{en:"Certificate of Achievement",fr:"Certificat de r\u00e9ussite",ar:"شهادة إنجاز"}};
+const SUB={juz:{en:"The Noble Qur\u2019\u0101n",fr:"Le Noble Coran",ar:"القرآن الكريم"},book:{en:"Book Completed",fr:"Livre achev\u00e9",ar:"إتمام كتاب"},level:{en:"Level Completed",fr:"Niveau achev\u00e9",ar:"إتمام مستوى"},semester:{en:"Semester Examinations",fr:"Examens du semestre",ar:"اختبارات الفصل الدراسي"},sotm:{en:"Student of the Month",fr:"\u00c9l\u00e8ve du mois",ar:"طالب الشهر"},other:{en:"Special Achievement",fr:"R\u00e9ussite particuli\u00e8re",ar:"إنجاز مميّز"}};
+const ORG={en:["Ridwan Online Academy","Administration of the Qur\u2019\u0101n","& Islamic Studies Halaqat"],fr:["Ridwan Online Academy","Administration des halaqat","de Coran et d\u2019\u00e9tudes islamiques"],ar:["أكاديمية رضوان","إدارة الحلقات القرآنية","والعلمية"]};
+const LAB={teacher:{en:"Halaqa Teacher",fr:"Enseignant de la halaqa",ar:"معلّم الحلقة"},principal:{en:"Principal",fr:"Directeur",ar:"مدير الأكاديمية"},issued:{en:"Issued by the Administration of Ridwan Online Academy",fr:"D\u00e9livr\u00e9 par l\u2019Administration de Ridwan Online Academy",ar:"صادرة عن إدارة أكاديمية رضوان"},scan:{en:"Scan to verify",fr:"Scanner pour v\u00e9rifier",ar:"امسح للتحقق"},stamp:{en:"Seal",fr:"Sceau",ar:"الختم"}};
 
-function body(lang,d){const f=!!d.female,k=d.kind||"other",gk=gradeKey(d),pct=d.score!=null&&d.score!=="";
- const nm=lang==="ar"?(d.nameAr||d.name):d.name,ttl=lang==="ar"?(d.titleAr||d.title):(lang==="fr"?(d.titleFr||d.title):d.title),ct=country(d.country,lang);
- const N=`<b class="nm">${esc(nm)}</b>`,T=lang==="ar"?`<b>\u200F(${esc(ttl)})\u200F</b>`:`<b>(${esc(ttl)})</b>`;const Q=x=>lang==="ar"?`\u200F(${x})\u200F`:`(${x})`;const mem=k==="juz";
- if(lang==="ar"){const soft=k==="sotm"||k==="other";const g=gk?(soft?`\u060c \u0628\u062a\u0642\u062f\u064a\u0631: <b>${Q(GR[gk].ar)}</b>`:`\u060c \u0648${f?"\u0627\u062c\u062a\u0627\u0632\u062a\u0647":"\u0627\u062c\u062a\u0627\u0632\u0647"} \u0628\u062a\u0642\u062f\u064a\u0631: <b>${Q(GR[gk].ar)}</b>`):"",p=pct?`\u060c \u0648\u0646\u0633\u0628\u0629: <b>${Q(AR_DIG(Math.round(d.score))+"\u066a")}</b>`:"";
-  const verb={juz:f?"\u0642\u062f \u062d\u0641\u0638\u062a":"\u0642\u062f \u062d\u0641\u0638",book:f?"\u0642\u062f \u0623\u062a\u0645\u0651\u062a \u062f\u0631\u0627\u0633\u0629 \u0643\u062a\u0627\u0628":"\u0642\u062f \u0623\u062a\u0645\u0651 \u062f\u0631\u0627\u0633\u0629 \u0643\u062a\u0627\u0628",level:f?"\u0642\u062f \u0623\u062a\u0645\u0651\u062a":"\u0642\u062f \u0623\u062a\u0645\u0651",semester:f?"\u0642\u062f \u0627\u062c\u062a\u0627\u0632\u062a \u0627\u062e\u062a\u0628\u0627\u0631\u0627\u062a":"\u0642\u062f \u0627\u062c\u062a\u0627\u0632 \u0627\u062e\u062a\u0628\u0627\u0631\u0627\u062a",sotm:f?"\u0642\u062f \u0627\u062e\u062a\u064a\u0631\u062a":"\u0642\u062f \u0627\u062e\u062a\u064a\u0631",other:f?"\u0642\u062f \u062d\u0642\u0651\u0642\u062a":"\u0642\u062f \u062d\u0642\u0651\u0642"}[k];
-  return [`\u062a\u0634\u0647\u062f \u0625\u062f\u0627\u0631\u0629 \u0623\u0643\u0627\u062f\u064a\u0645\u064a\u0629 \u0631\u0636\u0648\u0627\u0646 \u0644\u0644\u062a\u0639\u0644\u064a\u0645 \u0639\u0646 \u0628\u064f\u0639\u062f`,`\u0628\u0623\u0646\u0651 ${f?"\u0627\u0644\u0637\u0627\u0644\u0628\u0629":"\u0627\u0644\u0637\u0627\u0644\u0628"}/ ${N}${ct?` \u0645\u0646: ${Q(esc(ct))}`:""}`,`${verb}: ${T}${g}${p}.`,
-   `\u0648\u0627\u0644\u0623\u0643\u0627\u062f\u064a\u0645\u064a\u0629 \u0625\u0630 ${f?"\u062a\u0645\u0646\u062d\u0647\u0627":"\u062a\u0645\u0646\u062d\u0647"} \u0647\u0630\u0647 \u0627\u0644\u0634\u0647\u0627\u062f\u0629 ${f?"\u062a\u0648\u0635\u064a\u0647\u0627":"\u062a\u0648\u0635\u064a\u0647"} \u0628\u062a\u0642\u0648\u0649 \u0627\u0644\u0644\u0647\u060c \u0648\u062a\u0639\u0627\u0647\u064f\u062f \u0645\u0627 ${mem?(f?"\u062d\u0641\u0638\u062a\u0647":"\u062d\u0641\u0638\u0647"):(f?"\u062a\u0639\u0644\u0651\u0645\u062a\u0647":"\u062a\u0639\u0644\u0651\u0645\u0647")}\u060c \u0648\u0627\u0644\u0639\u0645\u0644 \u0628\u0647\u060c \u0648\u062a\u0639\u0644\u064a\u0645\u0647.`]}
- if(lang==="fr"){const il=f?"elle":"il",soft=k==="sotm"||k==="other",g=gk?(soft?` avec la mention <b>(${GR[gk].fr})</b>`:` et l\u2019a r\u00e9ussi avec la mention <b>(${GR[gk].fr})</b>`):"",p=pct?`${gk?" et":" avec"} <b>(${Math.round(d.score)} %)</b>`:"";
-  const verb={juz:"a achev\u00e9 la m\u00e9morisation de",book:"a achev\u00e9 l\u2019\u00e9tude du livre",level:"a achev\u00e9",semester:"a r\u00e9ussi les examens de",sotm:f?"a \u00e9t\u00e9 choisie comme":"a \u00e9t\u00e9 choisi comme",other:"a accompli"}[k];
-  return [`L\u2019Administration de Ridwan Online Academy atteste que`,`${f?"l\u2019\u00e9l\u00e8ve":"l\u2019\u00e9l\u00e8ve"}/ ${N}${ct?` de (${esc(ct)})`:""}`,`${verb} : ${T}${g}${p}.`,
-   `L\u2019Acad\u00e9mie, en ${f?"lui":"lui"} d\u00e9cernant ce certificat, lui recommande de craindre Allah, le Tr\u00e8s-Haut, de r\u00e9viser constamment ce qu\u2019${il} a ${mem?"m\u00e9moris\u00e9":"appris"}, de le mettre en pratique et de l\u2019enseigner.`]}
- const he=f?"her":"him",she=f?"she":"he",soft=k==="sotm"||k==="other",g=gk?(soft?` with a grade of <b>(${GR[gk].en})</b>`:` and has passed with a grade of <b>(${GR[gk].en})</b>`):"",p=pct?`${gk?" and":" with"} <b>(${Math.round(d.score)}%)</b>`:"";
- const verb={juz:"has completed the memorisation of",book:"has completed the study of the book",level:"has completed",semester:"has passed the examinations of",sotm:"has been chosen as",other:"has achieved"}[k];
- return [`The Administration of Ridwan Online Academy bears witness that`,`the student/ ${N}${ct?` from (${esc(ct)})`:""}`,`${verb}: ${T}${g}${p}.`,
-  `The Academy, in awarding ${he} this certificate, advises ${he} to fear All\u0101h, the Most High, to constantly revise what ${she} has ${mem?"memorised":"learned"}, to act upon it and to teach it.`]}
+function body(lang,d){const f=!!d.female,k=TITLE[d.kind]?d.kind:"other",gk=gradeKey(d),pct=d.score!=null&&d.score!=="",soft=k==="sotm"||k==="other",mem=k==="juz";
+ const nm=lang==="ar"?(d.nameAr||d.name):d.name,ttl=lang==="ar"?(d.titleAr||d.title):lang==="fr"?(d.titleFr||d.title):d.title,ct=country(d.country,lang),n=pct?Math.round(d.score):"";
+ const grade=[gk?GR[gk][lang]:"",pct?(lang==="ar"?AR_DIG(n)+"٪":lang==="fr"?n+" %":n+"%"):""].filter(Boolean);let intro,from,verb,pass,adv;
+ if(lang==="ar"){intro=`تشهد إدارة أكاديمية رضوان بأنّ ${f?"الطالبة":"الطالب"}`;from=ct?`من ${ct}`:"";
+  verb={juz:f?"قد حفظت":"قد حفظ",book:f?"قد أتمّت دراسة كتاب":"قد أتمّ دراسة كتاب",level:f?"قد أتمّت":"قد أتمّ",semester:f?"قد اجتازت اختبارات":"قد اجتاز اختبارات",sotm:f?"قد اختيرت":"قد اختير",other:f?"قد حقّقت":"قد حقّق"}[k];
+  pass=soft?"بتقدير":f?"واجتازته بتقدير":"واجتازه بتقدير";if(k==="semester")pass="بتقدير";
+  adv=`والأكاديمية إذ ${f?"تمنحها":"تمنحه"} هذه الشهادة ${f?"توصيها":"توصيه"} بتقوى الله، وتعاهُد ما ${mem?(f?"حفظته":"حفظه"):(f?"تعلّمته":"تعلّمه")}، والعمل به، وتعليمه.`}
+ else if(lang==="fr"){intro="L’Administration de Ridwan Online Academy atteste que l’élève";from=ct?`de ${ct}`:"";
+  verb={juz:"a achevé la mémorisation de",book:"a achevé l’étude du livre",level:"a achevé",semester:"a réussi les examens de",sotm:f?"a été choisie comme":"a été choisi comme",other:"a accompli"}[k];
+  pass=soft||k==="semester"?"avec la mention":"et l’a réussi avec la mention";
+  adv=`L’Académie, en lui décernant ce certificat, lui recommande de craindre Allah, le Très-Haut, de réviser constamment ce qu’${f?"elle":"il"} a ${mem?"mémorisé":"appris"}, de le mettre en pratique et de l’enseigner.`}
+ else{const he=f?"her":"him",she=f?"she":"he";intro="The Administration of Ridwan Online Academy bears witness that the student";from=ct?`from ${ct}`:"";
+  verb={juz:"has completed the memorisation of",book:"has completed the study of the book",level:"has completed",semester:"has passed the examinations of",sotm:"has been chosen as",other:"has achieved"}[k];
+  pass=soft||k==="semester"?"with a grade of":"and has passed with a grade of";
+  adv=`The Academy, in awarding ${he} this certificate, advises ${he} to fear Allāh, the Most High, to constantly revise what ${she} has ${mem?"memorised":"learned"}, to act upon it and to teach it.`}
+ return {intro,nm,line:[from,verb].filter(Boolean).join(lang==="ar"?"، ":", "),ttl,pass,grade,adv}}
 
 // ---------- artwork ----------
-function rosette(x,y,r,c){const sq=(rot)=>`<rect x="${x-r*.62}" y="${y-r*.62}" width="${r*1.24}" height="${r*1.24}" transform="rotate(${rot} ${x} ${y})" fill="none" stroke="${c}" stroke-width=".5"/>`;
- return `<g>${sq(0)}${sq(45)}<circle cx="${x}" cy="${y}" r="${r*.42}" fill="none" stroke="${c}" stroke-width=".45"/><circle cx="${x}" cy="${y}" r="${r*.18}" fill="${c}" opacity=".5"/><circle cx="${x}" cy="${y}" r="${r*.9}" fill="none" stroke="${c}" stroke-width=".3" opacity=".6"/></g>`}
-function guilloche(W,H){let p="";for(let k=0;k<26;k++){const y0=4+k*(H-8)/25;let d=`M0 ${y0.toFixed(2)}`;for(let x=0;x<=W;x+=2){const y=y0+2.2*Math.sin(x/9+k*.7)+1.1*Math.sin(x/3.7+k);d+=` L${x} ${y.toFixed(2)}`}p+=`<path d="${d}"/>`}
- return `<g fill="none" stroke="#9fcbe4" stroke-width=".12" opacity=".75">${p}</g>`}
-function frame(W,H){const m=7,b=7.5,c="#3a8fc4";
- // patterned band between two rectangles
- let band="";const step=3.2;const line=(x1,y1,x2,y2)=>`<path d="M${x1} ${y1} L${x2} ${y2}"/>`;
- for(let x=m;x<W-m;x+=step){band+=line(x,m,x+b,m+b)+line(x+b,m,x,m+b)+line(x,H-m,x+b,H-m-b)+line(x+b,H-m,x,H-m-b)}
- for(let y=m;y<H-m;y+=step){band+=line(m,y,m+b,y+b)+line(m,y+b,m+b,y)+line(W-m,y,W-m-b,y+b)+line(W-m,y+b,W-m-b,y)}
- const cl=`<clipPath id="bandclip"><path fill-rule="evenodd" d="M${m} ${m}H${W-m}V${H-m}H${m}Z M${m+b} ${m+b}V${H-m-b}H${W-m-b}V${m+b}Z"/></clipPath>`;
- const cs=[[m+b/2,m+b/2],[W-m-b/2,m+b/2],[m+b/2,H-m-b/2],[W-m-b/2,H-m-b/2]];
- const corners=[[m+b+9,m+b+9],[W-m-b-9,m+b+9],[m+b+9,H-m-b-9],[W-m-b-9,H-m-b-9]];
- return `<defs>${cl}</defs><rect x="${m}" y="${m}" width="${W-2*m}" height="${H-2*m}" fill="#d3e9f6"/><g clip-path="url(#bandclip)" stroke="${c}" stroke-width=".35" opacity=".9">${band}</g>
- <rect x="${m}" y="${m}" width="${W-2*m}" height="${H-2*m}" fill="none" stroke="${c}" stroke-width=".8"/><rect x="${m+b}" y="${m+b}" width="${W-2*m-2*b}" height="${H-2*m-2*b}" fill="none" stroke="${c}" stroke-width=".8"/>
- <rect x="${m+b+1.6}" y="${m+b+1.6}" width="${W-2*m-2*b-3.2}" height="${H-2*m-2*b-3.2}" fill="none" stroke="${c}" stroke-width=".3"/>
- ${cs.map(([x,y])=>`<rect x="${x-5.2}" y="${y-5.2}" width="10.4" height="10.4" fill="#e4f2fa" stroke="${c}" stroke-width=".5"/>`+rosette(x,y,5,c)).join("")}`}
+const star=(x,y,r,fill,st="none",w=0)=>{let p="";for(let i=0;i<16;i++){const a=i*Math.PI/8-Math.PI/2,q=i%2?r*.7654:r;p+=(i?"L":"M")+(x+q*Math.cos(a)).toFixed(2)+" "+(y+q*Math.sin(a)).toFixed(2)}return `<path d="${p}Z" fill="${fill}" stroke="${st}" stroke-width="${w}"/>`};
+// green band whose inner edge is scalloped like the academy badge
+function frame(W,H){const o=6,m=14.5,w=W-2*m,h=H-2*m,nx=60,ny=40,cx=w/nx,cy=h/ny;let p=`M${m} ${m}`;
+ const a=(dx,dy,c)=>`a${(c*.56).toFixed(3)} ${(c*.56).toFixed(3)} 0 0 1 ${dx.toFixed(4)} ${dy.toFixed(4)}`;
+ p+=a(cx,0,cx).repeat(nx)+a(0,cy,cy).repeat(ny)+a(-cx,0,cx).repeat(nx)+a(0,-cy,cy).repeat(ny)+"Z";
+ let dots="";for(let i=1;i<nx;i++)for(const y of [o+3.1,H-o-3.1])dots+=star(m+i*cx,y,.62,"#f0cf7c");for(let i=1;i<ny;i++)for(const x of [o+3.1,W-o-3.1])dots+=star(x,m+i*cy,.62,"#f0cf7c");
+ const g=m+3.4;return `<rect x="${o}" y="${o}" width="${W-2*o}" height="${H-2*o}" rx="3" fill="${G}"/><g>${dots}</g><path d="${p}" fill="#fff"/>
+ <rect x="${g}" y="${g}" width="${W-2*g}" height="${H-2*g}" fill="none" stroke="#d9b45f" stroke-width=".35"/>
+ ${[[g,g],[W-g,g],[g,H-g],[W-g,H-g]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="#fff"/>`+star(x,y,4,G)+star(x,y,2.5,"none","#f0cf7c",.35)+star(x,y,1,"#f0cf7c")).join("")}`}
+
+const lattice=(x0,y0,x1,y1,c,op,id,st=15)=>{let p="";for(let y=y0,r=0;y<=y1+st;y+=st/2,r++)for(let x=x0-(r%2?st/2:0);x<=x1+st;x+=st)p+=star(x,y,st*.36,"none",c,.28)+(r%2?"":`<path d="M${x+st*.36} ${y}h${st*.28}M${x} ${y+st*.36}v${st*.28}" stroke="${c}" stroke-width=".28"/>`);return `<defs><clipPath id="${id}"><rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}"/></clipPath></defs><g clip-path="url(#${id})" opacity="${op}">${p}</g>`};
+// the scalloped edge of the badge and one fine gold line, nothing else
+function frameC(W,H){const o=7,m=14,w=W-2*m,h=H-2*m,nx=62,ny=42,cx=w/nx,cy=h/ny,a=(x,y,c)=>`a${(c*.54).toFixed(3)} ${(c*.54).toFixed(3)} 0 0 1 ${x.toFixed(4)} ${y.toFixed(4)}`;
+ return `<rect x="${o}" y="${o}" width="${W-2*o}" height="${H-2*o}" fill="${G}"/><path d="M${m} ${m}${a(cx,0,cx).repeat(nx)}${a(0,cy,cy).repeat(ny)}${a(-cx,0,cx).repeat(nx)}${a(0,-cy,cy).repeat(ny)}Z" fill="#fff"/><rect x="${m+3.6}" y="${m+3.6}" width="${w-7.2}" height="${h-7.2}" fill="none" stroke="#b98a2e" stroke-width=".3"/>`}
+// star tracery fading in from the corners of the white panel
+function cornersA(W,H){const id="ca"+Math.random().toString(36).slice(2,6);return `<defs>${[[18,18],[W-18,18],[18,H-18],[W-18,H-18]].map(([x,y],i)=>`<radialGradient id="${id}g${i}" gradientUnits="userSpaceOnUse" cx="${x}" cy="${y}" r="62"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>`).join("")}<mask id="${id}m"><rect width="${W}" height="${H}" fill="#000"/>${[[18,18],[W-80,18],[18,H-80],[W-80,H-80]].map(([x,y],i)=>`<rect x="${x}" y="${y}" width="62" height="62" fill="url(#${id}g${i})"/>`).join("")}</mask></defs><g mask="url(#${id}m)">${lattice(18.4,18.4,W-18.4,H-18.4,"#0f4d32",.17,id+"c",11)}</g>`}
+// second style: a green heading with star tracery and a scalloped edge
+function frameB(W,H){const o=6,x1=W-o,hh=57,n=64,c=(W-2*o)/n,id="lb"+Math.random().toString(36).slice(2,6);
+ const r=(c*.56).toFixed(3);const edge=`M${o} ${o+4}a4 4 0 0 1 4 -4H${x1-4}a4 4 0 0 1 4 4V${hh}`+`a${r} ${r} 0 0 1 ${(-c).toFixed(4)} 0`.repeat(n)+"Z";
+ return `<path d="${edge}" fill="${G}"/>${lattice(o,o,x1,hh-1,"#f0cf7c",.2,id)}
+ <rect x="${o+3}" y="${o+3}" width="${W-2*o-6}" height="${H-2*o-6}" rx="1.5" fill="none" stroke="#d9b45f" stroke-width=".4"/><rect x="${o+.4}" y="${o+.4}" width="${W-2*o-.8}" height="${H-2*o-.8}" rx="4" fill="none" stroke="${G}" stroke-width=".8"/>
+ ${[[o+3,H-o-3],[x1-3,H-o-3]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.6" fill="#fff"/>`+star(x,y,3.8,G)+star(x,y,2.3,"none","#f0cf7c",.35)).join("")}`}
 
 // round seal made from the academy badge
 function seal(logo,size){const id="s"+Math.random().toString(36).slice(2,7);
- return `<svg viewBox="0 0 200 200" width="${size}" height="${size}" style="transform:rotate(-9deg)"><defs>
+ return `<svg viewBox="0 0 200 200" width="${size}" height="${size}" style="transform:rotate(-6deg)"><defs>
  <path id="${id}t" d="M 30 100 A 70 70 0 0 1 170 100"/><path id="${id}b" d="M 26 100 A 74 74 0 0 0 174 100"/>
- <filter id="${id}f"><feColorMatrix type="matrix" values="0 0 0 0 .14  0 0 0 0 .31  0 0 0 0 .61  -.5 -.5 -.5 0 1.25" result="ink"/><feComposite in="ink" in2="SourceAlpha" operator="in"/></filter>
+ <filter id="${id}f"><feColorMatrix type="matrix" values="0 0 0 0 .08  0 0 0 0 .38  0 0 0 0 .25  -.5 -.5 -.5 0 1.25" result="ink"/><feComposite in="ink" in2="SourceAlpha" operator="in"/></filter>
  <clipPath id="${id}c"><circle cx="100" cy="100" r="50"/></clipPath></defs>
  <g fill="none" stroke="${INK}"><circle cx="100" cy="100" r="96" stroke-width="3.5"/><circle cx="100" cy="100" r="90" stroke-width="1.2"/><circle cx="100" cy="100" r="54" stroke-width="1.8"/></g>
- <text font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="15" letter-spacing=".8" fill="${INK}"><textPath href="#${id}t" startOffset="50%" text-anchor="middle">RIDWAN ONLINE ACADEMY</textPath></text>
- <text font-family="Amiri,serif" font-weight="700" font-size="19" fill="${INK}"><textPath href="#${id}b" startOffset="50%" text-anchor="middle" dominant-baseline="central">\u0623\u0643\u0627\u062f\u064a\u0645\u064a\u0629 \u0631\u0636\u0648\u0627\u0646</textPath></text>
+ <text font-family="Readex Pro,Arial,sans-serif" font-weight="600" font-size="14.2" letter-spacing=".5" fill="${INK}"><textPath href="#${id}t" startOffset="50%" text-anchor="middle">RIDWAN ONLINE ACADEMY</textPath></text>
+ <text font-family="Readex Pro,Arial,sans-serif" font-weight="600" font-size="16" fill="${INK}"><textPath href="#${id}b" startOffset="50%" text-anchor="middle" dominant-baseline="central">أكاديمية رضوان</textPath></text>
  <circle cx="22" cy="104" r="2.6" fill="${INK}"/><circle cx="178" cy="104" r="2.6" fill="${INK}"/>
  <image href="${logo}" x="50" y="50" width="100" height="100" filter="url(#${id}f)" clip-path="url(#${id}c)" preserveAspectRatio="xMidYMid meet"/></svg>`}
 
 function qrSvg(text,size){try{const q=qrcode(0,"M");q.addData(text);q.make();const n=q.getModuleCount();let p="";for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))p+=`M${c} ${r}h1v1h-1z`;
- return `<svg viewBox="-2 -2 ${n+4} ${n+4}" width="${size}" height="${size}" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${n+4}" height="${n+4}" fill="#fff"/><path d="${p}" fill="#10304f"/></svg>`}catch(e){return ""}}
+ return `<svg viewBox="-2 -2 ${n+4} ${n+4}" width="${size}" height="${size}" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${n+4}" height="${n+4}" fill="#fff"/><path d="${p}" fill="#0f4d32"/></svg>`}catch(e){return ""}}
 
 // ---------- one certificate page ----------
-function page(d){const L=(d.langs||"ar-en").split("-");const two=L.length===2;
+function page(d){d={...d,design:d.design||"c"};const L=(d.langs||"ar-en").split("-");const two=L.length===2;
  const left=two?L.find(x=>x!=="ar")||L[0]:L[0],right=two?(L.includes("ar")?"ar":L[1]):null;const k=TITLE[d.kind]?d.kind:"other";
  const W=297,H=210;const dl=dates(d.date,left),dr=right?dates(d.date,right):null;
- const col=(lang)=>{const rtl=lang==="ar";const P=body(lang,d);return `<div class="col ${rtl?"rtl":"ltr"}" dir="${rtl?"rtl":"ltr"}" lang="${lang}"><p class="p1">${P[0]}</p><p>${P[1]}</p><p>${P[2]}</p><p class="adv">${P[3]}</p></div>`};
+ const col=(lang)=>{const rtl=lang==="ar",P=body(lang,d);return `<div class="col ${rtl?"rtl":"ltr"}" dir="${rtl?"rtl":"ltr"}" lang="${lang}"><p class="p1">${esc(P.intro)}</p><div class="nm${P.nm.length>24?" long":""}">${d.studentCode&&d.design==="c"?`<span>${esc(P.nm)}</span><small>${SID[lang](d.female)} <span dir="ltr">${esc(d.studentCode)}</span></small>`:esc(P.nm)}</div><p>${esc(P.line)}</p><div class="aw${P.ttl.length>30?" long":""}">${esc(P.ttl)}</div><p class="gr">${P.grade.length?`<span>${esc(P.pass)}</span><b>${P.grade.map(esc).join(d.design==="c"?(lang==="ar"?"، ":", "):" · ")}</b>`:""}</p><p class="adv">${esc(P.adv)}</p></div>`};
  const head=(lang)=>{const rtl=lang==="ar";return `<div class="org ${rtl?"rtl":"ltr"}" dir="${rtl?"rtl":"ltr"}">${ORG[lang].map((x,i)=>i?`<div>${x}</div>`:`<b>${x}</b>`).join("")}</div>`};
- const title=(lang,al)=>{const rtl=lang==="ar";return `<div class="ttl ${rtl?"rtl":"ltr"}" dir="${rtl?"rtl":"ltr"}" style="text-align:${al}"><div class="t1">${TITLE[k][lang]}</div><div class="t2">${SUB[k][lang]}</div></div>`};
+ const title=(lang,al)=>{const rtl=lang==="ar";return `<div class="ttl ${rtl?"rtl":"ltr"}" dir="${rtl?"rtl":"ltr"}" style="text-align:${al}"><div class="t1">${d.marks?{en:"Student of the Month",fr:"Élève du mois",ar:d.female?"طالبة الشهر":"طالب الشهر"}[lang]:TITLE[k][lang]}</div><div class="t2">${d.marks?esc(d.month[lang]):k==="sotm"&&rtl&&d.female?"طالبة الشهر":SUB[k][lang]}</div></div>`};
  const lab=(key)=>two?`${LAB[key][left]}<span class="sep">\u00b7</span><span dir="${right==="ar"?"rtl":"ltr"}">${LAB[key][right]}</span>`:LAB[key][left];
- const sig=(key,name,img)=>`<div class="sig"><div class="sigimg">${img?`<img src="${esc(img)}" alt="">`:""}</div><div class="sigline"></div><div class="siglab">${lab(key)}</div><div class="signm">${esc(name||"")}</div></div>`;
+ const sig=(key,name,img)=>`<div class="sig"><div class="sigimg">${img?`<img src="${esc(img)}" alt="">`:""}</div><div class="sigline"></div><div class="signm">${esc(name||"")}</div><div class="siglab">${lab(key)}</div></div>`;
  const regAr=right==="ar"||left==="ar";const reg=(lang)=>{const dd=lang===left?dl:dr;const code=lang==="ar"?`<span dir="ltr">${esc(d.code)}</span>`:esc(d.code);
-  return lang==="ar"?`\u0633\u064f\u062c\u0651\u0644\u062a \u0628\u0631\u0642\u0645: ${code} \u0648\u062d\u064f\u0631\u0651\u0631\u062a \u0628\u062a\u0627\u0631\u064a\u062e: ${dd.h||""} \u2014 ${dd.g}`:lang==="fr"?`Enregistr\u00e9 sous le n\u00b0 ${code} \u00b7 d\u00e9livr\u00e9 le ${dd.g}${dd.h?` (${dd.h})`:""}`:`Registered No. ${code} \u00b7 issued on ${dd.g}${dd.h?` (${dd.h})`:""}`};
- return `<section class="pg"><svg class="bg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${guilloche(W,H)}${frame(W,H)}</svg>
+  return lang==="ar"?`سُجّلت برقم: ${code} وحُرّرت بتاريخ: ${dd.h||""} \u2014 ${dd.g}`:lang==="fr"?`Enregistr\u00e9 sous le n\u00b0 ${code} \u00b7 d\u00e9livr\u00e9 le ${dd.g}${dd.h?` (${dd.h})`:""}`:`Registered No. ${code} \u00b7 issued on ${dd.g}${dd.h?` (${dd.h})`:""}`};
+ return `<section class="pg ${d.design==="b"?"b":d.design==="c"?"a c":"a"} ${two?right==="ar"?"":"ll":"uno"}"><svg class="bg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${d.design==="b"?frameB(W,H):d.design==="c"?frameC(W,H):frame(W,H)+cornersA(W,H)}</svg>
  <img class="wm" src="${esc(d.logo)}" alt="">
  <div class="in">
-  <div class="top">${two?head(left):"<div></div>"}<div class="badge"><img src="${esc(d.logo)}" alt=""><div class="pill">${two&&right==="ar"?`<span dir="rtl">\u0628\u0631\u0646\u0627\u0645\u062c \u0627\u0644\u062a\u0639\u0644\u064a\u0645 \u0639\u0646 \u0628\u064f\u0639\u062f</span>`:""}<span>${left==="fr"||right==="fr"&&!two?"PROGRAMME D\u2019ENSEIGNEMENT \u00c0 DISTANCE":"ONLINE LEARNING PROGRAMME"}</span></div></div>${two?head(right):"<div></div>"}</div>
+  <div class="top">${two?head(left):"<div></div>"}<div class="badge"><img src="${esc(d.logo)}" alt=""><div class="pill">${[...new Set([right==="ar"?"ar":left,left])].map(x=>`<span dir="${x==="ar"?"rtl":"ltr"}">${PROG[x]}</span>`).join("")}</div></div>${two?head(right):"<div></div>"}</div>
   ${two?`<div class="titles">${title(left,"start")}<div></div>${title(right,"start")}</div>`:`<div class="titles one">${title(left,"center")}</div>`}
-  <div class="cols ${two?"":"one"}">${col(left)}${two?`<div class="mid"><span></span>${rosetteHtml()}<span></span></div>${col(right)}`:""}</div>
+  ${d.marks?som(d,left,right):`<div class="cols ${two?"two":"one"}">${col(left)}${two?`<div class="mid"><span></span>${rosetteHtml()}<span></span></div>${col(right)}`:""}</div>`}
   <div class="foot">
-   <div class="qr">${qrSvg(d.verifyUrl,68)}<div>${LAB.scan[left]}${two?` \u00b7 <span dir="${right==="ar"?"rtl":"ltr"}">${LAB.scan[right]}</span>`:""}</div></div>
+   <div class="qr">${qrSvg(d.verifyUrl,68)}<div>${LAB.scan[left]}${two?`<span dir="${right==="ar"?"rtl":"ltr"}">${LAB.scan[right]}</span>`:""}</div></div>
    ${sig("teacher",d.teacherName,d.teacherSig)}
-   <div class="stamp">${seal(d.logo,112)}<div class="iss">${LAB.issued[left]}${two?`<br><span dir="${right==="ar"?"rtl":"ltr"}">${LAB.issued[right]}</span>`:""}</div></div>
+   <div class="stamp">${seal(d.logo,112)}</div>
    ${sig("principal",d.principalName,d.principalSig)}
-   <div class="reg">${two&&regAr?`<div dir="rtl">${reg("ar")}</div><div dir="ltr">${reg(left==="ar"?right:left)}</div>`:`<div dir="${left==="ar"?"rtl":"ltr"}">${reg(left)}</div>${two?`<div>${reg(right)}</div>`:""}`}</div>
+   <div class="reg">${two&&regAr?`<div dir="rtl">${reg("ar")}</div><div dir="ltr">${reg(left==="ar"?right:left)}</div>`:(two?`<div>${reg(right)}</div>`:"")+`<div dir="${left==="ar"?"rtl":"ltr"}">${reg(left)}</div>`}</div>
   </div>
  </div></section>`}
-function rosetteHtml(){return `<svg viewBox="0 0 40 40" width="30" height="30">${rosette(20,20,17,"#3a8fc4")}</svg>`}
+const SID={en:()=>"Student ID",fr:()=>"N° d’élève",ar:f=>f?"رقم الطالبة":"رقم الطالب"};
+const PROG={en:"Online learning programme",fr:"Programme d’enseignement à distance",ar:"برنامج التعليم عن بُعد"};
+const SOM={quiz:["Quiz","Quiz","الاختبار"],oral:["Oral","Oral","الشفهي"],homework:["Homework","Devoirs","الواجبات"],points:["Attendance and conduct","Présence et conduite","الحضور والسلوك"],lessons:["Daily lessons","Leçons du jour","الدروس اليومية"],monthly:["Monthly test","Test du mois","اختبار الشهر"],total:["Total","Total","المجموع"]};
+function som(d,left,right){const i=left==="fr"?1:0,al=l=>`<div dir="${l==="ar"?"rtl":"ltr"}" class="${l==="ar"?"rtl":""}"><div class="nm${(l==="ar"?d.nameAr||d.name:d.name).length>24?" long":""}"><span>${esc(l==="ar"?d.nameAr||d.name:d.name)}</span><small>${SID[l](d.female)} <span dir="ltr">${esc(d.studentCode||"")}</span></small></div><p>${esc(d.say[l])}</p></div>`;
+ const n=x=>(Math.round(x*10)/10).toString();return `<div class="som"><div class="two2">${al(left)}${right?al(right):""}</div><table><thead><tr>${d.marks.map(([k])=>`<th${k==="total"?' class="tt"':""}>${SOM[k][i]}${right==="ar"?`<span dir="rtl">${SOM[k][2]}</span>`:""}</th>`).join("")}</tr></thead><tbody><tr>${d.marks.map(([k,v,o])=>`<td${k==="total"?' class="tt"':""}>${n(v)} <small>/ ${o}</small></td>`).join("")}</tr></tbody></table></div>`}
+function rosetteHtml(){return `<svg viewBox="0 0 40 40" width="26" height="26">${star(20,20,17,G)}${star(20,20,10.5,"none","#f0cf7c",1.4)}${star(20,20,4,"#f0cf7c")}</svg>`}
 
-const CSS=`@page{size:A4 landscape;margin:0}*{box-sizing:border-box}html,body{margin:0;background:#8aa;}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.pg{width:297mm;height:210mm;position:relative;overflow:hidden;background:#e4f2fa;margin:0 auto 8mm;page-break-after:always;break-after:page;color:#16263a;font-family:"Readex Pro",Arial,sans-serif}
-.pg:last-child{page-break-after:auto;break-after:auto}
-.bg{position:absolute;inset:0;width:100%;height:100%}
-.wm{position:absolute;left:50%;top:54%;width:120mm;transform:translate(-50%,-50%);opacity:.06;filter:grayscale(1)}
-.in{position:absolute;inset:18mm 21mm 15.5mm;display:flex;flex-direction:column}
-.top{display:grid;grid-template-columns:1fr 46mm 1fr;align-items:start}
-.org{font-size:8.6pt;line-height:1.35;color:#25405c;text-transform:none}.org b{font-size:9.6pt;color:#10304f}.org.ltr{font-variant:small-caps;letter-spacing:.2px}.org.rtl{text-align:right;font-family:Amiri,serif;font-size:11pt}.org.rtl b{font-size:12.5pt}
-.badge{text-align:center}.badge img{width:23mm;height:23mm;object-fit:contain;border-radius:50%;background:#fff;box-shadow:0 0 0 1.2mm #fff,0 0 0 1.6mm #3a8fc4}
-.pill{display:inline-flex;flex-direction:column;margin-top:1.8mm;border:.3mm solid #3a8fc4;border-radius:4mm;padding:.6mm 4mm;font-size:5.6pt;letter-spacing:.5px;white-space:nowrap;line-height:1.3;color:#10304f;background:#fff9}.pill span[dir=rtl]{font-family:Amiri,serif;font-size:8pt;letter-spacing:0}
-.titles{display:grid;grid-template-columns:1fr 12mm 1fr;margin-top:0}.titles.one{grid-template-columns:1fr}
-.ttl .t1{color:${BLUE};font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:700;font-size:21pt;line-height:1.05}.ttl .t2{color:#2a6f9a;font-size:9pt;font-weight:600;letter-spacing:.8px;text-transform:uppercase;margin-top:1mm}
-.ttl.rtl .t1{font-family:Amiri,serif;font-style:normal;font-weight:700;font-size:27pt;line-height:1.05}.ttl.rtl .t2{font-family:Amiri,serif;font-size:13pt;letter-spacing:0;text-transform:none}
-.titles.one .ttl{text-align:center}
-.cols{flex:1;min-height:0;display:grid;grid-template-columns:1fr 12mm 1fr;margin-top:3mm;align-items:start}.cols.one{grid-template-columns:1fr;padding:0 24mm;text-align:center}
-.col p{margin:0 0 2.6mm;font-size:11.6pt;line-height:1.55;font-weight:500}.col .p1{font-weight:600}.col .adv{font-size:10.8pt;color:#24384d}
-.col.rtl p{font-family:Amiri,serif;font-size:15.6pt;line-height:1.6;font-weight:400}.col.rtl .adv{font-size:14.4pt}.col.rtl b{font-weight:700}
-.nm{color:${RED};font-weight:700}
-.mid{display:flex;flex-direction:column;align-items:center;height:100%;gap:2mm}.mid span{flex:1;width:.35mm;background:linear-gradient(#3a8fc400,#3a8fc4,#3a8fc400)}
-.foot{display:grid;grid-template-columns:30mm 1fr 52mm 1fr 52mm;align-items:end;gap:3mm}
-.qr{font-size:6.4pt;text-align:center;color:#25405c}.qr svg{display:block;margin:0 auto 1mm;border:.3mm solid #3a8fc4}
-.sig{text-align:center}.sigimg{height:15mm;display:flex;align-items:flex-end;justify-content:center}.sigimg img{max-height:15mm;max-width:56mm}
-.sigline{border-top:.3mm solid #10304f;margin:0 6mm 1mm}.siglab{font-size:7.8pt;color:#2a6f9a;font-weight:600}.siglab .sep{margin:0 1.4mm}.siglab [dir=rtl]{font-family:Amiri,serif;font-size:10pt}.signm{font-size:9pt;font-weight:600;color:#10304f}
-.stamp{text-align:center;position:relative}.stamp svg{opacity:.88;margin-bottom:-1mm}.iss{font-size:6pt;color:#25405c;line-height:1.3;margin-top:1mm}.iss [dir=rtl]{font-family:Amiri,serif;font-size:8pt}
-.reg{font-size:7pt;color:#25405c;line-height:1.45}.reg [dir=rtl]{font-family:Amiri,serif;font-size:9.4pt;text-align:right}
-@media screen{body{padding:8mm 0}.pg{box-shadow:0 4px 18px #0004}}
-@media print{html,body{background:none}.pg{margin:0}}`;
+const CSS=`@page{size:A4 landscape;margin:0}*{box-sizing:border-box}html,body{margin:0;background:#dfe7e2}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pg{width:297mm;height:210mm;position:relative;overflow:hidden;background:#fff;margin:0 auto 8mm;break-after:page;color:#14261d;font-family:"Readex Pro",Arial,sans-serif}.pg:last-child{break-after:auto}
+.bg{position:absolute;inset:0;width:100%;height:100%}.wm{position:absolute;left:50%;top:52%;width:96mm;transform:translate(-50%,-50%);opacity:.035}
+.in{position:absolute;inset:21.5mm 25mm 20.5mm;display:flex;flex-direction:column}
+.top{display:grid;grid-template-columns:1fr 50mm 1fr;align-items:start}.org{font-size:8.4pt;line-height:1.5;color:#4c6157}.org b{display:block;font-size:11pt;font-weight:600;color:#0f4d32}.org.rtl{text-align:right;font-size:9.4pt}.org.rtl b{font-size:12pt}
+.badge{text-align:center}.badge img{width:26mm;height:26mm;object-fit:contain;display:block;margin:-2mm auto 0}.pill{margin-top:1mm;display:grid;font-size:6.6pt;line-height:1.5;color:#4c6157;white-space:nowrap}.pill [dir=rtl]{font-size:7.6pt}
+.titles{display:grid;grid-template-columns:1fr 12mm 1fr;margin-top:-6.5mm}.titles.one{grid-template-columns:1fr;margin-top:1mm}.ttl .t1{color:#0f4d32;font-weight:700;font-size:19pt;line-height:1.2}.ttl .t2{color:#80590f;font-size:10.5pt;font-weight:500;margin-top:.6mm}.ttl.rtl .t1{font-size:23pt;line-height:1.25}.ttl.rtl .t2{font-size:12pt}.one .ttl .t1{font-size:27pt}
+.cols{flex:1;min-height:0;display:grid;grid-template-columns:1fr 12mm 1fr;margin-top:4mm;align-items:stretch}.cols.one{grid-template-columns:1fr;padding:0 26mm;text-align:center}
+.col p{margin:0;font-size:9.8pt;line-height:1.55}.col.rtl p{font-size:11pt;line-height:1.65}
+.nm{font-weight:700;color:#0f4d32;font-size:23pt;line-height:1.25;margin:.8mm 0 1.4mm;padding-bottom:1.2mm;border-bottom:.45mm solid #d9b45f}.nm.long{font-size:17pt}.rtl .nm{font-size:24pt}.rtl .nm.long{font-size:18pt}
+.aw{font-weight:600;font-size:15.5pt;line-height:1.35;margin:.8mm 0 1.2mm}.aw.long{font-size:12.5pt}.gr{display:flex;align-items:center;gap:2.5mm;flex-wrap:wrap}.one .gr{justify-content:center}.gr b{background:#0f4d32;color:#fff;border-radius:2mm;padding:.7mm 3.4mm;font-weight:600;font-size:10.5pt;white-space:nowrap}.rtl .gr b{font-size:11.5pt}
+.col .adv{margin-top:2.6mm;font-size:8.8pt;color:#3d5449}.col.rtl .adv{font-size:10pt}
+.mid{display:flex;flex-direction:column;align-items:center;gap:2mm}.mid span{flex:1;width:.3mm;background:#cfdcd5}
+.foot{display:grid;grid-template-columns:24mm 1fr 44mm 1fr 24mm;align-items:end;gap:5mm;margin-top:2mm}
+.qr{font-size:6.4pt;line-height:1.4;text-align:center;color:#4c6157}.qr svg{display:block;margin:0 auto .8mm;width:19mm;height:19mm}.qr span{display:block}
+.sig{text-align:center;padding-bottom:4mm}.sigimg{height:13mm;display:flex;align-items:flex-end;justify-content:center}.sigimg img{max-height:13mm;max-width:50mm}.sigline{border-top:.3mm solid #14261d;margin:0 2mm 1mm}.signm{font-size:9.6pt;font-weight:600}.siglab{font-size:8pt;color:#4c6157}.siglab .sep{margin:0 1.2mm}
+.stamp{text-align:center}.stamp>svg{width:29mm;height:29mm;display:block;margin:0 auto}
+.reg{grid-column:1/-1;border-top:.25mm solid #cfdcd5;padding-top:1.4mm;margin-top:-2mm;font-size:7.4pt;color:#4c6157;display:flex;justify-content:space-between;gap:6mm;flex-direction:row-reverse}.one~.foot .reg{justify-content:center}
+.cols{grid-template-rows:repeat(6,auto);align-content:start}.col{display:grid;grid-row:1/7;grid-template-rows:subgrid;align-items:end}.col .adv{align-self:start}.mid{grid-row:1/7}.col .p1{padding-inline-end:4mm}
+.two .col p{font-size:10.6pt}.two .col.rtl p{font-size:12pt}.two .col .adv{font-size:9.2pt}.two .col.rtl .adv{font-size:10.8pt}
+.b .wm{top:62%;width:92mm}.b .in{inset:14mm 22mm 14mm}.b .org{color:#d6e6dd}.b .org b{color:#fff}.b .badge img{width:34mm;height:34mm;margin-top:0;background:#fff;border-radius:50%;box-shadow:0 0 0 .7mm #f0cf7c}.b .pill{display:none}
+.b .titles{margin-top:-10mm}.b .ttl .t1{color:#fff}.b .ttl .t2{color:#f0cf7c}.b .cols{margin-top:13mm}.b .titles.one{margin-top:0}.b .titles.one .t1{font-size:21pt;line-height:1.15}.b .titles.one .t2{margin:0}.b .cols.one{margin-top:7mm}.b .cols.one~.foot{margin-top:0}
+.a .cols.one,.b .cols.one{grid-template-columns:1fr}.one .col{justify-items:center}.one .nm{padding-inline:14mm}
+.ll .org:last-child{text-align:right}.ll.b .ttl:last-child{text-align:right!important}.ll.a .titles{margin-top:1mm}.ll.a .badge img{width:24mm;height:24mm}
+.uno.b .badge img{width:25mm;height:25mm}.uno.b .titles.one{margin-top:1.4mm}.uno.b .titles.one .t1{font-size:18pt}.uno.b .titles.one .t2{font-size:10pt}.uno.b .cols.one{margin-top:11mm}.uno .col p{font-size:12pt}.uno .col.rtl p{font-size:13.5pt}.uno .col .adv{font-size:10pt}.uno .col.rtl .adv{font-size:12pt}
+.a .rtl .t1,.a .rtl .t2,.a .rtl .nm,.a .rtl .aw,.a .col.rtl p,.a .org.rtl{font-family:Amiri,"Readex Pro",serif}
+.a .ttl.rtl .t1{font-size:31pt;line-height:1.1}.a .ttl.rtl .t2{font-size:15pt;font-weight:700;line-height:1.3;margin-top:1.8mm}.a .org.rtl{font-size:11.4pt;line-height:1.4}.a .org.rtl b{font-size:14.5pt;font-weight:700}
+.a .rtl .nm{font-size:29pt;line-height:1.2;padding-bottom:2.4mm}.a .rtl .nm.long{font-size:23pt}.a .rtl .aw{font-size:20pt;font-weight:700;line-height:1.25}.a .rtl .aw.long{font-size:16pt}
+.a .col.rtl p{font-size:15pt;line-height:1.45}.a .col.rtl .adv{font-size:13.4pt;line-height:1.5}.a .rtl .gr b{font-family:Amiri,serif;font-size:14pt;font-weight:700;line-height:1.35;padding:.5mm 4mm}
+.uno.a .ttl.rtl .t1{font-size:34pt}.uno.a .titles.one{margin-top:1.5mm}.uno.a .cols.one{margin-top:1.5mm}
+.c .wm,.c .pill,.c .mid svg{display:none}.c .mid span{background:#b98a2e;width:.2mm}.c .in{inset:22mm 26mm 20.5mm}
+.c.pg,.c .org,.c .ttl,.c .col p,.c .nm,.c .aw,.c .org.ltr b{font-family:Amiri,serif}.c .org{color:#14261d}.c .org.ltr{font-size:10.5pt;line-height:1.3}.c .org.rtl{font-size:11.6pt;line-height:1.3}.c .org b,.c .org.ltr b{font-size:13.5pt;font-weight:700}
+.c .badge img{width:29mm;height:29mm;margin:-1mm auto 0}.c .titles{margin-top:-7mm}.c .ttl .t1{font-size:24pt;font-weight:700;line-height:1.15;white-space:nowrap}.c .ttl.rtl .t1{font-size:29pt;line-height:1}.c .ttl .t2{font-size:13pt;font-weight:400;color:#14261d;margin-top:0;line-height:1.2}.c .ttl.rtl .t2{font-size:14.5pt;font-weight:400;margin-top:1.8mm}
+.c .cols{margin-top:5mm}.c .two .col p{font-size:12.6pt;line-height:1.35}.c .two .col.rtl p{font-size:14.6pt;line-height:1.36}
+.c .nm,.c .rtl .nm{display:flex;justify-content:space-between;align-items:baseline;gap:6mm;font-size:27pt;line-height:1.1;padding-bottom:1mm;margin:0 0 1mm;border-bottom:.25mm solid #b98a2e}.c .rtl .nm{padding-bottom:1.8mm}.c .nm.long,.c .rtl .nm.long{font-size:19pt}.c .nm small{font-size:11pt;font-weight:400;color:#14261d;white-space:nowrap}.c .rtl .nm small{font-size:12.6pt}.c.uno .nm{flex-direction:column;align-items:center;gap:0}.c.uno .rtl .nm{gap:2mm;padding-bottom:1mm}
+.c .aw,.c .rtl .aw{font-size:18pt;font-weight:700;margin:0;line-height:1.25}.c .gr{display:block}.c .gr b,.c .rtl .gr b{background:none;color:inherit;padding:0;font-family:inherit;font-size:inherit;margin-inline-start:1.4mm}
+.c .two .col .adv{font-size:11.4pt;margin-top:2mm;color:#14261d}.c .two .col.rtl .adv{font-size:13.2pt}
+.c .signm{font-family:Amiri,serif;font-size:12.5pt;font-weight:700;line-height:1.2}.c .siglab,.c .qr,.c .reg{font-family:Amiri,serif;font-size:10pt;color:#14261d;line-height:1.25}.c .qr{font-size:8.6pt;line-height:1.15}.c .sig{padding-bottom:1mm}.c .sigline{border-top-width:.2mm}.c .reg{border:0;margin-top:0;padding-top:0;font-size:9.6pt;white-space:nowrap}.c .foot{row-gap:1.6mm}.c .mid{gap:0}.c .cols.two{grid-template-columns:minmax(0,1fr) 12mm minmax(0,1fr)}.c .col .nm{margin-top:1.6mm}.c .nm.long{font-size:17.5pt!important}.c .nm>span{white-space:nowrap}
+.som{flex:1;display:flex;flex-direction:column;margin-top:7mm;font-family:Amiri,serif}.som .two2{display:grid;grid-template-columns:1fr 1fr;gap:12mm}.som .nm{height:15.5mm;align-items:last baseline!important}.som p{margin:1mm 0 0;font-size:13.4pt;line-height:1.35}.som [dir=rtl] p{font-size:15.4pt}.som table{border-collapse:collapse;width:100%;margin-top:7mm;font-variant-numeric:lining-nums tabular-nums}.som th,.som td{padding:1.4mm 2mm;text-align:center;border-left:.2mm solid #b98a2e}.som th:first-child,.som td:first-child{border-left:0}.som thead th{font-weight:400;font-size:12pt;line-height:1.25;vertical-align:bottom}.som thead th span{display:block;font-size:13pt}.som td{font-size:22pt;font-weight:700;line-height:1.1;border-top:.2mm solid #b98a2e}.som td small{font-size:11.5pt;font-weight:400}.som .tt{color:#0f4d32}
+@media screen{body{padding:8mm 0}}@media print{html,body{background:none}.pg{margin:0}}`;
 
+const FONTS=()=>{const o=location.origin+"/app/vendor/",U={arabic:"U+0600-06FF,U+0750-077F,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC","latin-ext":"U+0100-02BA,U+1E00-1EFF",latin:"U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+2000-206F,U+20AC"};let c="";for(const n in U){for(const w of [400,700])c+=`@font-face{font-family:Amiri;font-weight:${w};src:url(${o}amiri-${n}-${w}-normal.woff2) format("woff2");unicode-range:${U[n]}}`;c+=`@font-face{font-family:"Readex Pro";font-weight:160 700;src:url(${o}readex-pro-${n}-wght-normal.woff2) format("woff2");unicode-range:${U[n]}}`}return c};
 function doc(list,opt){opt=opt||{};const ar=list.some(d=>(d.langs||"").includes("ar"));
  return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(opt.title||"Certificate")}</title>
- <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@1,600;1,700&family=Readex+Pro:wght@400;500;600;700&display=swap">
+ <style>${FONTS()}</style>
  <style>${CSS}</style></head><body>${list.map(page).join("")}
  <script>(async()=>{try{await document.fonts.ready}catch(e){}await Promise.all([...document.images].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));${opt.print?"setTimeout(()=>print(),250)":""}})()<\/script></body></html>`}
 
