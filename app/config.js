@@ -8,3 +8,6 @@ window.RIDWAN_FIREBASE = {
   messagingSenderId: "853179680908",
   appId: "1:853179680908:web:90a707b377d8c71783d3a9"
 };
+
+// The private design test (newlook.*) uses invented sample data only: no real accounts, no real records.
+if (/^newlook\./i.test(location.hostname)) { window.RIDWAN_FIREBASE = null; document.write('<script src="look-demo.js"></scr' + 'ipt>'); }
