@@ -76,7 +76,7 @@
    LAYOUT: sticky header, green hero band, then cream sections; one strong call to action repeated, WhatsApp always visible. */
 :root{color-scheme:light dark;
 --bg:light-dark(#faf6ec,#0b1f16);--bg2:light-dark(#f3ecdb,#10291d);--card:light-dark(#ffffff,#123222);--ink:light-dark(#16261d,#efe9d8);--soft:light-dark(#5a6a60,#a9b8ad);
---line:light-dark(#e6dcc3,#24452f);--green:#0f4d32;--green2:#16663f;--gold:#c79a35;--gold2:light-dark(#9c7520,#e2bb5c);--wa:#1f9d55;--tx:light-dark(#0f4d32,#e2bb5c)}
+--line:light-dark(#e6dcc3,#24452f);--green:#0f4d32;--green2:#16663f;--gold:#c79a35;--gold2:light-dark(#81600f,#e2bb5c);--wa:#17803f;--tx:light-dark(#0f4d32,#e2bb5c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:76px}
@@ -340,6 +340,9 @@ h1,h2,h3{font-weight:600}.h2{font-size:clamp(28px,3.7vw,46px);letter-spacing:-.0
 .faq details{margin-bottom:0;border-width:0 0 1px;border-radius:0;background:none;padding:0 4px}
 @media(max-width:1000px){.flow{grid-template-columns:minmax(0,1fr)}.step{border-inline-start:0;border-top:1px solid #ffffff2b;padding:22px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:0 16px}.step::before{display:none}.step svg{grid-row:span 2;margin:2px 0}}
 @media(max-width:760px){.stars::before{opacity:.38;-webkit-mask-image:linear-gradient(180deg,#000,transparent 130px);mask-image:linear-gradient(180deg,#000,transparent 130px)}.hgrid{padding-top:30px;gap:34px}.gate{max-width:330px}.chips{margin:-52px 0 0}.chip{padding:10px 9px;font-size:12px}.chip b{font-size:13.500px}.arcade{height:35px;background-size:39.6px 35px}.tgrid{padding-block:8px}.tgrid div{padding:16px 12px}.pcard,.perk,.join div{padding:18px}.lines.pays>div{padding:18px 16px}.perk .ic{margin:2px 0 0;width:36px}.perk,.join div{grid-template-columns:40px minmax(0,1fr)}.join b{font-size:28px}.ic svg{width:30px;height:30px}.tch li{padding:18px}.prog{padding:20px}.frames{gap:10px}.frame{padding:10px 6px}.frame svg{width:44px;height:44px}.cover{max-width:220px;padding:34px 24px 30px 36px}.cover b{font-size:22px}.cover::after{inset:12px 12px 12px 24px}.hero .cta .btn{width:100%;padding:0 12px}[lang=fr] .hero .cta .btn{font-size:15px}.map circle{stroke-width:2}}
+/* readable on phones set to dark */
+.brand b,.tgrid b,.mv b,.prog a.more,.appbar a.reg{color:var(--tx)}footer .brand b{color:#e2bb5c}.add{border-color:var(--tx);color:var(--tx)}.add.on{background:var(--tx);color:var(--card)}.frame svg path{fill:light-dark(#0f4d32,#2f9c6b)}.chip b{color:#0f4d32}.appbar a.wa{color:light-dark(#157a41,#7fd6a8)}
+.final .verse{text-wrap:balance;font-size:clamp(24px,2.7vw,35px)}
 /* older browsers (e.g. older Samsung Internet) without light-dark(): use the light colours */
 @supports not (color:light-dark(#000,#fff)){:root{--bg:#faf6ec;--bg2:#f3ecdb;--card:#ffffff;--ink:#16261d;--soft:#5a6a60;--line:#e6dcc3;--gold2:#9c7520;--tx:#0f4d32}}
 </style>
@@ -349,11 +352,11 @@ h1,h2,h3{font-weight:600}.h2{font-size:clamp(28px,3.7vw,46px);letter-spacing:-.0
  <div class="wrap nav">
   <a class="brand" href="#top" aria-label="Ridwan Online Academy"><img src="assets/logo-192.png" alt="Ridwan Online Academy logo" width="46" height="46"><span><b data-t="brand">Ridwan Online Academy</b><small data-t="brandSub">Quran &amp; Islamic Studies · Since 2023</small></span></a>
   <nav class="links" id="links" aria-label="Main">
-   <a href="#programs" data-t="nPrograms">Programs</a><a href="#method" data-t="nMethod">Our method</a><a href="#teachers" data-t="nTeachers">Teachers</a><a href="#register" data-t="nContact">Contact</a><a href="app/" data-t="nLogin" style="color:var(--green);font-weight:600">Login</a>
+   <a href="#programs" data-t="nPrograms">Programs</a><a href="#method" data-t="nMethod">Our method</a><a href="#teachers" data-t="nTeachers">Teachers</a><a href="#register" data-t="nContact">Contact</a><a href="app/" data-t="nLogin" style="color:var(--tx);font-weight:600">Login</a>
   </nav>
   <div class="lang" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="fr">FR</button><button data-lang="ar" lang="ar">ع</button></div>
   <a class="btn gold" href="#register" data-t="ctaReg">Register now</a>
-  <a href="app/" class="btn line" data-t="nLogin" id="mlogin" style="min-height:38px;padding:0 12px;font-size:14px;color:var(--green)">Login</a>
+  <a href="app/" class="btn line" data-t="nLogin" id="mlogin" style="min-height:38px;padding:0 12px;font-size:14px;color:var(--tx)">Login</a>
   <button class="menu" id="menu" aria-label="Menu" aria-expanded="false">☰</button>
  </div>
 </header>
