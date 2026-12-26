@@ -162,6 +162,7 @@ service cloud.firestore {
       function mKeys() { return request.resource.data.diff(resource.data).affectedKeys(); }
       function mFam() { return hasUser() && me().role == 'parent' && isParentOf(resource.data); }
       allow read: if isAdmin() || (hasUser() && resource.data.tuid == request.auth.uid) || isParentOf(resource.data);
+      allow list: if hasUser() && me().role == 'parent' && myEmail() in resource.data.parentEmails;
       allow create: if hasUser() && me().role == 'parent' && request.resource.data.by == request.auth.uid && request.resource.data.state == 'new'
         && request.resource.data.keys().hasOnly(['sid','studentName','parentEmails','by','byName','tuid','tname','topic','when','state','at']) && request.resource.data.at == request.time
         && request.resource.data.when is int && request.resource.data.parentEmails == mStu().get('parentEmails', []) && isParentOf(request.resource.data)
