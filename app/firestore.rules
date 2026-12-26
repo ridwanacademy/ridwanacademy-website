@@ -185,6 +185,29 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['survey','uid','role','name','a','text','at']) && request.resource.data.a is map && request.resource.data.a.size() <= 12
         && shortStr(request.resource.data, 'text', 600) && shortStr(request.resource.data, 'name', 150);
     }
+    // behaviour record (academy rules): the halaqa's teacher records levels 1-2 and proposes 3-5; the Admin decides; families read their own child's
+    match /conduct/{id} {
+      function coOk(d) {
+        return d.keys().hasOnly(['sid','studentName','classId','className','teacherUid','by','byName','level','fault','detail','kinds','task','date','due','state','created','parentEmails'])
+          && d.by == request.auth.uid && d.created == request.time && d.level is int && d.level >= 1 && d.level <= 5 && d.kinds is list && d.kinds.size() <= 13
+          && d.parentEmails is list && d.parentEmails.size() <= 12 && d.date is string && d.date.size() == 10 && shortStr(d, 'due', 10)
+          && shortStr(d, 'studentName', 150) && shortStr(d, 'className', 150) && shortStr(d, 'byName', 150) && shortStr(d, 'fault', 20) && shortStr(d, 'detail', 500) && shortStr(d, 'task', 300);
+      }
+      function coMine(d) { return isTeacher() && tEdit('notes') && d.teacherUid == request.auth.uid && ownClass(d); }
+      allow read: if canSee('students') || (isTeacher() && resource.data.teacherUid == request.auth.uid) || isParentOf(resource.data);
+      allow list: if hasUser() && me().role in ['student', 'parent'] && myEmail() in resource.data.parentEmails;
+      allow create: if coOk(request.resource.data) && (isAdmin()
+        || ((can('students') || coMine(request.resource.data)) && ((request.resource.data.level <= 2 && request.resource.data.state == 'open')
+          || (request.resource.data.level >= 3 && request.resource.data.state == 'proposed' && request.resource.data.parentEmails.size() == 0))));
+      allow update: if isAdmin()
+        || ((can('students') || coMine(resource.data)) && resource.data.level <= 2 && resource.data.state == 'open'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state','doneAt']) && request.resource.data.state in ['done','cancelled'])
+        || (hasUser() && me().role == 'parent' && isParentOf(resource.data) && !('review' in resource.data) && resource.data.state == 'open'
+          && request.time < resource.data.created + duration.value(3, 'd')
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['review']) && request.resource.data.review.keys().hasOnly(['text','at'])
+          && request.resource.data.review.at == request.time && request.resource.data.review.text is string && request.resource.data.review.text.size() > 0 && request.resource.data.review.text.size() <= 500);
+      allow delete: if isAdmin();
+    }
     // absence requests: the family asks, the child's teacher or the staff answers
     match /absreq/{id} {
       function abStu() { return get(/databases/$(db)/documents/students/$(request.resource.data.sid)).data; }
