@@ -46,5 +46,5 @@ self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;c
  e.respondWith(caches.match(r).then(h=>{const net=fetch(r).then(x=>put(r,x)).catch(()=>h);if(h){e.waitUntil(net);return h}return net}));
 });
 // Phone alerts: show the message; a tap opens the right page of the platform.
-self.addEventListener("push",e=>{let d={};try{d=e.data.json()}catch{}e.waitUntil(self.registration.showNotification(d.t||"Ridwan Academy",{body:d.b||"",icon:"/assets/logo-192.png",badge:"/assets/logo-64.png",lang:d.l||"en",dir:d.l==="ar"?"rtl":"ltr",tag:(d.go||"")+(d.t||"")+(d.b||""),data:{go:d.go||""}}))});
+self.addEventListener("push",e=>{let d={};try{d=e.data.json()}catch{}e.waitUntil(self.registration.showNotification(d.t||"Ridwan Online Academy",{body:d.b||"",icon:"/assets/logo-192.png",badge:"/assets/logo-64.png",lang:d.l||"en",dir:d.l==="ar"?"rtl":"ltr",tag:(d.go||"")+(d.t||"")+(d.b||""),data:{go:d.go||""}}))});
 self.addEventListener("notificationclick",e=>{e.notification.close();const go=e.notification.data?.go||"";e.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(async w=>{const c=w.find(x=>new URL(x.url).pathname.startsWith("/app/"));if(c){await c.focus().catch(()=>{});c.postMessage({go});return}return self.clients.openWindow("/app/"+(go?"#go="+go:""))}))});
