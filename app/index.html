@@ -1371,7 +1371,7 @@ function prepare14(sid,k,g,last,note){
   if(k==="q"){
    const next=+(last?.end15||last?.st||0)+1;if(u==="step"&&(!a||a===1)&&QAIDAH[next-1])p.st=next
   }else if(last&&(!a||u==="ayah")){
-   const next=continue9(last);
+   const next=(!a&&est16(last))||continue9(last);
    if(next){Object.assign(p,next);if(a){
     const dir=g.dir||(+last.s2&&+last.s2!==+last.s1?Math.sign(last.s2-last.s1):next.s1>=78?-1:1);
     const end=point13(k,u,dir,pos13(k,u,dir,next.s1,next.a1)+a-1);
@@ -1401,8 +1401,8 @@ async function draft14(b,sid,k,sug){
  const old=LS.recs[sid]||{},goal=k==="n"?amount16(LS.targets12?.[sid]||[],date):quota12(LS.targets12?.[sid]||[],date,k),note=LS.day9?.[sid]?.[k];
  let next;
  if(!sug&&k==="n"){
-  const manual=old.n?.s1&&old.n?.a1?(old.n.a2&&pass9(old.n).length?old.n:propose16(goal,null,[+old.n.s1,+old.n.a1])||old.n):null;
-  const p=manual||readRange15(note,"n")||propose16(goal,lsLast(sid,k));
+  const manual=old.n?.s1&&old.n?.a1?(old.n.a2&&pass9(old.n).length?old.n:propose16(goal,null,[+old.n.s1,+old.n.a1])||(!goal?.amount&&est16(lsLast(sid,k),[+old.n.s1,+old.n.a1]))||old.n):null;
+  const p=manual||readRange15(note,"n")||propose16(goal,lsLast(sid,k))||(!goal?.amount&&est16(lsLast(sid,k)));
   if(p){
    const unit=goal?.unit||"ayah",val=calc14(p,k,unit);
    const credit=manual&&old.credit12?.n?.amount!=null?{...old.credit12.n}:val?.unit===unit?{...val,auto14:true}:goal?.amount?{amount:goal.amount,unit,auto14:true}:null;
@@ -2221,13 +2221,15 @@ function propose16(g,last,from){
  }
  return finish16(start,g)
 }
+// no daily amount in the Planner: the next passage is estimated with the same number of ayat as the last one
+function est16(last,from){if(!last)return null;const L=pass9(tail16(last)),n=L.reduce((x,[,a,b])=>x+b-a+1,0);if(!n)return null;const a=+L[0][0],b=+L.at(-1)[0],dir=a!==b?Math.sign(b-a):b>=78?-1:1;return propose16({amount:n,unit:"ayah",dir},from?null:tail16(last),from)}
 function complete16(p){return !!(p?.s1&&p.a1&&p.s2&&p.a2&&pass9(p).length)}
 function ref16(p){return p.s1+":"+p.a1+"–"+p.s2+":"+p.a2}
 function nextInfo16(sid){
  const date=LS.next16,plans=LS.targets12?.[sid]||[],g=amount16(plans,date),plan=LS.week14?.[sid]?.[date],saved=readRange15(plan?.n,"n");
  const r=LS.recs[sid],today=!["A","E"].includes(r?.att)&&r?.credit12?.n?.amount!==0&&r?.n?.a2?r.n:null;
  const last=tail16(today)||(!["A","E"].includes(r?.att)&&r?.credit12?.n?.amount!==0&&readRange15(LS.day9?.[sid]?.n,"n"))||lsLast(sid,"n");
- const draft=LS.pending16?.[sid],p=draft||saved||propose16(g,last)||{};
+ const draft=LS.pending16?.[sid],p=draft||saved||propose16(g,last)||(!g?.amount&&est16(last))||{};
  return {date,g,plan,saved,last,p,draft}
 }
 function assigned16(sid,tracks,classes,lessons){
@@ -2277,7 +2279,7 @@ function field16(el){
 function continue16(b,sid){
  const {g,last,saved,draft}=nextInfo16(sid),tr=learnerText;
  let p=propose16(g,last);
- if(!p&&last&&!g?.amount)p=continue9(last);
+ if(!p&&last&&!g?.amount)p=est16(last)||continue9(last);
  if(!p){toast(tr("Set the starting passage and daily amount in Planner.","Définissez le début et la quantité dans le planificateur.","حدد البداية والكمية اليومية في المخطط."));return}
  if((draft||saved)&&!confirm(tr("Replace the displayed passage with the suggestion?","Remplacer le passage par la suggestion ?","استبدال المقطع بالمقترح؟")))return;
  for(const key of ["nTj17","nComment17"])if(draft?.[key]!=null)p[key]=draft[key];LS.pending16[sid]=p;b.closest("[data-sabaq16]").outerHTML=upcoming16(sid)
