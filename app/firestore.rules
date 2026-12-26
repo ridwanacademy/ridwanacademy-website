@@ -144,6 +144,38 @@ service cloud.firestore {
       allow read: if canSee('classes') || (isTeacher() && resource.data.uid == request.auth.uid);
       allow write: if can('classes');
     }
+    // a teacher asks for leave; only the Admin answers. The Principal who sees the classes may read it
+    match /leaves/{id} {
+      allow read: if canSee('classes') || (isTeacher() && resource.data.uid == request.auth.uid);
+      allow create: if isTeacher() && request.resource.data.uid == request.auth.uid && request.resource.data.state == 'new'
+        && request.resource.data.keys().hasOnly(['uid','name','from','to','reason','state','at']) && request.resource.data.at == request.time
+        && request.resource.data.from is string && request.resource.data.from.size() == 10 && request.resource.data.to is string && request.resource.data.to.size() == 10
+        && request.resource.data.to >= request.resource.data.from && shortStr(request.resource.data, 'name', 150) && shortStr(request.resource.data, 'reason', 300);
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state','answer','aAt'])
+        && request.resource.data.state in ['yes','no'] && shortStr(request.resource.data, 'answer', 200);
+      allow delete: if isAdmin() || (isTeacher() && resource.data.uid == request.auth.uid && resource.data.state == 'new');
+    }
+    // meetings: a parent asks one teacher, the Principal or the Admin for a time. Only the two of them (and the Admin) can read it
+    match /meets/{id} {
+      function mStu() { return get(/databases/$(db)/documents/students/$(request.resource.data.sid)).data; }
+      function mRole() { return get(/databases/$(db)/documents/users/$(request.resource.data.tuid)).data.role; }
+      function mKeys() { return request.resource.data.diff(resource.data).affectedKeys(); }
+      function mFam() { return hasUser() && me().role == 'parent' && isParentOf(resource.data); }
+      allow read: if isAdmin() || (hasUser() && resource.data.tuid == request.auth.uid) || isParentOf(resource.data);
+      allow create: if hasUser() && me().role == 'parent' && request.resource.data.by == request.auth.uid && request.resource.data.state == 'new'
+        && request.resource.data.keys().hasOnly(['sid','studentName','parentEmails','by','byName','tuid','tname','topic','when','state','at']) && request.resource.data.at == request.time
+        && request.resource.data.when is int && request.resource.data.parentEmails == mStu().get('parentEmails', []) && isParentOf(request.resource.data)
+        && (mRole() in ['admin', 'principal'] || request.resource.data.tuid in mStu().get('teacherUids', []))
+        && shortStr(request.resource.data, 'studentName', 150) && shortStr(request.resource.data, 'byName', 150) && shortStr(request.resource.data, 'tname', 150)
+        && request.resource.data.topic is string && request.resource.data.topic.size() > 0 && request.resource.data.topic.size() <= 300;
+      // the teacher confirms, suggests another time, declines or marks it as held; the parent accepts the suggestion or cancels
+      allow update: if ((isAdmin() || (hasUser() && !(me().role in ['parent','student']) && resource.data.tuid == request.auth.uid))
+          && mKeys().hasOnly(['state','when','link','reply']) && request.resource.data.state in ['set','prop','no','held','off'] && request.resource.data.when is int
+          && shortStr(request.resource.data, 'link', 400) && shortStr(request.resource.data, 'reply', 300))
+        || (mFam() && mKeys().hasOnly(['state']) && ((resource.data.state == 'prop' && request.resource.data.state == 'set')
+          || (resource.data.state in ['new','prop','set'] && request.resource.data.state == 'off')));
+      allow delete: if isAdmin();
+    }
     // make-up classes and who substitutes on which day: class name, date, time and teacher name only
     match /dayplan/{id} {
       function mkOwn(d) { return d.kind == 'makeup' && isTeacher() && tEdit('halaqa') && get(/databases/$(db)/documents/classes/$(d.classId)).data.teacherUid == request.auth.uid; }
