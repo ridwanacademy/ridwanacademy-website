@@ -439,7 +439,7 @@ Object.assign(I.en,{"fo_title": "Money overview", "fo_famOwe": "families with un
 Object.assign(I.en,{"mkg_Bp": "Very good", "mkg_Cp": "Good", "mkg_Dp": "Satisfactory", "mkg_D": "Average", "mkg_E": "Pass", "mkg_F": "Fail"});Object.assign(I.fr,{"mkg_Bp": "Très bien", "mkg_Cp": "Bien", "mkg_Dp": "Satisfaisant", "mkg_D": "Moyen", "mkg_E": "Passable", "mkg_F": "Échec"});Object.assign(I.ar,{"mkg_Bp": "جيد جدًا", "mkg_Cp": "جيد", "mkg_Dp": "مُرضٍ", "mkg_D": "متوسط", "mkg_E": "مقبول", "mkg_F": "راسب"});
 const t=k=>I[lang][k]??I.en[k]??k;
 // ---- new-version check: an old saved copy offers a one-tap update ----
-const BUILD="20261226.12";
+const BUILD="20261226.13";
 const platformHome="https://ridwanacademy-website.pages.dev/app/";
 const fixedRelease=/^[a-f0-9]{8}\.ridwanacademy-website\.pages\.dev$/i.test(location.hostname);
 const upText=(en,fr,ar)=>lang==="ar"?ar:lang==="fr"?fr:en;
@@ -669,7 +669,7 @@ async function firebaseLayer(){
   set:async(c,id,o)=>F.setDoc(F.doc(db,c,id),o),update:async(c,id,p)=>F.updateDoc(F.doc(db,c,id),p),
   latest:async c=>{const q=await F.getDocs(F.query(F.collection(db,c),F.orderBy("at","desc"),F.limit(1)));const d=q.docs[0];if(!d)return null;const x=d.data();return {...x,id:d.id,at:x.at&&x.at.toMillis?x.at.toMillis():0}},
   watch:(c,n,cb,err)=>F.onSnapshot(F.query(F.collection(db,c),F.orderBy("at","desc"),F.limit(n)),q=>cb(q.docs.map(d=>{const x=d.data({serverTimestamps:"estimate"});return {...x,id:d.id,at:x.at&&x.at.toMillis?x.at.toMillis():Date.now()}})),e=>err&&err(e)),
-  watchCol:(c,w,cb,err)=>{const ws=!w?[]:Array.isArray(w[0])?w:[w];const q=ws.length?F.query(F.collection(db,c),...ws.map(x=>F.where(x[0],x[1],x[2]))):F.collection(db,c);return F.onSnapshot(q,qs=>cb(qs.docs.map(snap)),e=>err&&err(e))},
+  watchCol:(c,w,cb,err,meta)=>{const ws=!w?[]:Array.isArray(w[0])?w:[w];const q=ws.length?F.query(F.collection(db,c),...ws.map(x=>F.where(x[0],x[1],x[2]))):F.collection(db,c);return F.onSnapshot(q,{includeMetadataChanges:!!meta},qs=>cb(qs.docs.map(snap),qs.metadata.fromCache,qs.docChanges().length>0),e=>err&&err(e))},
   post:async(c,m,o={})=>{const day=Math.floor(Date.now()/864e5),uid=au.currentUser.uid,exp=F.Timestamp.fromMillis(Date.now()+30*864e5);const b=F.writeBatch(db);
    b.set(F.doc(F.collection(db,c)),{...m,day,at:F.serverTimestamp(),expireAt:exp});
    if(o.quota){const qr=F.doc(db,"quota",uid+"_"+day);const q=await F.getDoc(qr);if(q.exists()&&q.data().n>=o.max)throw new Error(t("msg_limit"));if(q.exists())b.update(qr,{n:F.increment(1)});else b.set(qr,{n:1,day,expireAt:exp})}
@@ -864,7 +864,7 @@ async function render(){
  if(navigating||!rfB.isConnected)return;
  if(updBusy())return toast(saveHint());
  if(!navigator.onLine)return toast(checkFailed());
- api.clearCache?.();HOL=null;MKS=null;LS.trk={};LS.grd={};LAST_SYNC=Date.now();await render();
+ api.famReset?.();api.clearCache?.();HOL=null;MKS=null;LS.trk={};LS.grd={};LAST_SYNC=Date.now();await render();
  toast(!ok?checkFailed():fixedRelease?upText("Use the permanent link for new versions.","Utilisez le lien permanent.","استخدم الرابط الدائم للإصدارات الجديدة."):"🔄 "+t("rf_done")+" · "+BUILD)
  }catch(e){toast("⚠ "+e.message)}finally{rfB.disabled=false;rfB.textContent="🔄"}
  };
@@ -4426,13 +4426,36 @@ ACT.hours=async()=>{if(!HRS_M)HRS_M=ym();const [y,mo]=HRS_M.split("-").map(Numbe
  if(!m.isConnected){document.body.appendChild(m);m.addEventListener("click",e=>{if(e.target===m||e.target.hasAttribute("data-x"))m.remove()})}};
 ACT.hrsNav=d=>{const [y,mo]=HRS_M.split("-").map(Number);const x=new Date(y,mo-1+(+d),1);HRS_M=x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0");ACT.hours()};
 // ============ speed: remember what was just loaded for 15 s; switching views, returning to the tab, or any save clears it ============
+// ---- a family's records are read once and then kept up to date, instead of being read again on every page.
+// Lessons and notes older than about four weeks stay on the family's own device (removed at log out, renewed every week), so nothing is left out of any page
+const FAM={uid:"",s:new Map()},FAM_C=["students","trackers","pub","notes","certificates","fees","lessons","scores","rewards","exams","conduct"],FAM_H=["lessons","notes"],FAM_W=7*864e5;
+const famQ=(c,w)=>{const u=auth.user();return !!u&&["parent","student"].includes(u.role)&&FAM_C.includes(c)&&Array.isArray(w)&&w.length===3&&w[0]==="parentEmails"&&w[1]==="array-contains"&&w[2]===u.email.toLowerCase()};
+const famKey=c=>"ra-h-"+auth.user()?.uid+"-"+c;
+function famForget(){try{for(const k of Object.keys(localStorage))if(k.startsWith("ra-h-"))localStorage.removeItem(k)}catch(e){}}
+function famStop(forget){for(const e of FAM.s.values()){e.dead=true;e.fail?.(Error("closed"));try{e.off?.()}catch(x){}}FAM.s.clear();if(forget)famForget()}
+function famHist(c,em){if(!FAM_H.includes(c))return null;try{const h=JSON.parse(localStorage.getItem(famKey(c)));if(h&&h.v===1&&h.em===em&&Date.now()-h.at<FAM_W&&h.at<=Date.now()&&Array.isArray(h.rows))return h}catch(e){}return null}
+function famKeep(c,em,rows){if(!FAM_H.includes(c))return;const k=famKey(c);try{localStorage.setItem(k,JSON.stringify({v:1,at:Date.now(),em,rows:rows.map(({parentEmails,...x})=>x)}))}catch(e){try{localStorage.removeItem(k)}catch(x){}}}
+function famOpen(raw,c,w){const uid=auth.user().uid,day=isoDate();if(FAM.uid!==uid){famStop();FAM.uid=uid}
+ const was=FAM.s.get(c);if(was&&was.day===day)return was;
+ const e={day,subs:was?.subs||new Set(),rows:[]};if(was){was.dead=true;was.fail?.(Error("closed"));try{was.off?.()}catch(x){}}FAM.s.set(c,e);
+ const start=h=>new Promise((ok,no)=>{e.fail=no;const days=h?Array.from({length:30},(_,i)=>addDay(day,1-i)):null,old=h?h.rows.filter(x=>!days.includes(x.date)).map(x=>({...x,parentEmails:[w[2]]})):[];let first=true,tm=null;
+  const take=(rows,cached)=>{clearTimeout(tm);const ids=new Set(rows.map(x=>x.id));e.rows=h?[...rows,...old.filter(x=>!ids.has(x.id))]:rows;if(first){first=false;if(!h&&!cached)famKeep(c,w[2],rows);ok(e)}else for(const s of [...e.subs])s.cb(e.rows.map(x=>({...x})))};
+  e.off=raw.watchCol(c,h?[w,["date","in",days]]:w,(rows,cached,changed)=>{if(e.dead)return;
+   if(first&&cached&&navigator.onLine){clearTimeout(tm);tm=setTimeout(()=>first&&!e.dead&&take(rows,true),12e3);return}
+   if(!first&&changed===false)return;take(rows,cached)},x=>{clearTimeout(tm);if(e.dead)return;if(first)no(x);else{if(FAM.s.get(c)===e)FAM.s.delete(c);for(const s of [...e.subs])s.err?.(x)}},true);
+  if(e.dead)e.off?.()});
+ const h=famHist(c,w[2]);
+ e.ready=start(h).catch(x=>{if(!h||e.dead)throw x;try{e.off?.()}catch(y){}return start(null)}).catch(async()=>{if(FAM.s.get(c)===e)FAM.s.delete(c);e.dead=true;e.rows=await raw.list(c,w);return e});
+ e.ready.catch(()=>{});return e}
+function famWatch(raw,c,w,cb,err){const sub={cb,err},e=famOpen(raw,c,w);let on=true;e.ready.then(x=>{if(on){e.subs.add(sub);cb(x.rows.map(y=>({...y})))}}).catch(x=>on&&err?.(x));return()=>{on=false;e.subs.delete(sub)}}
 function cacheApi(){const raw=api,C=new Map(),TTL=15e3,K=(...a)=>JSON.stringify(a),clr=()=>C.clear();
  const memo=(k,f)=>{const h=C.get(k);if(h&&Date.now()-h.t<TTL)return h.p;const p=f();C.set(k,{t:Date.now(),p});p.catch(()=>C.delete(k));return p};
  const cp=x=>Array.isArray(x)?x.map(o=>o&&typeof o==="object"?{...o}:o):x&&typeof x==="object"?{...x}:x;
  const namedRead=(c,fn)=>{const uid=auth.user()?.uid;return fn().then(cp).then(x=>rememberArabic(c,x,uid))};
- api={...raw,clearCache:clr,list:(c,w)=>namedRead(c,()=>memo(K("l",c,w),()=>raw.list(c,w))),get:(c,id,strict)=>namedRead(c,()=>memo(K("g",c,id,!!strict),()=>raw.get(c,id,strict)))};
+ api={...raw,clearCache:clr,famReset:()=>famStop(true),...(raw.watchCol?{watchCol:(c,w,cb,err)=>famQ(c,w)?famWatch(raw,c,w,cb,err):raw.watchCol(c,w,cb,err)}:{}),list:(c,w)=>raw.watchCol&&famQ(c,w)?namedRead(c,()=>famOpen(raw,c,w).ready.then(e=>e.rows)):namedRead(c,()=>memo(K("l",c,w),()=>raw.list(c,w))),get:(c,id,strict)=>namedRead(c,()=>memo(K("g",c,id,!!strict),()=>raw.get(c,id,strict)))};
  for(const m of ["passTest","add","set","update","del","addToList","post"])if(raw[m])api[m]=async(...a)=>{clr();writes++;try{return await(["set","update","del"].includes(m)?chWrap(raw,m,a):raw[m](...a))}finally{writes--;clr();if(["classes","holidays","dayplan"].includes(a[0]))remLater()}}
  if(raw.familyCommit)api.familyCommit=async(w,uid)=>{const L=w.filter(x=>x.data?.studentId),old=await Promise.all(L.map(x=>raw.get("fees",x.id).catch(()=>null))),r=await raw.familyCommit(w,uid);clr();L.forEach((x,i)=>chSave(raw,"fees",x.id,old[i],x.data));return r}
+ {const out=auth.signOut;auth.signOut=async()=>{famStop(true);return out()}}
  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")clr()})}
 // ============ today / next class / unread / install ============
 let SEEN_HOME=0,UNREAD=0,UNR_T=0,UNR_UID="";const UNR_SET=new Set();
