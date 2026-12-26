@@ -463,7 +463,7 @@ function versionLine(){
 let releaseCheck=null,releaseTag="",newBuild="",navigating=false,writes=0,trackerFailed=false;
 function updBusy(){
  const a=document.activeElement;
- return !!(writes||trackerFailed||Object.keys(LS.pending16||{}).length||LS.dirty.size||LS.flushing||TR.timer||TR.pending||
+ return !!(writes||trackerFailed||Object.keys(LS.pending16||{}).length||view==="lessonReg"&&upOpen().length||LS.dirty.size||LS.flushing||TR.timer||TR.pending||
  document.querySelector(".modal,.msheet,#raPrint,[contenteditable=true],form:focus-within")||
  a?.matches("input,textarea,select")||
  [...document.querySelectorAll("textarea,input:not([type=hidden]):not([type=button]):not([type=submit]):not([type=search]):not(#lnote):not(#rollFrom):not(#rollTo)")].some(x=>
@@ -1384,6 +1384,17 @@ function prepare14(sid,k,g,last,note){
  if(calc?.unit===u&&!(credit&&credit.unit===u&&["line","page","hizb","juz","surah"].includes(u)&&k!=="n"&&Math.abs(calc.amount-credit.amount)<=credit.amount*.08))credit={...calc,auto14:true};
  return credit||p.s1||p.st||note?{p,credit}:null
 }
+// says exactly what is missing before a lesson is confirmed; an empty text means all is well
+function draftWhy(k,p,a){const tr=learnerText;
+ if(k==="q"){if(p.end15&&(!p.st||+p.end15<+p.st))return tr("The “To” lesson must come after the “From” lesson.","La leçon « À » doit venir après la leçon « De ».","يجب أن يكون درس «إلى» بعد درس «من».")}
+ else if(p.s1||p.a1||p.s2||p.a2){const nm=n=>sNm(+n),max=n=>SURAH_AY[+n-1],over=(n,x)=>max(n)&&+x>max(n);
+  if(!p.s1||!p.a1)return tr("Choose the surah and the first ayah in “From”.","Choisissez la sourate et le premier verset dans « De ».","اختر السورة وأول آية في «من».");
+  if(!p.a2)return tr("Write the last ayah in “To”.","Écrivez le dernier verset dans « À ».","اكتب آخر آية في «إلى».");
+  for(const [n,x] of [[p.s1,p.a1],[p.s2||p.s1,p.a2]])if(over(n,x))return tr(`${nm(n)} has ${max(n)} ayat, but you wrote ${x}.`,`${nm(n)} a ${max(n)} versets, mais vous avez écrit ${x}.`,`عدد آيات ${nm(n)} ${max(n)}، وأنت كتبت ${x}.`);
+  if(+(p.s2||p.s1)===+p.s1&&+p.a2<+p.a1)return tr("The last ayah comes before the first one.","Le dernier verset est avant le premier.","آخر آية قبل أول آية.");
+  if(!pass9(p).length)return tr("Check the surah and ayah numbers.","Vérifiez la sourate et les versets.","تحقق من السورة وأرقام الآيات.")}
+ if(a?.amount==null||!Number.isFinite(+a.amount)||a.amount<0)return tr("Write how much was completed, for example 5, and choose the unit. Enter 0 for no credit.","Écrivez la quantité terminée, par exemple 5, et choisissez l’unité. Entrez 0 pour ne rien compter.","اكتب الكمية المنجزة، مثل 5، واختر الوحدة. وأدخل 0 لعدم الاحتساب.");
+ return ""}
 async function draft14(b,sid,k,sug){
  const card=b.closest(".lcard"),date=LS.date,cid=LS.cid,uid=auth.user().uid,tr=learnerText;
  if(date>isoDate()||card.classList.contains("abs")){toast(tr("Choose an attended date.","Choisissez un jour de présence.","اختر يوم حضور."));return}
@@ -1410,7 +1421,7 @@ async function draft14(b,sid,k,sug){
  delete r[k].suggested13;
  if(next.credit)r.credit12[k]=next.credit;
  const part=k==="q"?lsQa(sid,r.q,r):lsPart(sid,k,r[k],r);
- const m=mkModal(`<form class="draft14"><h2>${esc(stuLabel(LS.stu[sid]))} · ${labels12()[k]}</h2><p>${date} · ${tr("Review before recording","Vérifier avant de valider","راجع قبل التسجيل")}</p>${note?`<p><bdi>${esc(visible15(LS.day9?.[sid],k))}</bdi></p>`:""}${part.replaceAll("data-lf=","data-draft14=")}<div class="row" style="margin-top:12px"><button type="submit" class="btn p">${tr("Confirm completed","Confirmer le travail","تأكيد الإنجاز")}</button><button type="button" data-x class="btn l">${t("cancel")}</button></div></form>`);
+ const m=mkModal(`<form class="draft14" novalidate><h2>${esc(stuLabel(LS.stu[sid]))} · ${labels12()[k]}</h2><p>${date} · ${tr("Review before recording","Vérifier avant de valider","راجع قبل التسجيل")}</p>${note?`<p><bdi>${esc(visible15(LS.day9?.[sid],k))}</bdi></p>`:""}${part.replaceAll("data-lf=","data-draft14=")}<p class="err" role="alert" hidden style="margin:12px 0 0"></p><div class="row" style="margin-top:12px"><button type="submit" class="btn p">${tr("Confirm completed","Confirmer le travail","تأكيد الإنجاز")}</button><button type="button" data-x class="btn l">${t("cancel")}</button></div></form>`);
  const form=m.querySelector("form"),box=form.querySelector(".done12"),amount=box.querySelector("input");
  form.querySelector("[data-lx]")?.remove();
  amount.required=true;
@@ -1441,7 +1452,7 @@ async function draft14(b,sid,k,sug){
   e.preventDefault();
   if(!card.isConnected||LS.cid!==cid||LS.date!==date||auth.user()?.uid!==uid){m.remove();return}
   const p=r[k],a=r.credit12[k],target=lsRec(sid);
-  if((p.end15&&(!p.st||+p.end15<+p.st))||!a?.amount||a.amount<=0||((p.s1||p.a1||p.s2||p.a2)&&(!p.a2||!pass9(p).length))){toast(tr("Check the passage and completed amount.","Vérifiez le passage et la quantité.","تحقق من المقطع والكمية المنجزة."));return}
+  const why=draftWhy(k,p,a),al=form.querySelector(".err");if(why){al.textContent=why;al.hidden=false;al.scrollIntoView({block:"nearest"});return}al.hidden=true;
   if((target[k]?.s1||target[k]?.st||target.credit12?.[k]?.amount!=null)&&!confirm(tr("Replace this entry?","Remplacer cette saisie ?","استبدال هذا السجل؟")))return;
   target[k]=p;(target.credit12??={})[k]=a;if(!target.att)target.att="P";
   m.remove();lsMark(sid);card.outerHTML=lsCard(sid)
@@ -2469,10 +2480,17 @@ function upBox(sid,k){const tr=learnerText,u=auth.user(),s=LS.stu[sid];if(!tSee(
 function upField(el){const box=el.closest("[data-up]"),[sid,k]=box.dataset.up.split("|"),key=upKey(sid,k),f=el.dataset.upf;LS.up??={};
  const cur=LS.up[key]||{date:LS.next16};const v=f==="note"||f==="date"?el.value:el.value===""?"":+el.value;
  if(f==="date"){const plan=LS.week14?.[sid]?.[v]||{};const saved=upRead(k,plan[k]);LS.up[key]={...(saved||{}),note:plan[k+"Note15"]||"",date:v};if(saved)delete LS.up[key].dirty;box.outerHTML=upBox(sid,k);return}
- LS.up[key]={...cur,[f]:v,dirty:true};if(f==="s1"&&!LS.up[key].a1)LS.up[key].a1=1;box.querySelector('[role="status"]').textContent=learnerText("Unsaved","Non enregistré","غير محفوظ")}
+ LS.up[key]={...cur,[f]:v,dirty:true,cid:LS.cid,on:LS.date};if(f==="s1"&&!LS.up[key].a1)LS.up[key].a1=1;box.querySelector('[role="status"]').textContent=learnerText("Unsaved","Non enregistré","غير محفوظ")}
 function upCont(b,sid,k){LS.up??={};const key=upKey(sid,k),date=LS.up[key]?.date||LS.next16;if(!date){toast(learnerText("Choose the date due.","Choisissez la date.","اختر التاريخ."));return}
  const p=upPropose(sid,k,date);if(!p){toast(learnerText("Record today’s lesson first, or set a plan in Planner.","Enregistrez d’abord la leçon du jour, ou un plan dans le planificateur.","سجّل درس اليوم أولًا أو ضع خطة في المخطط."));return}
- LS.up[key]={...(LS.up[key]||{}),...p,date,dirty:true};b.closest("[data-up]").outerHTML=upBox(sid,k)}
+ LS.up[key]={...(LS.up[key]||{}),...p,date,dirty:true,cid:LS.cid,on:LS.date};b.closest("[data-up]").outerHTML=upBox(sid,k)}
+// what the teacher changed in "Upcoming" and has not saved yet, for this class and this day
+const upOpen=()=>Object.entries(LS.up||{}).filter(([key,p])=>p.dirty&&p.cid===LS.cid&&p.on===LS.date&&LS.cls?.studentIds?.includes(key.split("|")[0]));
+// the page's own Save also keeps these, so an edited Upcoming is never lost
+async function upSaveAll(){const tr=learnerText;for(const [key] of upOpen()){const [sid,k]=key.split("|"),plan0=LS.week14?.[sid]?.[LS.up[key].date||LS.next16]||{},p={...(upRead(k,plan0[k])||{}),...LS.up[key]};if(!(p.st||p.s1)&&!p.note)continue;
+  if(!(p.date||LS.next16)||!upDone(k,p))throw Error(stuLabel(LS.stu[sid])+" · "+tr("Upcoming: check From and To.","Prochain : vérifiez Du et Au.","القادم: تحقق من البداية والنهاية."));
+  const box=[...document.querySelectorAll("[data-up]")].find(x=>x.dataset.up===key),hold=box||Object.assign(document.createElement("div"),{innerHTML:`<div data-up="${esc(key)}"><p role="status"></p><button type="button"></button></div>`}).firstChild;
+  await upSave(hold.querySelector("button")||hold,sid,k);if(LS.up[key]?.dirty)throw Error(hold.querySelector('[role="status"]')?.textContent||"Save failed")}}
 async function upSave(b,sid,k){const tr=learnerText,u=auth.user(),key=upKey(sid,k);LS.up??={};const plan0=LS.week14?.[sid]?.[LS.up[key]?.date||LS.next16]||{};
  const p={...(upRead(k,plan0[k])||{}),note:plan0[k+"Note15"]||"",...(LS.up[key]||{})},date=p.date||LS.next16;const st=b.closest("[data-up]").querySelector('[role="status"]');
  if(!date||!upDone(k,p)){st.textContent=tr("Check From and To.","Vérifiez Du et Au.","تحقق من البداية والنهاية.");return}
@@ -4799,7 +4817,7 @@ ACT.install=async()=>{if(DEFER){DEFER.prompt();try{await DEFER.userChoice}catch(
 document.addEventListener("input",e=>{if(e.target.id!=="trq")return;const q=fold(e.target.value).trim();const sel=document.getElementById("trs");if(!sel)return;let first=null;[...sel.options].forEach(o=>{const ok=!q||fold(o.textContent).includes(q);o.hidden=!ok;if(ok&&!first)first=o});if(q&&first&&first.value!==TR.sid){clearTimeout(TR.qt);TR.qt=setTimeout(()=>{TR.sid=first.value;const v=e.target.value;render().then(()=>{const x=document.getElementById("trq");if(x){x.value=v;x.focus()}})},450)}});
 Object.assign(ACT,{
  grMode:()=>{TR.gm=!TR.gm;render()},
- lsSave:async(id,b)=>{if(b)b.disabled=true;try{await lsFlush({strict:true,all:true});for(const sid of Object.keys(LS.pending16||{}))await save16(sid);toast("✓ "+t("saved"))}catch(e){toast("⚠️ "+(e.message||e.code||"Save failed"))}finally{if(b)b.disabled=false}},
+ lsSave:async(id,b)=>{if(b)b.disabled=true;try{await lsFlush({strict:true,all:true});for(const sid of Object.keys(LS.pending16||{}))await save16(sid);await upSaveAll();toast("✓ "+t("saved"))}catch(e){toast("⚠️ "+(e.message||e.code||"Save failed"))}finally{if(b)b.disabled=false}},
  editCur:async id=>{const c=await api.get("curricula",id);if(!c)return;form("✏️ "+c.name,[{k:"name",l:t("curName"),req:1},{k:"items",l:t("curItems")+" — "+t("cur_help"),type:"area"}],async v=>{await api.update("curricula",id,{name:v.name,items:v.items.split("\n").map(x=>x.trim()).filter(Boolean)})},{name:c.name,items:(c.items||[]).join("\n")})}});
 // ============ messages ============
 const MS={th:null,unsub:null,list:[],tags:[],T:null};const DAYMS=864e5;
