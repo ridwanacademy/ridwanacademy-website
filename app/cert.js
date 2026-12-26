@@ -160,7 +160,7 @@ const FONTS=()=>{const o=location.origin+"/app/vendor/",U={arabic:"U+0600-06FF,U
 function doc(list,opt){opt=opt||{};const ar=list.some(d=>(d.langs||"").includes("ar"));
  return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(opt.title||"Certificate")}</title>
  <style>${FONTS()}</style>
- <style>${CSS}</style></head><body>${list.map(page).join("")}
+ <style>${(window.RSCX||String)(CSS)}</style></head><body>${(window.RSCX||String)(list.map(page).join(""))}
  <script>(async()=>{try{await document.fonts.ready}catch(e){}await Promise.all([...document.images].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));${opt.print?"setTimeout(()=>print(),250)":""}})()<\/script></body></html>`}
 
 window.RCert={page,doc,seal,open(list,opt){const h=doc(Array.isArray(list)?list:[list],opt);const w=window.open("","_blank");if(!w)return false;try{w.document.open();w.document.write(h);w.document.close();return true}catch(e){window.__RCP={html:h};return !!window.open("/app/print.html?t="+Date.now(),"_blank")}},
