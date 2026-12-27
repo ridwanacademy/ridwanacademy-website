@@ -68,7 +68,7 @@ popup('<h2>Invite students</h2><p>Send this link privately. Students sign in wit
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('#copy').textContent='Copied ✓'}catch{$('#url').select();$('#copy').textContent='Select and copy the link'}}
 }
 function login(){
-cover('<p class="tag">Invitation only</p><h2>Academy sign-in</h2><form id="login"><label>Email or student ID<input name="email" autocomplete="username" required></label><label>Password<input type="password" autocomplete="current-password" name="pw" required></label><button class="primary full">Sign in</button><p id="err" role="alert"></p></form>')
+cover('<p class="tag">Invitation only</p><h2>Academy sign-in</h2><a class="space" href="#demo" onclick="event.preventDefault();location.hash=\'demo\';location.reload()">Try a demo without signing in →</a><form id="login"><label>Email or student ID<input name="email" autocomplete="username" required></label><label>Password<input type="password" autocomplete="current-password" name="pw" required></label><button class="primary full">Sign in</button><p id="err" role="alert"></p></form>')
 $('#login').onsubmit=async e=>{
 e.preventDefault();let d=new FormData(e.target),em=d.get('email').trim(),digits=em.replace(/\D/g,''),btn=e.target.querySelector('button')
 btn.disabled=true;btn.textContent='Signing in…'
@@ -111,7 +111,7 @@ F.onSnapshot(players,d=>{list=d.docs.map(x=>({id:x.id,name:x.data().name}));rend
 F.onSnapshot(ref,{includeMetadataChanges:true},d=>{if(!d.exists())return failure(Error('Check your invitation.'));if(d.metadata.hasPendingWrites)return;board=d.data();render();if(d.metadata.fromCache)net.textContent='Reconnecting…'},failure)
 }
 async function act(action,{bank,title,n,marks}={}){
-if(busy)return;busy=true
+if(preview)return practice(action,n,marks);if(busy)return;busy=true
 let v=s.version
 try{
 if(action==='create'){
@@ -138,6 +138,39 @@ tx.update(ref,patch)
 })
 }catch(e){warn(e.message)}finally{busy=false}
 }
-start().catch(failure)
+const preview=location.hash==='#demo'
+let rehearsal,draftMarks=[]
+function newDemo(){
+ const players=['Maryam','Yusuf','Aminah'].map((name,i)=>({id:String(i),name}))
+ const bank=sample.split('\n')
+ for(let i=bank.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[bank[i],bank[j]]=[bank[j],bank[i]]}
+ rehearsal={players,bank,active:players[0],results:[],title:'Juz ‘Amma · جزء عمّ',count:bank.length,used:[],version:0,closed:false,pick:0,code:'DEMO'}
+ draftMarks=[];showDemo('player')
+}
+function showDemo(role){
+ if($('#score'))draftMarks=[...document.querySelectorAll('#score input')].map(i=>i.value)
+ const d=rehearsal
+ draw({...d,role,me:d.active?.id})
+ if($('#score')&&draftMarks.length){document.querySelectorAll('#score input').forEach((el,i)=>el.value=draftMarks[i]);$('#score').oninput()}
+ net.innerHTML='<span class="pill">Practice only</span>'
+ main.querySelector('nav')?.remove()
+ main.querySelectorAll('[onclick="logout()"],[onclick="home()"],[onclick="endRoom()"]').forEach(b=>b.remove())
+ const tip=role==='display'?'This is the board you share in Google Meet.':role==='player'?d.pick?'Your card is locked. Switch to Examiner to see the passage.':d.active?'Choose a card as '+d.active.name+'. You’ll see the examiner’s view next.':'Switch to Examiner to start another turn.':d.pick?'Read the passage reference aloud, then enter your marks.':d.used.length===d.count?'Round complete. Review scores or restart.':'Select a reciter to try their turn.'
+ main.insertAdjacentHTML('afterbegin','<nav class="space"><div class="row wrap">'+[['player','Student'],['host','Examiner'],['display','Shared display']].map(([id,label])=>'<button data-view="'+id+'" class="'+(role===id?'primary':'')+'">'+label+'</button>').join('')+'</div><div class="row wrap">'+(role==='host'?'<button onclick="results()">Scores</button>':'')+'<button onclick="newDemo()">Restart</button><a href="'+esc(base)+'" onclick="event.preventDefault();home()">Exit demo</a></div></nav><p class="space"><b>Demo</b> &nbsp; '+esc(tip)+'</p>')
+ main.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>showDemo(b.dataset.view))
+ window.scrollTo(0,0)
+}
+function practice(action,n,marks){
+ const d=rehearsal
+ if(action==='turn'&&!d.pick){d.active=d.players.find(p=>p.id===n);showDemo('player');return}
+ if(action==='pick'&&d.active&&!d.pick&&!d.used.includes(n)){d.pick=n}
+ else if(action==='score'&&d.pick){d.results.push({...d.active,n:d.pick,marks});d.used.push(d.pick);d.active=null;d.pick=0}
+ else if(action==='reset'){d.active=null;d.pick=0}
+ else return
+ d.version++;showDemo('host');if(!d.pick)draftMarks=[]
+ if(d.pick&&innerWidth<=870)document.querySelector('aside').scrollIntoView()
+}
+if(preview)newDemo()
+else start().catch(failure)
 
 </script></html>
