@@ -5,6 +5,38 @@ rules_version = '2';
 // 'parentEmails' on records = everyone allowed to view them: the parents and, if any, the student's own login email
 service cloud.firestore {
   match /databases/{db}/documents {
+    // Ridwan Live: private examiner, invitation-only board, one selection per turn.
+    function liveExaminer() {
+      return signedIn() && request.auth.uid == 'DYVth0OQmca0ErTmiguWMwgVI2z1' && isAdmin();
+    }
+    match /liveBoards/{room} {
+      function liveStudent() {
+        return hasUser() && me().role == 'student';
+      }
+      function entered() {
+        return exists(/databases/$(db)/documents/liveBoards/$(room)/players/$(request.auth.uid));
+      }
+      allow read, write: if liveExaminer();
+      allow get: if liveStudent() && entered();
+      allow update: if liveStudent() && entered() && !resource.data.closed
+        && resource.data.active.id == request.auth.uid && resource.data.pick == 0
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pick','version'])
+        && request.resource.data.version == resource.data.version + 1
+        && request.resource.data.pick is int && request.resource.data.pick > 0
+        && request.resource.data.pick <= resource.data.count
+        && !(request.resource.data.pick in resource.data.used);
+      match /players/{player} {
+        allow read, write: if liveExaminer();
+        allow get: if liveStudent() && request.auth.uid == player;
+        allow create: if liveStudent() && request.auth.uid == player
+          && request.resource.data.keys().hasOnly(['name'])
+          && request.resource.data.name == me().name
+          && get(/databases/$(db)/documents/liveBoards/$(room)).data.closed == false;
+      }
+      match /private/{sheet} {
+        allow read, write: if liveExaminer();
+      }
+    }
     // Student queries: require the authenticated address on every result.
     match /students/{studentKey} {
       allow list: if hasUser() && me().role == 'student' && resource.data.studentEmail == myEmail();
