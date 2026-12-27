@@ -107,10 +107,12 @@ function opening(q){const start=q.split('|')[1]?.trim(),idx=previousOpenings.ind
 function colorReading(text){
  return text.trim().split(/\s+/u).map((word,i)=>'<bdi dir="rtl" class="syllable '+(s.pick>20?'mushafUnit ':'')+'tone'+(i%6)+'">'+esc(word)+'</bdi>').join(' ')
 }
+// The recitation text stores the three open tanwin signs in its own font's private way. Amiri Quran needs the standard ones.
+const openTanwin=x=>x&&x.replace(/\u0657/g,'\u08f0').replace(/\u065e/g,'\u08f1').replace(/\u0656/g,'\u08f2')
 function cueView(){
  if(!s.pick||s.role==='display'&&!oralMode||s.role==='player'&&s.active?.id!==s.me)return ''
  const reading=s.multi&&s.pot===(specialTest?0:4)
- const text=s.bank?opening(s.bank[s.pick-1]):s.cueVersion===s.version?s.cue:null
+ const text=openTanwin(s.bank?opening(s.bank[s.pick-1]):s.cueVersion===s.version?s.cue:null)
  return '<section class="cue" aria-live="polite"><b lang="ar" dir="rtl">'+(reading?'اقرأ ما يلي':'اقرأ من قوله تعالى وأكمل')+'</b>'+(text?'<div class="textSize" role="group" aria-label="Arabic text size"><button aria-label="Smaller Arabic text" onclick="changeArabicSize(-1)">−</button><button aria-label="Larger Arabic text" onclick="changeArabicSize(1)">+</button></div><p class="'+(reading?'readingLine':'ayahLine')+'" dir="rtl" lang="ar">'+(reading&&specialTest?colorReading(text):esc(text))+(reading?'</p><span>'+readHint()+'</span>':'</p><span>Read this ayah aloud, then continue from memory.</span>'):'<div>'+(text===null?'Waiting for the examiner…':'Listen to the examiner for your opening words.')+'</div>')+'</section>'
 }
 const specialTest=new URLSearchParams(location.search).get('test')==='127'&&(location.hash==='#demo'||location.hash.startsWith('#screen='))
