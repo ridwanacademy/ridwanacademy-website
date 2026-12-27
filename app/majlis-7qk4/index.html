@@ -6,6 +6,9 @@
 .cue{margin:22px auto 0;text-align:center;background:#fffaea;color:#123e36;border:1px solid #dfbf78;border-radius:16px;padding:23px 14px;box-shadow:inset 0 0 0 5px #fffaea,inset 0 0 0 6px #ead7a9}.cue b{color:#80602a;font-size:15px}.cue p{font:normal clamp(32px,4vw,55px)/1.85 "Traditional Arabic","Noto Naskh Arabic","Times New Roman",serif;margin:8px 0;overflow-wrap:anywhere}.cue span{font-size:15px}.cue+.grid{opacity:.65}
 select{display:block;width:100%;padding:9px 8px;border:1px solid #cbdad2;border-radius:9px;background:#f4f7f3;color:#17473e;font:inherit;margin-top:6px}.roster{max-height:470px;overflow:auto;padding:0 6px 8px 0}.entry{padding:7px 0;border-bottom:1px solid #dce5dd}.entry button{margin:0}.entry button:disabled{background:#e4f0e7}.entry select{font-size:13px}.entry small{display:block;margin:5px}.entry span{white-space:nowrap}details{padding:10px;border-bottom:1px solid #d9e2d8}details textarea{margin-top:14px}.pots .tile{min-height:clamp(54px,7.8vh,93px)}.pots .grid{gap:10px}.pots .stage{padding:clamp(15px,2vw,30px)}.pots h1{font-size:40px}.pots .status{padding:11px}.pots .stage .space{margin-bottom:10px}.pots .grid{margin:16px 0}.pots .tag{letter-spacing:1px}
 .potnav{justify-content:flex-start;gap:7px}.potnav button{flex:1;white-space:nowrap}.pots .cue p{line-height:1.9}@media(max-width:600px){.potnav{gap:4px}.potnav .mini{padding:8px 6px}.pots .grid{gap:6px}.pots .tile{min-height:57px}.pots h1{font-size:32px}.pots .status{font-size:14px}.pots .tag{font-size:10px}}
+ .pots .grid{grid-template-columns:clamp(56px,8vw,100px) repeat(5,minmax(0,1fr));align-items:stretch}
+.potlabel{display:flex;flex-direction:column;justify-content:center;align-items:center;color:#f5d698;font-weight:600;font-size:17px;line-height:1.25}.stage .potlabel small{font-size:11px;font-weight:400;margin-top:4px}.pots .tile.used{opacity:1;color:#adc1b9;background:#143c36;box-shadow:none;text-decoration:none;border:1px dashed #76998d}.pots .tile.used:before{content:'✓';color:#c3e7d3;font:bold 14px sans-serif}.pots .tile.used:after{content:none}.pickedList{margin:12px 0 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px;color:#d5e7dd}.pickedList span{display:inline-block;padding:2px 7px;background:#ffffff17;border-radius:5px;font-variant-numeric:tabular-nums}.pickedList strong{color:#f4d08b;margin-left:5px}.pots .potnav button{white-space:normal;min-width:112px}.pots .stage h1{font-size:clamp(26px,3vw,42px)}.pots .grid .tile{font-variant-numeric:lining-nums}.pots .stage .row h1{margin-bottom:2px}.pots .status{margin-top:12px}
+@media(max-width:600px){.pots .grid{grid-template-columns:42px repeat(5,minmax(0,1fr));gap:5px}.potlabel{font-size:13px}.stage .potlabel small{font-size:9px}.pots .grid .tile{font-size:21px;min-height:54px}.pots .tile.used:before{font-size:10px;left:4px;top:1px}.pots .potnav button{min-width:95px;font-size:12px}.pots .stage{padding:12px}.pots .stage .row{gap:4px}}
 </style>
 <header><div class="brand"><svg width="38" height="38" viewBox="0 0 40 40"><path fill="#095344" d="M20 0l6 6h8v8l6 6-6 6v8h-8l-6 6-6-6H6v-8l-6-6 6-6V6h8Z"/><path fill="none" stroke="#f3d492" stroke-width="1.6" d="M10 14q6 0 10 4 4-4 10-4v11q-6 0-10 3-4-3-10-3ZM20 18v10"/></svg><span>Ridwan <i>Live</i></span></div><div id="net" class="tag">Ridwan Academy</div></header>
 <main></main><dialog></dialog><div role="alert" id="toast"></div>
@@ -38,8 +41,8 @@ function potTurn(rows,player,pot){
  let own=rows.filter(r=>r.id===player.id),ids=new Set(rows.map(r=>r.id))
  if(own.length>=5||!own.length&&ids.size>=20)throw Error('All allocated turns are complete.')
  if(own.length)pot=own[0].pot
- if(!Number.isInteger(pot)||pot<0||pot>4)throw Error('Choose a pot first.')
- if(!own.length&&new Set(rows.filter(r=>r.pot===pot).map(r=>r.id)).size>=5)throw Error('This pot has five reciters already. Choose another pot.')
+ if(!Number.isInteger(pot)||pot<0||pot>4)throw Error('Choose a category first.')
+ if(!own.length&&new Set(rows.filter(r=>r.pot===pot).map(r=>r.id)).size>=5)throw Error('This category has five reciters already. Choose another category.')
  return {active:{id:player.id,name:player.name,pot,round:own.length+1},pot,used:usedIn(rows,pot)}
 }
 function afterMark(b){
@@ -49,20 +52,29 @@ function afterMark(b){
 function roster(){
  return '<div class="roster">'+s.players.map((x,i)=>{
  const rows=s.results.filter(r=>r.id===x.id),k=rows.length,pot=rows[0]?.pot??x.pot??-1
- return '<div class="entry"><button class="person row '+(s.active?.id===x.id?'primary':'')+'" '+(k>=5?'disabled':'')+' onclick="turn('+i+')"><b>'+esc(x.name)+'</b><span>'+k+' / 5'+(k===5?' ✓':'')+'</span></button>'+(k?'<small>Pot '+(pot+1)+' · '+topics[pot]+'</small>':'<select aria-label="Pot for '+esc(x.name)+'" id="pot'+i+'" onchange="rememberPot('+i+',this.value)"><option value="-1">Assign a pot</option>'+topics.map((t,j)=>'<option value="'+j+'" '+((choices[x.id]??pot)===j?'selected':'')+'>Pot '+(j+1)+' · '+t+'</option>').join('')+'</select>')+'</div>'
+ return '<div class="entry"><button class="person row '+(s.active?.id===x.id?'primary':'')+'" '+(k>=5?'disabled':'')+' onclick="turn('+i+')"><b>'+esc(x.name)+'</b><span>'+k+' / 5'+(k===5?' ✓':'')+'</span></button>'+(k?'<small>'+topics[pot]+'</small>':'<select aria-label="Category for '+esc(x.name)+'" id="pot'+i+'" onchange="rememberPot('+i+',this.value)"><option value="-1">Assign a category</option>'+topics.map((t,j)=>'<option value="'+j+'" '+((choices[x.id]??pot)===j?'selected':'')+'>'+t+'</option>').join('')+'</select>')+'</div>'
  }).join('')+'</div>'
 }
 let choices=Object.create(null)
 function rememberPot(i,v){choices[s.players[i].id]=Number(v)}
+const arabicLevels=['جزء عمّ','جزء تبارك','جزء قد سمع','من الفيل إلى الناس','القاعدة المدنية']
 function potHeading(){
  let p=s.pot
- return '<div class="row"><h1>Pot '+(p+1)+'</h1><span class="gold">'+(s.active?'Question '+s.active.round+' of 5':'5 questions per student')+'</span></div>'+(s.role==='host'?'<p class="gold">'+topics[p]+' · '+s.total+' / 100 scored</p>':'')
+ return '<div class="row"><h1>'+topics[p]+'</h1><span lang="ar" dir="rtl" class="gold" style="font-size:23px">'+arabicLevels[p]+'</span></div><div class="row"><small>'+(s.active?'Question '+s.active.round+' of 5':'5 questions per student')+'</small><small>'+(s.role==='host'?s.total+' / 100 scored':'5 pots · 25 numbers')+'</small></div>'
+}
+function takenList(){
+ return '<div class="pickedList" aria-live="polite"><b>Chosen</b>'+([...s.used].sort((a,b)=>a-b).map(x=>'<span>✓ '+pad(x)+'</span>').join('')||(!s.pick?'None yet':''))+(s.pick?'<strong>Now · '+pad(s.pick)+'</strong>':'')+'</div>'
+}
+function potLabel(i){
+ if(!s.multi||(i-1)%5)return ''
+ let left=5-s.used.filter(x=>x>=i&&x<i+5).length-Number(s.pick>=i&&s.pick<i+5)
+ return '<div class="potlabel">Pot '+Math.ceil(i/5)+'<small>'+(left?left+' left':'Full')+'</small></div>'
 }
 function potSetup(){
  const f=$('#create')
- f.insertAdjacentHTML('afterbegin','<div class="space"><label>Competition format<select id="mode"><option value="pots">5 pots · 20 students · 5 questions each</option><option value="single">Single board · Custom questions</option></select></label></div>')
+ f.insertAdjacentHTML('afterbegin','<div class="space"><label>Competition format<select id="mode"><option value="pots">5 categories · 20 students · 5 questions each</option><option value="single">Single board · Custom questions</option></select></label></div>')
  const controls=$('#bank').previousElementSibling.previousElementSibling
- controls.insertAdjacentHTML('beforebegin','<div id="potsetup"><h3>125 cards · 25 per pot</h3><p>Assign each reciter a pot before their first pick. Each pot has room for five students. The same reciter continues until all five questions are scored.</p>'+topics.map((t,i)=>'<details><summary>Pot '+(i+1)+' · '+t+'</summary><textarea dir="auto" rows="6" class="deck">'+esc(presets.slice(i*25,i*25+25).join('\n'))+'</textarea></details>').join('')+'<p class="muted">Edit the 25 lines in each pot. Keep the examiner reference before | and the student prompt after it.</p></div>')
+ controls.insertAdjacentHTML('beforebegin','<div id="potsetup"><h3>125 cards · 5 pots per category</h3><p>Assign a Juz or reading level to each reciter. Each category has five pots of five cards and room for up to five reciters. The same reciter continues until all five questions are scored.</p>'+topics.map((t,i)=>'<details><summary>'+t+'</summary><textarea dir="auto" rows="6" class="deck">'+esc(presets.slice(i*25,i*25+25).join('\n'))+'</textarea></details>').join('')+'<p class="muted">Edit the 25 lines in each category. Keep the examiner reference before | and the student prompt after it.</p></div>')
  $('#mode').onchange=()=>{let multi=$('#mode').value==='pots';$('#potsetup').hidden=!multi;controls.style.display=multi?'none':'flex';$('#bank').previousElementSibling.hidden=multi;$('#bank').hidden=multi;$('#bank').required=!multi;f.elements.title.value=multi?'Ridwan Qur’an Competition':'Juz ‘Amma · جزء عمّ'}
  $('#mode').onchange()
 }
@@ -73,7 +85,7 @@ potSetup()
 $('#create').onsubmit=e=>{e.preventDefault();
 if($('#mode').value==='pots'){
  let decks=[...document.querySelectorAll('.deck')].map(el=>el.value.split('\n').map(x=>x.trim()).filter(Boolean))
- if(decks.some(a=>a.length!==25||new Set(a).size!==25||a.some(q=>q.length>220||q.split('|').length!==2||!q.split('|')[0].trim()||!q.split('|')[1].trim())))return warn('Each pot needs 25 different lines with a private reference | student prompt.')
+ if(decks.some(a=>a.length!==25||new Set(a).size!==25||a.some(q=>q.length>220||q.split('|').length!==2||!q.split('|')[0].trim()||!q.split('|')[1].trim())))return warn('Each category needs 25 different lines with a private reference | student prompt.')
  return act('create',{bank:decks.flat(),title:e.target.elements.title.value,multi:true})
 }
 let d=new FormData(e.target),bank=d.get('bank').split('\n').map(x=>x.trim()).filter(Boolean);if(!bank.length||bank.length>100||bank.some(x=>x.length>220))return warn('Use 1–100 prompts of up to 220 characters each.');if(bank.some(q=>!opening(q)||!q.split('|')[0].trim()||q.split('|').length>2))return warn('Include a reference and opening words separated by | on each line.');act('create',{title:d.get('title'),bank})}
@@ -81,8 +93,8 @@ let d=new FormData(e.target),bank=d.get('bank').split('\n').map(x=>x.trim()).fil
 function results(){
 let totals=new Map()
 for(let r of s.results){let t=totals.get(r.id)||{name:r.name,total:0,k:0};t.total+=r.marks.reduce((a,b)=>a+b,0);t.k++;totals.set(r.id,t)}
-popup('<h2>Private standings</h2><p class="muted">Average score across completed questions</p>'+([...totals.values()].sort((a,b)=>b.total/b.k-a.total/a.k).map(t=>'<div class="row"><b>'+esc(t.name)+'</b><span>'+t.k+' × &nbsp; '+(t.total/t.k).toFixed(1)+' / 100</span></div>').join('')||'No results yet.')+'<hr>'+s.results.map(r=>'<p>'+(r.pot==null?'':'Pot '+(r.pot+1)+' · Q'+r.round+' · ')+pad(r.n)+' · '+esc(r.name)+' &nbsp; '+r.marks.join(' + ')+' = <b>'+r.marks.reduce((a,b)=>a+b,0)+'</b></p>').join('')+'<button onclick="download()">Export scores</button>')}
-function download(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFFName,Pot,Question,Card,Hifz or Accuracy,Tajweed or Pronunciation,Fluency,Presentation or Clarity,Total\r\n'+s.results.map(r=>['"'+r.name.replace(/^[\s=+@-]+/,'').replaceAll('"','""')+'"',r.pot==null?'':r.pot+1,r.round||'',r.n,...r.marks,r.marks.reduce((a,b)=>a+b,0)].join(',')).join('\r\n')],{type:'text/csv'}));a.download='Ridwan-'+s.code+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+popup('<h2>Private standings</h2><p class="muted">Average score across completed questions</p>'+([...totals.values()].sort((a,b)=>b.total/b.k-a.total/a.k).map(t=>'<div class="row"><b>'+esc(t.name)+'</b><span>'+t.k+' × &nbsp; '+(t.total/t.k).toFixed(1)+' / 100</span></div>').join('')||'No results yet.')+'<hr>'+s.results.map(r=>'<p>'+(r.pot==null?'':topics[r.pot]+' · Pot '+Math.ceil(r.n/5)+' · Q'+r.round+' · ')+pad(r.n)+' · '+esc(r.name)+' &nbsp; '+r.marks.join(' + ')+' = <b>'+r.marks.reduce((a,b)=>a+b,0)+'</b></p>').join('')+'<button onclick="download()">Export scores</button>')}
+function download(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFFName,Category,Pot,Question,Card,Hifz or Accuracy,Tajweed or Pronunciation,Fluency,Presentation or Clarity,Total\r\n'+s.results.map(r=>['"'+r.name.replace(/^[\s=+@-]+/,'').replaceAll('"','""')+'"',r.pot==null?'':topics[r.pot],r.pot==null?'':Math.ceil(r.n/5),r.round||'',r.n,...r.marks,r.marks.reduce((a,b)=>a+b,0)].join(',')).join('\r\n')],{type:'text/csv'}));a.download='Ridwan-'+s.code+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
 function draw(v){
 let saved=s.version===v.version&&s.pick===v.pick&&$('#score')?[...document.querySelectorAll('#score input')].map(i=>i.value):[]
 s=v
@@ -91,14 +103,14 @@ if(s.multi&&s.bank)s={...s,bank:s.bank.slice(s.pot*25,s.pot*25+25)}
 let {active:p,pick:n,used,count,closed,role}=s,host=role==='host',mine=role==='player'&&p&&p.id===s.me,done=s.multi?s.total>=100:count===used.length,who=p?esc(p.name):'',can=(host||mine)&&p&&!n&&!closed
 net.innerHTML='<span class="pill">'+(closed?'Ended':host?'Private examiner':role==='display'?'Live display':'Connected')+'</span>'
 let message=closed?'Competition ended':done?'All passages completed':!p?'Waiting for the next reciter':n?(mine?'You chose '+pad(n)+' · Your recitation':who+' selected '+pad(n)):mine?'Your turn · Choose a number':who+' is choosing…'
-let cards=Array.from({length:count},(_,i)=>i+1).map(i=>'<button aria-label="Card '+i+(used.includes(i)?' used':n===i?' selected':'')+'" class="tile '+(n===i?'chosen':used.includes(i)?'used':'')+'" '+(can&&!used.includes(i)?'onclick="selectCard('+i+')"':'disabled')+'>'+pad(i)+'</button>').join('')
-main.innerHTML=(host?'<nav class="space"><div><b>Examiner dashboard</b> &nbsp; <small>Keep this tab private</small></div><div class="row wrap"><button onclick="results()">Scores</button><button onclick="invite()">Invite students</button><button class="primary" onclick="displayTab()">Open display ↗</button></div></nav>':'')+'<div class="'+(host?'layout':'')+'"><div><section class="stage"><div class="row space"><span class="tag">'+(s.multi?esc(s.title):'Qur’an competition')+'</span><span class="gold pin">ROOM '+s.code+'</span></div>'+(s.multi?potHeading():'<h1>'+esc(s.title)+'</h1>')+'<div class="status row" aria-live="polite"><b>'+message+'</b><small>'+used.length+' / '+count+' completed</small></div>'+cueView()+'<div class="grid">'+cards+'</div><div class="row"><small>✦ &nbsp; Available &nbsp; · &nbsp; <s>Used</s> &nbsp; · &nbsp; <span class="gold">Selected</span></small><span class="gold" lang="ar">أكاديمية رضوان</span></div></section></div>'+(host?'<aside class="box"><p class="tag">Examiner only</p>'+(closed||done?'<h2>Round complete</h2><button onclick="results()">View scores</button>':n?'<h2>'+who+' · '+pad(n)+'</h2><p class="prompt" dir="auto">'+esc(s.bank[n-1].split('|')[0])+'</p><form id="score"><div class="score">'+(s.multi&&s.pot===4?['Accuracy','Pronunciation','Fluency','Clarity']:['Hifz','Tajweed','Fluency','Presentation']).map((l,i)=>'<label>'+l+' / '+[50,25,15,10][i]+'<input required type="number" inputmode="numeric" min="0" max="'+[50,25,15,10][i]+'" value="'+(saved[i]||'')+'"></label>').join('')+'</div><p class="row"><b>Total</b><b id="sum"></b></p><button class="primary full">Save score & finish turn</button></form>':s.multi?'<h2>Reciters · '+s.players.length+'</h2><p class="muted">Choose a pot, then select a name. The pot locks after the first score.</p>'+roster():'<h2>Reciters · '+s.players.length+'</h2><p class="muted">'+(p?'Waiting for a choice. You can also select a card for the reciter.':s.players.length?'Choose a name to start their turn.':'Invite students. Their names will appear here as they join.')+'</p>'+s.players.map((x,i)=>'<button class="person row '+(p?.id===x.id?'primary':'')+'" onclick="turn('+i+')"><span>'+esc(x.name)+'</span><span>'+s.results.filter(r=>r.id===x.id).length+' ✓</span></button>').join(''))+(p?'<br><button class="full" onclick="resetTurn()">Reset turn</button>':'')+'<hr><div class="row wrap"><button class="mini" onclick="home()">My rooms</button>'+(!closed&&!n?'<button class="mini" onclick="endRoom()">End room</button>':'')+'</div></aside>':'')+'</div>'+ (role==='player'?'<br><button onclick="logout()">Sign out</button>':'')
+let cards=Array.from({length:count},(_,i)=>i+1).map(i=>potLabel(i)+'<button aria-label="Card '+i+(used.includes(i)?' used':n===i?' selected':'')+'" class="tile '+(n===i?'chosen':used.includes(i)?'used':'')+'" '+(can&&!used.includes(i)?'onclick="selectCard('+i+')"':'disabled')+'>'+pad(i)+'</button>').join('')
+main.innerHTML=(host?'<nav class="space"><div><b>Examiner dashboard</b> &nbsp; <small>Keep this tab private</small></div><div class="row wrap"><button onclick="results()">Scores</button><button onclick="invite()">Invite students</button><button class="primary" onclick="displayTab()">Open display ↗</button></div></nav>':'')+'<div class="'+(host?'layout':'')+'"><div><section class="stage"><div class="row space"><span class="tag">'+(s.multi?esc(s.title):'Qur’an competition')+'</span><span class="gold pin">ROOM '+s.code+'</span></div>'+(s.multi?potHeading():'<h1>'+esc(s.title)+'</h1>')+'<div class="status row" aria-live="polite"><b>'+message+'</b><small>'+(count-used.length-(n?1:0))+' / '+count+' available</small></div>'+(s.multi?takenList():'')+cueView()+'<div class="grid">'+cards+'</div><div class="row"><small>✦ &nbsp; Available &nbsp; · &nbsp; ✓ Chosen &nbsp; · &nbsp; <span class="gold">Selected</span></small><span class="gold" lang="ar">أكاديمية رضوان</span></div></section></div>'+(host?'<aside class="box"><p class="tag">Examiner only</p>'+(closed||done?'<h2>Round complete</h2><button onclick="results()">View scores</button>':n?'<h2>'+who+' · '+pad(n)+'</h2><p class="prompt" dir="auto">'+esc(s.bank[n-1].split('|')[0])+'</p><form id="score"><div class="score">'+(s.multi&&s.pot===4?['Accuracy','Pronunciation','Fluency','Clarity']:['Hifz','Tajweed','Fluency','Presentation']).map((l,i)=>'<label>'+l+' / '+[50,25,15,10][i]+'<input required type="number" inputmode="numeric" min="0" max="'+[50,25,15,10][i]+'" value="'+(saved[i]||'')+'"></label>').join('')+'</div><p class="row"><b>Total</b><b id="sum"></b></p><button class="primary full">Save score & finish turn</button></form>':s.multi?'<h2>Reciters · '+s.players.length+'</h2><p class="muted">Choose a category, then select a name. The category locks after the first score.</p>'+roster():'<h2>Reciters · '+s.players.length+'</h2><p class="muted">'+(p?'Waiting for a choice. You can also select a card for the reciter.':s.players.length?'Choose a name to start their turn.':'Invite students. Their names will appear here as they join.')+'</p>'+s.players.map((x,i)=>'<button class="person row '+(p?.id===x.id?'primary':'')+'" onclick="turn('+i+')"><span>'+esc(x.name)+'</span><span>'+s.results.filter(r=>r.id===x.id).length+' ✓</span></button>').join(''))+(p?'<br><button class="full" onclick="resetTurn()">Reset turn</button>':'')+'<hr><div class="row wrap"><button class="mini" onclick="home()">My rooms</button>'+(!closed&&!n?'<button class="mini" onclick="endRoom()">End room</button>':'')+'</div></aside>':'')+'</div>'+ (role==='player'?'<br><button onclick="logout()">Sign out</button>':'')
 if(mine&&n&&$('.cue'))$('.cue').scrollIntoView({block:'center'})
 if($('#score')){let f=$('#score'),get=()=>[...f.querySelectorAll('input')].map(i=>Number(i.value));f.oninput=()=>$('#sum').textContent=get().reduce((a,b)=>a+b,0)+' / 100';f.oninput();f.onsubmit=e=>{e.preventDefault();act('score',{marks:get()})}}
 }
 function turn(i){
  const p=s.players[i],pot=Number($('#pot'+i)?.value??s.results.find(r=>r.id===p.id)?.pot??-1)
- if(s.multi&&pot<0)return warn('Assign a pot below the name first.')
+ if(s.multi&&pot<0)return warn('Assign a category below the name first.')
  act('turn',{n:p.id,pot})
 }
 function resetTurn(){if(confirm('Release the card and cancel this turn?'))act('reset')}
@@ -239,18 +251,18 @@ function showDemo(role){
  net.innerHTML='<span class="pill">Practice only</span>'
  main.querySelector('nav')?.remove()
  main.querySelectorAll('[onclick="logout()"],[onclick="home()"],[onclick="endRoom()"]').forEach(b=>b.remove())
- const tip=role==='display'?'This is the board you share in Google Meet.':role==='player'?d.pick?'Read the prompt below. Switch to Examiner to score the turn.':d.active?'Choose a card as '+d.active.name+'. Try another pot to switch sample students.':'Select a pot for the next reciter.':d.pick?'Check the response and enter your marks.':d.total===100?'Round complete. Review scores or restart.':'Select a reciter to try their turn.'
+ const tip=role==='display'?'This is the board you share in Google Meet.':role==='player'?d.pick?'Read the prompt below. Switch to Examiner to score the turn.':d.active?'Choose a card as '+d.active.name+'. Try another category to switch sample students.':'Select a category for the next reciter.':d.pick?'Check the response and enter your marks.':d.total===100?'Round complete. Review scores or restart.':'Select a reciter to try their turn.'
  main.insertAdjacentHTML('afterbegin','<nav class="space"><div class="row wrap">'+[['player','Student'],['host','Examiner'],['display','Shared display']].map(([id,label])=>'<button data-view="'+id+'" class="'+(role===id?'primary':'')+'">'+label+'</button>').join('')+'</div><div class="row wrap">'+(role==='host'?'<button onclick="results()">Scores</button>':'')+'<button onclick="newDemo()">Restart</button><a href="'+esc(base)+'" onclick="event.preventDefault();home()">Exit demo</a></div></nav><p class="space"><b>Demo</b> &nbsp; '+esc(tip)+'</p>')
  if(!d.pick&&role!=='display'){
  let shortcuts=document.createElement('nav')
  shortcuts.className='space potnav'
- shortcuts.innerHTML=topics.map((t,i)=>'<button class="mini '+(i===d.pot?'primary':'')+'" data-pot="'+i+'">Pot '+(i+1)+(role==='host'?' · '+t:'')+'</button>').join('')
+ shortcuts.innerHTML=topics.map((t,i)=>'<button class="mini '+(i===d.pot?'primary':'')+'" data-pot="'+i+'">'+t+'</button>').join('')
  main.querySelector('.layout')?.before(shortcuts)
  if(!shortcuts.isConnected)main.querySelector('p.space').after(shortcuts)
  shortcuts.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
  const i=Number(btn.dataset.pot)
  const p=d.players.find(x=>(d.results.find(r=>r.id===x.id)?.pot??choices[x.id]??x.pot)===i&&d.results.filter(r=>r.id===x.id).length<5)
- if(!p)return warn('All sample reciters in this pot have finished.')
+ if(!p)return warn('All sample reciters in this category have finished.')
  act('turn',{n:p.id,pot:i})
  })
 }
