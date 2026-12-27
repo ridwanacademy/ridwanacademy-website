@@ -18,7 +18,7 @@ select{display:block;width:100%;padding:9px 8px;border:1px solid #cbdad2;border-
 .syllable{display:inline-flex;justify-content:center;align-items:center;min-width:1.48em;padding:.07em .28em .01em;border:1px solid currentColor;border-radius:16px;white-space:nowrap;box-shadow:0 3px 0 #133a3010}
 .tone0{color:#07599a;background:#ecf6ff}.tone1{color:#a2234c;background:#fff0f5}.tone2{color:#007051;background:#e6faf0}.tone3{color:#6933ad;background:#f4edff}.tone4{color:#984008;background:#fff2de}.tone5{color:#15538b;background:#edf4ff}
 @media(max-width:600px){.test127 .pots .cue p.readingLine{font-size:calc(42px + var(--arabic-adjust,0px));gap:8px}.test127 .syllable{padding:.05em .19em;min-width:1.38em}.test127 #level{font-size:16px}}
-</style>
+.test127 .tile.resting{opacity:.32;box-shadow:none;border-color:#99b6aa}.test127 .mushafUnit{font-family:'Amiri Quran','Traditional Arabic',serif;font-weight:400;padding-bottom:.35em}.test127 .cue .syllable{max-width:100%}@media(max-width:520px){.test127 .pots .cue p.readingLine{font-size:calc(36px + var(--arabic-adjust,0px))}} </style>
 <header><div class="brand"><svg width="38" height="38" viewBox="0 0 40 40"><path fill="#095344" d="M20 0l6 6h8v8l6 6-6 6v8h-8l-6 6-6-6H6v-8l-6-6 6-6V6h8Z"/><path fill="none" stroke="#f3d492" stroke-width="1.6" d="M10 14q6 0 10 4 4-4 10-4v11q-6 0-10 3-4-3-10-3ZM20 18v10"/></svg><span>Ridwan <i>Live</i></span></div><div id="net" class="tag">Ridwan Academy</div><div id="languages" role="group" aria-label="Language / Langue"><button data-lang="en" lang="en" onclick="setLanguage('en')">English</button><button data-lang="fr" lang="fr" onclick="setLanguage('fr')">Français</button></div></header>
 <main></main><dialog></dialog><div role="alert" id="toast"></div>
 <script src="../config.js"></script><script>const $=s=>document.querySelector(s),main=$('main'),modal=$('dialog'),net=$('#net'),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),pad=n=>String(n).padStart(2,'0')
@@ -48,6 +48,7 @@ function translate(v){
  .replace(/^(Accuracy|Pronunciation|Fluency|Clarity|Hifz|Tajweed|Presentation) \/ /,(_,w)=>wordMap[w]+' / ')
  return t===out?v:v.replace(t,()=>out)
 }
+Object.assign(french,{"Choose one number from each pot":"Choisis un numéro dans chaque pot","Name the letters, then read the vowelled sounds.":"Nomme les lettres, puis lis les sons avec les voyelles.","Read the endings, including tanwīn and shaddah.":"Lis les terminaisons en respectant le tanwīn et la chadda.","Read the words and identify the silent alif.":"Lis les mots et montre l’alif qui ne se prononce pas.","Read each word with its ending.":"Lis chaque mot avec sa terminaison.","Read the words, point out the small alif, then read the numbers.":"Lis les mots, montre le petit alif, puis lis les nombres."})
 Object.assign(french,{"Category":"Catégorie","Use the joined student list below.":"Utilisez la liste des élèves connectés ci-dessous.","This number is locked until you score it or release it.":"Ce numéro reste bloqué jusqu’à la notation ou la libération du numéro.","Use a practice name or choose a sample student.":"Saisissez un nom fictif ou choisissez un élève de démonstration.","Students appear here after signing in through your invitation.":"Les élèves apparaissent ici après avoir utilisé votre invitation et s’être connectés.","Student name":"Nom de l’élève","Juz or reading level":"Juz ou niveau de lecture","Choose a joined student":"Choisir un élève connecté","Release number":"Libérer le numéro","Start turn":"Commencer le tour","Enter a student name.":"Saisissez le nom de l’élève.","Open shared display ↗":"Ouvrir l’écran partagé ↗","Score or release number":"Noter ou libérer le numéro","Enter a name, choose a Juz and press Start turn.":"Saisissez un nom, choisissez un Juz et appuyez sur Commencer le tour.","Your number is locked. Switch to Examiner to score or release it.":"Le numéro est bloqué. Passez à la vue Examinateur pour noter ou libérer le numéro."})
 const originals=new WeakMap()
 function localize(root){
@@ -101,13 +102,13 @@ function opening(q){const start=q.split('|')[1]?.trim(),idx=previousOpenings.ind
  if(idx>=0&&presets[idx].split('|')[0].trim()===q.split('|')[0].trim())return fullAyat[idx]
  return q.split('|')[1]?.trim()||starts[entries.indexOf(q.trim())]||''}
 function colorReading(text){
- return text.trim().split(/\s+/u).map((word,i)=>'<bdi dir="rtl" class="syllable tone'+(i%6)+'">'+esc(word)+'</bdi>').join(' ')
+ return text.trim().split(/\s+/u).map((word,i)=>'<bdi dir="rtl" class="syllable '+(s.pick>20?'mushafUnit ':'')+'tone'+(i%6)+'">'+esc(word)+'</bdi>').join(' ')
 }
 function cueView(){
  if(!s.pick||s.role==='display'||s.role==='player'&&s.active?.id!==s.me)return ''
  const reading=s.multi&&s.pot===(specialTest?0:4)
  const text=s.bank?opening(s.bank[s.pick-1]):s.cueVersion===s.version?s.cue:null
- return '<section class="cue" aria-live="polite"><b lang="ar" dir="rtl">'+(reading?'اقرأ ما يلي':'اقرأ من قوله تعالى وأكمل')+'</b>'+(text?'<div class="textSize" role="group" aria-label="Arabic text size"><button aria-label="Smaller Arabic text" onclick="changeArabicSize(-1)">−</button><button aria-label="Larger Arabic text" onclick="changeArabicSize(1)">+</button></div><p class="'+(reading?'readingLine':'ayahLine')+'" dir="rtl" lang="ar">'+(reading&&specialTest?colorReading(text):esc(text))+(reading?'</p><span>Read the full line aloud.</span>':'</p><span>Read this ayah aloud, then continue from memory.</span>'):'<div>'+(text===null?'Waiting for the examiner…':'Listen to the examiner for your opening words.')+'</div>')+'</section>'
+ return '<section class="cue" aria-live="polite"><b lang="ar" dir="rtl">'+(reading?'اقرأ ما يلي':'اقرأ من قوله تعالى وأكمل')+'</b>'+(text?'<div class="textSize" role="group" aria-label="Arabic text size"><button aria-label="Smaller Arabic text" onclick="changeArabicSize(-1)">−</button><button aria-label="Larger Arabic text" onclick="changeArabicSize(1)">+</button></div><p class="'+(reading?'readingLine':'ayahLine')+'" dir="rtl" lang="ar">'+(reading&&specialTest?colorReading(text):esc(text))+(reading?'</p><span>'+readHint()+'</span>':'</p><span>Read this ayah aloud, then continue from memory.</span>'):'<div>'+(text===null?'Waiting for the examiner…':'Listen to the examiner for your opening words.')+'</div>')+'</section>'
 }
 const specialTest=new URLSearchParams(location.search).get('test')==='127'&&(location.hash==='#demo'||location.hash.startsWith('#screen='))
 if(specialTest){
@@ -123,11 +124,32 @@ function shufflePots(source){
  for(let i=bank.length-1;i>0;i--){let j=i-i%25+Math.floor(Math.random()*(i%25+1));[bank[i],bank[j]]=[bank[j],bank[i]]}
  return bank
 }
+// Original practice material aligned to the 13 chapters listed at https://sharh.qm.edu.sa/Courses/alqiraaah/
+const readingPots=[
+ ['١–٢ · الحروف الهجائية والحركات والسكون',[
+ 'أ ب ت ث ل م بَ تُ ثِ أَبْ','ج ح خ د ن ه جِ حَ خُ قَدْ','ذ ر ز س و ي ذُ رِ زَ مِنْ','ش ص ض ط ظ ء شَ صُ ضِ هَلْ','ع غ ف ق ك عِ غَ فُ عَنْ']],
+ ['٣–٥ · التنوين والشدة مع الحركات والتنوين',[
+ 'بَابٌ مَدَّ حَقٍّ','قَلَمًا رَبِّ بَرٌّ','كِتَابٍ يَمُرُّ سِرًّا','نُورٌ شَدَّ حَجٍّ','بَيْتًا تُحِبُّ حَرٌّ']],
+ ['٦–٨ · همزتا القطع والوصل والمد الطبيعي والألف بعد واو الجماعة',[
+ 'أَكَلَ ٱكْتُبْ قَالَ كَتَبُوا','إِبْرَةٌ ٱجْلِسْ فِيلٌ جَلَسُوا','أُمٌّ ٱدْخُلْ نُورٌ دَخَلُوا','أَخَذَ ٱفْتَحْ بَابٌ فَتَحُوا','إِمَامٌ ٱسْمَعْ كَبِيرٌ سَمِعُوا']],
+ ['٩–١١ · التاء المربوطة واللام القمرية والشمسية وقراءة الكلمات',[
+ 'مَدْرَسَةٌ الْقَمَرُ الشَّمْسُ صِدْقٌ','شَجَرَةٌ الْبَيْتُ النَّجْمُ أَدَبٌ','وَرْدَةٌ الْكِتَابُ الطَّرِيقُ أَمَانَةٌ','حَدِيقَةٌ الْعِلْمُ السَّمَاءُ رَحْمَةٌ','سَفِينَةٌ الْبَحْرُ الرَّجُلُ إِحْسَانٌ']],
+ ['١٢–١٣ · مصطلحات رسم المصحف والأرقام',[
+ 'هَٰذَا ٱلۡقَدۡرِ ١ ٦ ١٢','ذَٰلِكَ ٱلۡفَلَقِ ٢ ٧ ١٥','ٱلرَّحۡمَٰنِ ٱلۡبَلَدِ ٣ ٨ ١٩','ٱلۡعَٰلَمِينَ ٱلۡفَجۡرِ ٤ ٩ ٢٠','ٱلسَّمَٰوَٰتِ ٱلۡقَمَرُ ٥ ١٠ ٢٥']]
+]
+function readingDeck(){
+ return readingPots.flatMap(([label,items])=>shufflePots(items.map(text=>'الأبواب '+label+' | '+text)))
+}
+function donePot(b,i){return !!(specialTest&&b.pot===0&&b.active?.donePots?.includes(Math.ceil(i/5)))}
+function readHint(){
+ if(!specialTest||s.pot!==0)return 'Read the full line aloud.'
+ return ['Name the letters, then read the vowelled sounds.','Read the endings, including tanwīn and shaddah.','Read the words and identify the silent alif.','Read each word with its ending.','Read the words, point out the small alif, then read the numbers.'][Math.floor((s.pick-1)/5)]
+}
 function testDeck(){
  const middle=["سورة البينة · الآيات 1–4 | لَمۡ يَكُنِ ٱلَّذِينَ كَفَرُواْ مِنۡ أَهۡلِ ٱلۡكِتَٰبِ وَٱلۡمُشۡرِكِينَ مُنفَكِّينَ حَتَّىٰ تَأۡتِيَهُمُ ٱلۡبَيِّنَةُ","سورة الزلزلة · الآيات 1–5 | إِذَا زُلۡزِلَتِ ٱلۡأَرۡضُ زِلۡزَالَهَا","سورة العاديات · الآيات 1–5 | وَٱلۡعَٰدِيَٰتِ ضَبۡحٗا","سورة القارعة · الآيات 1–5 | ٱلۡقَارِعَةُ","سورة التكاثر · الآيات 1–5 | أَلۡهَىٰكُمُ ٱلتَّكَاثُرُ","سورة العصر · الآيات 1–3 | وَٱلۡعَصۡرِ","سورة الهمزة · الآيات 1–5 | وَيۡلٞ لِّكُلِّ هُمَزَةٖ لُّمَزَةٍ"]
  const take=(list,n)=>list.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).slice(0,n).map(x=>x[1])
  const broad=[presets[50],...take(presets.slice(51,75),5),...take(presets.slice(25,50),6),...take(presets.slice(0,25),6),...take(middle,3),...take(presets.slice(75,93),3),presets[93]]
- return shufflePots([...presets.slice(100),...presets.slice(75,100),...broad])
+ return [...readingDeck(),...shufflePots([...presets.slice(75,100),...broad])]
 }
 function usedIn(rows,pot,setNo=0){return rows.filter(r=>r.pot===pot&&(!specialTest||r.setNo===setNo)).map(r=>r.n)}
 function potTurn(rows,player,pot){
@@ -138,13 +160,14 @@ function potTurn(rows,player,pot){
  if(specialTest){
  const members=new Set(rows.filter(r=>r.pot===pot).map(r=>r.id))
  const setNo=own[0]?.setNo??Math.floor(members.size/5)
- return {active:{id:player.id,name:player.name,pot,setNo,round:own.length+1},pot,setNo,used:usedIn(rows,pot,setNo)}
+ return {active:{id:player.id,name:player.name,pot,setNo,donePots:own.map(r=>Math.ceil(r.n/5)),round:own.length+1},pot,setNo,used:usedIn(rows,pot,setNo)}
  }
  if(!own.length&&new Set(rows.filter(r=>r.pot===pot).map(r=>r.id)).size>=5)throw Error('This category has five reciters already. Choose another category.')
  return {active:{id:player.id,name:player.name,pot,round:own.length+1},pot,used:usedIn(rows,pot)}
 }
 function afterMark(b){
  const next=b.active.round<5?{...b.active,round:b.active.round+1}:null
+ if(next&&specialTest&&b.pot===0)next.donePots=[...(b.active.donePots||[]),Math.ceil(b.pick/5)]
  return {pick:0,active:next,total:b.total+1,used:[...b.used,b.pick]}
 }
 function roster(){
@@ -165,6 +188,7 @@ function takenList(){
 }
 function potLabel(i){
  if(!s.multi||(i-1)%5)return ''
+ if(donePot(s,i))return '<div class="potlabel">Pot '+Math.ceil(i/5)+'<small>✓</small></div>'
  let left=5-s.used.filter(x=>x>=i&&x<i+5).length-Number(s.pick>=i&&s.pick<i+5)
  return '<div class="potlabel">Pot '+Math.ceil(i/5)+'<small>'+(left?left+' left':'Full')+'</small></div>'
 }
@@ -200,9 +224,9 @@ main.classList.toggle('pots',!!s.multi)
 if(s.multi&&s.bank){const offset=(s.pot+(specialTest?(s.setNo||0)*3:0))*25;s={...s,bank:s.bank.slice(offset,offset+25)}}
 let {active:p,pick:n,used,count,closed,role}=s,host=role==='host',mine=role==='player'&&p&&p.id===s.me,done=s.multi?s.total>=100:count===used.length,who=p?esc(p.name):'',can=(host||mine)&&p&&!n&&!closed
 net.innerHTML='<span class="pill">'+(closed?'Ended':host?'Private examiner':role==='display'?'Live display':'Connected')+'</span>'
-let message=closed?'Competition ended':done?'All passages completed':!p?'Waiting for the next reciter':n?(mine?'You chose '+pad(n)+' · Your recitation':who+' selected '+pad(n)):mine?'Your turn · Choose a number':who+' is choosing…'
-let cards=Array.from({length:count},(_,i)=>i+1).map(i=>potLabel(i)+'<button aria-label="Card '+i+(used.includes(i)?' used':n===i?' selected':'')+'" class="tile '+(n===i?'chosen':used.includes(i)?'used':'')+'" '+(can&&!used.includes(i)?'onclick="selectCard('+i+')"':'disabled')+'>'+pad(i)+'</button>').join('')
-main.innerHTML=(host?'<nav class="space"><div><b>Examiner dashboard</b> &nbsp; <small>Keep this tab private</small></div><div class="row wrap"><button onclick="results()">Scores</button><button onclick="invite()">Invite students</button><button class="primary" onclick="displayTab()">Open display ↗</button></div></nav>':'')+'<div class="'+(host?'layout':'')+'"><div><section class="stage"><div class="row space"><span class="tag">'+(s.multi?esc(s.title):'Qur’an competition')+'</span><span class="gold pin">ROOM '+s.code+'</span></div>'+(s.multi?potHeading():'<h1>'+esc(s.title)+'</h1>')+'<div class="status row" aria-live="polite"><b>'+message+'</b><small>'+(count-used.length-(n?1:0))+' / '+count+' available</small></div>'+(s.multi?takenList():'')+cueView()+'<div class="grid">'+cards+'</div><div class="row"><small>✦ &nbsp; Available &nbsp; · &nbsp; ✓ Chosen &nbsp; · &nbsp; <span class="gold">Selected</span></small><span class="gold" lang="ar">أكاديمية رضوان</span></div></section></div>'+(host?'<aside class="box"><p class="tag">Examiner only</p>'+(closed||done?'<h2>Round complete</h2><button onclick="results()">View scores</button>':n?'<h2>'+who+' · '+pad(n)+'</h2><p class="prompt" dir="auto">'+esc(s.bank[n-1].split('|')[0])+'</p><form id="score"><div class="score">'+(s.multi&&s.pot===(specialTest?0:4)?['Accuracy','Pronunciation','Fluency','Clarity']:['Hifz','Tajweed','Fluency','Presentation']).map((l,i)=>'<label>'+l+' / '+[50,25,15,10][i]+'<input required type="number" inputmode="numeric" min="0" max="'+[50,25,15,10][i]+'" value="'+(saved[i]||'')+'"></label>').join('')+'</div><p class="row"><b>Total</b><b id="sum"></b></p><button class="primary full">Save score & finish turn</button></form>':s.multi?'<h2>Reciters · '+s.players.length+'</h2><p class="muted">Choose a category, then select a name. The category locks after the first score.</p>'+roster():'<h2>Reciters · '+s.players.length+'</h2><p class="muted">'+(p?'Waiting for a choice. You can also select a card for the reciter.':s.players.length?'Choose a name to start their turn.':'Invite students. Their names will appear here as they join.')+'</p>'+s.players.map((x,i)=>'<button class="person row '+(p?.id===x.id?'primary':'')+'" onclick="turn('+i+')"><span>'+esc(x.name)+'</span><span>'+s.results.filter(r=>r.id===x.id).length+' ✓</span></button>').join(''))+(p?'<br><button class="full" onclick="resetTurn()">Reset turn</button>':'')+'<hr><div class="row wrap"><button class="mini" onclick="home()">My rooms</button>'+(!closed&&!n?'<button class="mini" onclick="endRoom()">End room</button>':'')+'</div></aside>':'')+'</div>'+ (role==='player'?'<br><button onclick="logout()">Sign out</button>':'')
+let message=closed?'Competition ended':done?'All passages completed':!p?'Waiting for the next reciter':n?(mine?'You chose '+pad(n)+' · Your recitation':who+' selected '+pad(n)):mine?(specialTest&&s.pot===0?'Choose one number from each pot':'Your turn · Choose a number'):who+' is choosing…'
+let cards=Array.from({length:count},(_,i)=>i+1).map(i=>potLabel(i)+'<button aria-label="Card '+i+(used.includes(i)?' used':n===i?' selected':'')+'" class="tile '+(n===i?'chosen':used.includes(i)?'used':donePot(s,i)?'resting':'')+'" '+(can&&!used.includes(i)&&!donePot(s,i)?'onclick="selectCard('+i+')"':'disabled')+'>'+pad(i)+'</button>').join('')
+main.innerHTML=(host?'<nav class="space"><div><b>Examiner dashboard</b> &nbsp; <small>Keep this tab private</small></div><div class="row wrap"><button onclick="results()">Scores</button><button onclick="invite()">Invite students</button><button class="primary" onclick="displayTab()">Open display ↗</button></div></nav>':'')+'<div class="'+(host?'layout':'')+'"><div><section class="stage"><div class="row space"><span class="tag">'+(s.multi?esc(s.title):'Qur’an competition')+'</span><span class="gold pin">ROOM '+s.code+'</span></div>'+(s.multi?potHeading():'<h1>'+esc(s.title)+'</h1>')+'<div class="status row" aria-live="polite"><b>'+message+'</b><small>'+(specialTest&&s.pot===0?Array.from({length:count},(_,j)=>j+1).filter(i=>!donePot(s,i)&&!used.includes(i)&&n!==i).length:count-used.length-(n?1:0))+' / '+count+' available</small></div>'+(s.multi?takenList():'')+cueView()+'<div class="grid">'+cards+'</div><div class="row"><small>✦ &nbsp; Available &nbsp; · &nbsp; ✓ Chosen &nbsp; · &nbsp; <span class="gold">Selected</span></small><span class="gold" lang="ar">أكاديمية رضوان</span></div></section></div>'+(host?'<aside class="box"><p class="tag">Examiner only</p>'+(closed||done?'<h2>Round complete</h2><button onclick="results()">View scores</button>':n?'<h2>'+who+' · '+pad(n)+'</h2><p class="prompt" dir="auto">'+esc(s.bank[n-1].split('|')[0])+'</p><form id="score"><div class="score">'+(s.multi&&s.pot===(specialTest?0:4)?['Accuracy','Pronunciation','Fluency','Clarity']:['Hifz','Tajweed','Fluency','Presentation']).map((l,i)=>'<label>'+l+' / '+[50,25,15,10][i]+'<input required type="number" inputmode="numeric" min="0" max="'+[50,25,15,10][i]+'" value="'+(saved[i]||'')+'"></label>').join('')+'</div><p class="row"><b>Total</b><b id="sum"></b></p><button class="primary full">Save score & finish turn</button></form>':s.multi?'<h2>Reciters · '+s.players.length+'</h2><p class="muted">Choose a category, then select a name. The category locks after the first score.</p>'+roster():'<h2>Reciters · '+s.players.length+'</h2><p class="muted">'+(p?'Waiting for a choice. You can also select a card for the reciter.':s.players.length?'Choose a name to start their turn.':'Invite students. Their names will appear here as they join.')+'</p>'+s.players.map((x,i)=>'<button class="person row '+(p?.id===x.id?'primary':'')+'" onclick="turn('+i+')"><span>'+esc(x.name)+'</span><span>'+s.results.filter(r=>r.id===x.id).length+' ✓</span></button>').join(''))+(p?'<br><button class="full" onclick="resetTurn()">Reset turn</button>':'')+'<hr><div class="row wrap"><button class="mini" onclick="home()">My rooms</button>'+(!closed&&!n?'<button class="mini" onclick="endRoom()">End room</button>':'')+'</div></aside>':'')+'</div>'+ (role==='player'?'<br><button onclick="logout()">Sign out</button>':'')
 if(host&&s.multi&&!closed&&!done){const aside=main.querySelector('aside')
  if(!n)aside.innerHTML='<p class="tag">Examiner only</p>'+turnPanel()+(p?'<hr><button class="full" onclick="resetTurn()">Reset turn</button>':'')+(!preview?'<hr><div class="row wrap"><button class="mini" onclick="home()">My rooms</button><button class="mini" onclick="endRoom()">End room</button></div>':'')
  else{aside.querySelector('.tag').insertAdjacentHTML('afterend',turnPanel());const reset=aside.querySelector('button[onclick="resetTurn()"].full');if(reset)reset.remove()}
@@ -385,7 +409,7 @@ const demoChannel=demoKey&&typeof BroadcastChannel!=='undefined'?new BroadcastCh
 function publishDemo(){
  if(!preview||!demoChannel||!rehearsal)return
  const {title,code,version,pot,count,total,used,active,pick,multi,closed}=rehearsal
- demoChannel.postMessage({title,code,version,pot,setNo:rehearsal.setNo,count,total,used,active:active&&{name:active.name,round:active.round},pick,multi,closed,role:'display'})
+ demoChannel.postMessage({title,code,version,pot,setNo:rehearsal.setNo,count,total,used,active:active&&{name:active.name,round:active.round,donePots:active.donePots},pick,multi,closed,role:'display'})
 }
 function displayPractice(){
  if(!demoChannel)return warn('Open the demo in a current browser.')
@@ -449,7 +473,7 @@ main.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{
 function practice(action,n,marks,pot){
  const d=rehearsal
  if(action==='turn'&&!d.pick){draftName='';Object.assign(d,potTurn(d.results,d.players.find(p=>p.id===n),pot));d.version++;showDemo('player');return}
- if(action==='pick'&&d.active&&!d.pick&&!d.used.includes(n)){d.pick=n}
+ if(action==='pick'&&d.active&&!d.pick&&!d.used.includes(n)&&!donePot(d,n)){d.pick=n}
  else if(action==='score'&&d.pick){d.results.push({...d.active,n:d.pick,marks});Object.assign(d,afterMark(d))}
  else if(action==='reset'){d.active=null;d.pick=0;draftName='';draftJuz=d.pot}
  else return
