@@ -426,6 +426,8 @@ body.nl{--bg:light-dark(#fff,#0b1f16);--bg2:light-dark(#f4f8f5,#10291d);--line:l
 .arPortal thead th{background:#f4ecd6;color:#57410e;font-weight:700}
 .arPortal tbody tr:nth-child(even){background:#f7faf8}.arPortal table small,.arNote{display:block;font-size:13px;color:#465f57;line-height:1.65;margin-top:4px;font-weight:400;overflow-wrap:anywhere}
 .arPortal td strong{white-space:nowrap}.arBadge{border-radius:8px;padding:5px 9px;display:inline-block;font-size:13px;font-weight:600;background:#def3e7;color:#005133}
+.arBadge.draft,.gbH i.d{background:#eef0f2;color:#424a54}.gbH i:is(.d,.w,.p){padding:3px 8px;border-radius:8px;font-weight:700}.gbH i:is(.d,.w,.p):before{display:none}.gbH i.p{background:#def3e7;color:#005133}.gbH i.w{background:#fff2cb;color:#694900}
+.gbT td input[placeholder="Pe"]::placeholder{color:light-dark(#935100,#ffcc77);opacity:1}.gbT td input[placeholder="Ab"]::placeholder{color:light-dark(#a12c1b,#ffad9d);opacity:1}
 .arBadge.absent{background:#fff0ed;color:#9d3018}.arBadge.pending{background:#fff2cb;color:#694900}.arBadge.rescheduled{color:#194886;background:#e7efff}
 .arGrade{font-weight:700;color:#084c38}.arStats{background:#f3f9f6}.arStats strong{display:block;font-size:20px;margin-top:3px}
 .arPortal>button{justify-self:start}
@@ -555,7 +557,7 @@ Object.assign(I.en,{"mkg_Bp": "Very good", "mkg_Cp": "Good", "mkg_Dp": "Satisfac
 let SCON=null;const scx=x=>SCON&&typeof x==="string"?SCON(x):x;
 const t=k=>scx(I[lang][k]??I.en[k]??k);
 // ---- new-version check: an old saved copy offers a one-tap update ----
-const BUILD="20261228.3";
+const BUILD="20261228.4";
 const platformHome="https://ridwanacademy-website.pages.dev/app/";
 const fixedRelease=/^[a-f0-9]{8}\.ridwanacademy-website\.pages\.dev$/i.test(location.hostname);
 const upText=(en,fr,ar)=>lang==="ar"?ar:lang==="fr"?fr:en;
@@ -3709,7 +3711,19 @@ const gbDoc=x=>({...gbBase(x),outOf:x.outOf,cols:x.a?.cols||[],countLabel:x.a?.c
 function gbD(){const D=MK.D,L=GB.all.filter(x=>!x.ro),ids=new Set(L.map(x=>x.id)),sc=D.scores.filter(x=>!ids.has(x.assessId));for(const x of L)for(const s of GB.kids){const v=gbVal(x,s.id);if(v!=null)sc.push({...gbBase(x),sid:s.id,score:v,outOf:x.outOf})}return {...D,scores:sc}}
 const gbShare=x=>{if(mkCat(x)==="semester"){const S=MKS,w=(S.semMonths+S.semExam)||1;return Math.round(100*S.semExam/w)}const k=x.inM&&hwCat(x,GB.sch.kind);return k?+GB.sch.w[k]||0:0};
 const gbN=v=>v==null?"":String(Math.round(v*100)/100);
-const gbSt=x=>{if(x.ro==="wk"&&!x.pub)return ["w",wx("Draft","Brouillon","مسودة")];const n=x.ro?0:gbCnt(x),m=GB.kids.filter(s=>gbMark(x,s.id)).length;return m?["w",m+" "+wx("to mark","à corriger","للتصحيح")]:n?["n",n+" "+wx("to publish","à publier","للنشر")]:x.pub?["p",wx("Published","Publié","منشور")]:["",wx("Empty","Vide","فارغ")]};
+function arCode(k){return ({published:"P",pub:"P",pending:"Pe",absent:"Ab",draft:"D"})[k]||sbLabel(k)}
+function gbCellState(x,s){
+ const k=x.states?.[s]||x.sc[s]?.resultState;
+ return k&&arState(k)&&k!=="published"?k:gbMark(x,s)?"pending":""
+}
+const gbSt=x=>{
+ const draft=sbLabel("draft");
+ if(x.ro==="wk"&&!x.pub)return ["d","D",draft];
+ const n=x.ro?0:gbCnt(x),m=GB.kids.filter(s=>gbMark(x,s.id)).length;
+ if(m)return ["w","Pe · "+m,arState("pending")+" · "+m+" "+wx("to mark","à corriger","للتصحيح")];
+ if(n)return ["d","D · "+n,draft+" · "+n+" "+wx("to publish","à publier","للنشر")];
+ return x.pub?["p","P",sbLabel("pub")]:["",wx("Empty","Vide","فارغ"),""]
+};
 // what the table shows: groups of columns. A column is a piece of work (x) or a figure worked out by the platform (v)
 function gbModel(){const {P,cols,kids,sch}=GB,D=gbD(),S=MKS,ids=kids.map(s=>s.id),pct=v=>wkP(v),ix=x=>cols.indexOf(x),mk=x=>({x,i:ix(x)}),avgC=(v,l)=>({t:l||wx("Average","Moyenne","المتوسط"),v,f:pct,m:1}),G=[];
  const les=(from,to)=>Object.fromEntries(ids.map(id=>[id,D.lessons.filter(d=>d.sid===id&&d.date>=from&&d.date<=to)])),att=L=>s=>{const n=L[s].filter(d=>attCounted(d.att));return n.length?100*n.filter(d=>attended(d.att)).length/n.length:null},attF=L=>(v,s)=>{if(!s)return pct(v);const n=L[s].filter(d=>attCounted(d.att));return n.length?`<bdi dir="ltr">${n.filter(d=>attended(d.att)).length} / ${n.length}</bdi>`:"—"},par=L=>s=>{const n=L[s].flatMap(d=>[d.cd,d.pp]).filter(Boolean);return n.length?100*n.filter(x=>x==="g").length/n.length:null};
@@ -3730,10 +3744,10 @@ function gbModel(){const {P,cols,kids,sch}=GB,D=gbD(),S=MKS,ids=kids.map(s=>s.id
 const gbAvg=(f)=>rcAvg(GB.kids.map(s=>f(s.id)).filter(v=>v!=null)),gbCv=x=>s=>x.ro?gbPubV(x,s):gbVal(x,s),gbA1=v=>v==null?"—":gbN(Math.round(v*10)/10);
 function gbTable(M){const {kids,ed}=GB,all=M.G.flatMap((g,gi)=>g.cols.map((c,ci)=>({c,g,gi,ci,first:!ci})));
  const hd=({c,g,first})=>{const f=first?" gq":"";if(c.add)return `<th scope="col" class="ad${f}">${ed?`<button type="button" class="gbH" data-gb="add|${c.add}">${nlI("qPl")}<span>${wx("Add marks","Ajouter des notes","أضف درجات")}</span></button>`:""}</th>`;if(!c.x)return `<th scope="col" class="c${c.m?" m":""}${f}">${c.go?`<button type="button" class="gbH" data-gb="go|${c.go}"><b>${esc(c.t)}</b></button>`:`<b>${esc(c.t)}</b>`}</th>`;
-  const x=c.x,[k,l]=gbSt(x);return `<th scope="col" class="${f}"><button type="button" class="gbH" data-gb="col|${c.i}"><b dir="auto">${esc(x.title)}</b><span>${x.subj?.k?esc(tpNm(x.subj.k,x.subj))+" · ":""}<bdi dir="ltr">/ ${x.outOf}</bdi></span><i class="${k}">${l}</i></button></th>`};
+  const x=c.x,[k,l,hint]=gbSt(x);return `<th scope="col" class="${f}"><button type="button" class="gbH" data-gb="col|${c.i}"><b dir="auto">${esc(x.title)}</b><span>${x.subj?.k?esc(tpNm(x.subj.k,x.subj))+" · ":""}<bdi dir="ltr">/ ${x.outOf}</bdi></span><i dir="ltr" class="${k}" title="${esc(hint)}" aria-label="${esc(hint||l)}">${esc(l)}</i></button></th>`};
  return `<div class="gbS" tabindex="0" role="region" aria-label="${esc(t("mk_title"))}"><table class="gbT"><thead><tr class="g1"><th scope="col" rowspan="2">${t("student")}</th>${M.G.map(g=>`<th scope="colgroup" colspan="${g.cols.length}" class="gq">${g.go?`<button type="button" data-gb="go|${g.go}">${esc(g.t)}</button>`:`<b>${esc(g.t)}</b>`}${g.w==null?"":` <span dir="ltr">${g.w}%</span>`}</th>`).join("")}<th scope="col" rowspan="2" class="r"><b>${wx("Result","Résultat","النتيجة")}</b><span>${esc(M.name)}</span></th></tr><tr class="g2">${all.map(hd).join("")}</tr></thead>
- <tbody>${kids.map((s,r)=>`<tr><th scope="row"><bdi>${esc(stuLabel(s))}</bdi></th>${all.map(({c,gi,ci,first})=>{const f=first?" gq":"";if(c.add)return `<td class="ad${f}"></td>`;if(!c.x)return `<td class="c${c.m?" m":""}${f}" data-ro="${gi}|${ci}|${r}">${c.f(c.v(s.id),s.id)}</td>`;const x=c.x,v=gbCv(x)(s.id),low=v!=null&&v/x.outOf<.6?" low":"";if(x.ro||!ed)return `<td class="${low}${f}">${v==null?"—":gbN(v)}</td>`;
-  return `<td class="${low}${gbNew(x,s.id)?" nw":""}${f}"><input inputmode="decimal" autocomplete="off" data-gbc="${c.i}|${r}" value="${gbN(v)}" placeholder="${(x.states?.[s.id]||x.sc[s.id]?.resultState)==="pending"?"Pe":arState(x.states?.[s.id]||x.sc[s.id]?.resultState)|| (gbMark(x,s.id)?"…":"–")}" aria-label="${esc(stuLabel(s))} · ${esc(x.title)} / ${x.outOf}"></td>`}).join("")}<td class="r" data-ro="r||${r}">${gbTot(M.res(s.id))}</td></tr>`).join("")}</tbody>
+ <tbody>${kids.map((s,r)=>`<tr><th scope="row"><bdi>${esc(stuLabel(s))}</bdi></th>${all.map(({c,gi,ci,first})=>{const f=first?" gq":"";if(c.add)return `<td class="ad${f}"></td>`;if(!c.x)return `<td class="c${c.m?" m":""}${f}" data-ro="${gi}|${ci}|${r}">${c.f(c.v(s.id),s.id)}</td>`;const x=c.x,v=gbCv(x)(s.id),low=v!=null&&v/x.outOf<.6?" low":"";const status=gbCellState(x,s.id);if(x.ro||!ed)return `<td class="${low}${f}">${v==null?(status?arBadge(status):"—"):gbN(v)}</td>`;
+  return `<td class="${low}${gbNew(x,s.id)?" nw":""}${f}"><input inputmode="decimal" autocomplete="off" data-gbc="${c.i}|${r}" value="${gbN(v)}" placeholder="${status?esc(arCode(status)):"–"}" title="${v==null&&status?esc(arState(status)):""}" aria-label="${esc(stuLabel(s))} · ${esc(x.title)} / ${x.outOf}"></td>`}).join("")}<td class="r" data-ro="r||${r}">${gbTot(M.res(s.id))}</td></tr>`).join("")}</tbody>
  <tfoot><tr><th scope="row">${wx("Class average","Moyenne de la classe","متوسط الحلقة")}</th>${all.map(({c,gi,ci,first})=>`<td class="${first?"gq":""}" data-ft="${gi}|${ci}">${c.add?"":c.x?gbA1(gbAvg(gbCv(c.x))):c.f(gbAvg(c.v))}</td>`).join("")}<td class="r" data-ft="r|">${wkP(gbAvg(M.res))}</td></tr></tfoot></table></div>`}
 const gbTot=v=>v==null?"—":`<b>${wkP(v)}</b> <small>${mkGrade(v)}</small>`;
 const gbWaiting=()=>GB.cols.filter(x=>!x.ro&&gbCnt(x));
@@ -3745,8 +3759,8 @@ const gbSay=(x,bad)=>{const e=document.getElementById("gbSay");if(e){e.textConte
 function gbSave(x){clearTimeout(GB.wait[x.id]);const G=GB;gbSay(wx("Saving…","Enregistrement…","جارٍ الحفظ…"));G.wait[x.id]=setTimeout(()=>{delete G.wait[x.id];gbPut(x,G)},700)}
 async function gbPut(x,G=GB){const d=gbDoc(x);x.job=(x.job||Promise.resolve()).then(()=>api.set("assess",x.id,d));try{await x.job;const i=MK.D.assess.findIndex(a=>a.id===x.id);x.a={...d,id:x.id};if(i<0)MK.D.assess.push(x.a);else MK.D.assess[i]=x.a;if(!Object.keys(G.wait).length)gbSay("✓ "+wx("Saved. Families do not see it until you publish.","Enregistré. Les familles le voient après publication.","حُفظ. لا تراه الأسر حتى تنشره."));return true}catch(e){x.job=null;gbSay("⚠ "+e.message,true);return false}}
 document.addEventListener("input",e=>{const d=e.target.dataset?.gbc;if(!d||!GB)return;const [i,r]=d.split("|").map(Number),x=GB.cols[i],s=GB.kids[r].id,v=gbNum(e.target.value),td=e.target.closest("td"),bad=Number.isNaN(v)||v!=null&&(v<0||v>x.outOf);td.classList.toggle("er",bad);if(bad)return gbSay("⚠ "+wx("The mark must be from 0 to ","La note doit être entre 0 et ","يجب أن تكون الدرجة من 0 إلى ")+x.outOf,true);
- if(v!=null&&x.states)delete x.states[s];delete x.dr[s];if(gbVal(x,s)!==v)x.dr[s]=v;gbSave(x);td.classList.toggle("low",v!=null&&v/x.outOf<.6);td.classList.toggle("nw",gbNew(x,s));
- const M=gbModel(),q=z=>document.querySelector("#gbBox "+z),C=(a,b)=>M.G[+a].cols[+b];document.querySelectorAll("#gbBox [data-ro]").forEach(e=>{const [a,b,z]=e.dataset.ro.split("|"),k=GB.kids[+z].id;e.innerHTML=a==="r"?gbTot(M.res(k)):C(a,b).f(C(a,b).v(k),k)});document.querySelectorAll("#gbBox [data-ft]").forEach(e=>{const [a,b]=e.dataset.ft.split("|");if(a==="r"){e.innerHTML=wkP(gbAvg(M.res));return}const c=C(a,b);if(!c.add)e.innerHTML=c.x?gbA1(gbAvg(gbCv(c.x))):c.f(gbAvg(c.v))});const [k,l]=gbSt(x),h=q(`[data-gb="col|${i}"] i`);h.className=k;h.textContent=l;const n=gbWaiting().reduce((a,y)=>a+gbCnt(y),0),g=document.querySelector("#gbGo span");if(g)g.textContent=wx("Publish","Publier","نشر")+(n?" ("+n+")":"")});
+ if(v!=null&&x.states)delete x.states[s];delete x.dr[s];if(gbVal(x,s)!==v)x.dr[s]=v;const status=gbCellState(x,s);e.target.placeholder=status?arCode(status):"–";e.target.title=v==null&&status?arState(status):"";gbSave(x);td.classList.toggle("low",v!=null&&v/x.outOf<.6);td.classList.toggle("nw",gbNew(x,s));
+ const M=gbModel(),q=z=>document.querySelector("#gbBox "+z),C=(a,b)=>M.G[+a].cols[+b];document.querySelectorAll("#gbBox [data-ro]").forEach(e=>{const [a,b,z]=e.dataset.ro.split("|"),k=GB.kids[+z].id;e.innerHTML=a==="r"?gbTot(M.res(k)):C(a,b).f(C(a,b).v(k),k)});document.querySelectorAll("#gbBox [data-ft]").forEach(e=>{const [a,b]=e.dataset.ft.split("|");if(a==="r"){e.innerHTML=wkP(gbAvg(M.res));return}const c=C(a,b);if(!c.add)e.innerHTML=c.x?gbA1(gbAvg(gbCv(c.x))):c.f(gbAvg(c.v))});const [k,l,hint]=gbSt(x),h=q(`[data-gb="col|${i}"] i`);h.className=k;h.title=hint;h.setAttribute("aria-label",hint||l);h.textContent=l;const n=gbWaiting().reduce((a,y)=>a+gbCnt(y),0),g=document.querySelector("#gbGo span");if(g)g.textContent=wx("Publish","Publier","نشر")+(n?" ("+n+")":"")});
 document.addEventListener("keydown",e=>{const d=e.target.dataset?.gbc;if(!d)return;const [i,r]=d.split("|").map(Number),m={Enter:1,ArrowDown:1,ArrowUp:-1}[e.key];if(!m)return;e.preventDefault();const n=document.querySelector(`[data-gbc="${i}|${r+m}"]`);n?.focus();n?.select()});
 document.addEventListener("focusin",e=>{if(e.target.dataset?.gbc)e.target.select()});
 // a column copied from Excel can be pasted from the first student down
@@ -6498,7 +6512,7 @@ function arPeriod(x,cards,sy){
  return card?[String(card.yr),String(card.sem)]:i>=0?[String(sy.label),String(i+1)]:[d.slice(0,4),"outside"]
 }
 function arBadge(k){
- const label=arState(k)||sbLabel(k),short=k==="published"||k==="pub"?"P":k==="pending"?"Pe":label;
+ const label=arState(k)||sbLabel(k),short=arCode(k);
  return '<span class="arBadge '+(k==="pub"?"published":k)+'" title="'+esc(label)+'" aria-label="'+esc(label)+'"><bdi>'+esc(short)+'</bdi></span>'
 }
 function arSheet(items,family){
