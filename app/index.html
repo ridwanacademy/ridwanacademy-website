@@ -430,6 +430,14 @@ body.nl{--bg:light-dark(#fff,#0b1f16);--bg2:light-dark(#f4f8f5,#10291d);--line:l
 .arGrade{font-weight:700;color:#084c38}.arStats{background:#f3f9f6}.arStats strong{display:block;font-size:20px;margin-top:3px}
 .arPortal>button{justify-self:start}
 @media(max-width:640px){.arPortal .arHero{padding:15px;gap:10px}.arHero img{width:35px;height:35px}.arHero button{width:100%}.arPick{grid-template-columns:repeat(2,minmax(0,1fr))}.arTabs button{flex:1;padding:12px 4px}.arPortal table{min-width:0}.arPortal table thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.arPortal tbody,.arPortal tr{display:block}.arPortal tr{padding:10px 15px;border-block-start:1px solid var(--arLine)}.arPortal tbody th,.arPortal td{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;padding:5px 0;border:0}.arPortal td:before{content:attr(data-label);color:#52695f;font-size:12px}.arPortal .arNote,.arPortal td small{width:100%;margin:0}.arPortal tbody th{font-size:16px}}
+.arPortal .arSheet,.sbCard .arSheet{width:100%;border-collapse:collapse;font-size:14px}
+.arPortal .arSheet thead th,.sbCard .arSheet thead th{background:white;color:#46594d;font-size:13px;white-space:nowrap}
+.arSheet td,.arSheet th{padding:10px 9px!important;border-bottom:1px solid #e3dcc4!important;text-align:start}
+.arSheet td:nth-child(2){min-width:130px}.arSheet td:nth-child(8){min-width:100px;max-width:280px}
+.arPortal .arPanel .arFoot,.sbCard .arFoot{padding:12px 14px;margin:0;font-size:14px;color:#173e33;background:#f6faf7}
+.arSheet .arBadge,.arTop .arBadge{font-size:12px;font-weight:700;padding:3px 8px}
+.arSheet .draft,.arSheet .wait{background:#f4efdf;color:#624511}
+@media(max-width:640px){.arPortal .arSheet td{min-width:0;max-width:none;padding:5px 0!important;border:0!important}.arPortal .arSheet tr{padding:8px 14px}.arPortal .arSheet td:before{font-weight:600}.arPortal .arSheet td:nth-child(8):has(bdi:empty){display:none}}
 </style>
 </head>
 <body>
@@ -547,7 +555,7 @@ Object.assign(I.en,{"mkg_Bp": "Very good", "mkg_Cp": "Good", "mkg_Dp": "Satisfac
 let SCON=null;const scx=x=>SCON&&typeof x==="string"?SCON(x):x;
 const t=k=>scx(I[lang][k]??I.en[k]??k);
 // ---- new-version check: an old saved copy offers a one-tap update ----
-const BUILD="20261228.2";
+const BUILD="20261228.3";
 const platformHome="https://ridwanacademy-website.pages.dev/app/";
 const fixedRelease=/^[a-f0-9]{8}\.ridwanacademy-website\.pages\.dev$/i.test(location.hostname);
 const upText=(en,fr,ar)=>lang==="ar"?ar:lang==="fr"?fr:en;
@@ -3725,7 +3733,7 @@ function gbTable(M){const {kids,ed}=GB,all=M.G.flatMap((g,gi)=>g.cols.map((c,ci)
   const x=c.x,[k,l]=gbSt(x);return `<th scope="col" class="${f}"><button type="button" class="gbH" data-gb="col|${c.i}"><b dir="auto">${esc(x.title)}</b><span>${x.subj?.k?esc(tpNm(x.subj.k,x.subj))+" · ":""}<bdi dir="ltr">/ ${x.outOf}</bdi></span><i class="${k}">${l}</i></button></th>`};
  return `<div class="gbS" tabindex="0" role="region" aria-label="${esc(t("mk_title"))}"><table class="gbT"><thead><tr class="g1"><th scope="col" rowspan="2">${t("student")}</th>${M.G.map(g=>`<th scope="colgroup" colspan="${g.cols.length}" class="gq">${g.go?`<button type="button" data-gb="go|${g.go}">${esc(g.t)}</button>`:`<b>${esc(g.t)}</b>`}${g.w==null?"":` <span dir="ltr">${g.w}%</span>`}</th>`).join("")}<th scope="col" rowspan="2" class="r"><b>${wx("Result","Résultat","النتيجة")}</b><span>${esc(M.name)}</span></th></tr><tr class="g2">${all.map(hd).join("")}</tr></thead>
  <tbody>${kids.map((s,r)=>`<tr><th scope="row"><bdi>${esc(stuLabel(s))}</bdi></th>${all.map(({c,gi,ci,first})=>{const f=first?" gq":"";if(c.add)return `<td class="ad${f}"></td>`;if(!c.x)return `<td class="c${c.m?" m":""}${f}" data-ro="${gi}|${ci}|${r}">${c.f(c.v(s.id),s.id)}</td>`;const x=c.x,v=gbCv(x)(s.id),low=v!=null&&v/x.outOf<.6?" low":"";if(x.ro||!ed)return `<td class="${low}${f}">${v==null?"—":gbN(v)}</td>`;
-  return `<td class="${low}${gbNew(x,s.id)?" nw":""}${f}"><input inputmode="decimal" autocomplete="off" data-gbc="${c.i}|${r}" value="${gbN(v)}" placeholder="${arState(x.states?.[s.id]||x.sc[s.id]?.resultState)|| (gbMark(x,s.id)?"…":"–")}" aria-label="${esc(stuLabel(s))} · ${esc(x.title)} / ${x.outOf}"></td>`}).join("")}<td class="r" data-ro="r||${r}">${gbTot(M.res(s.id))}</td></tr>`).join("")}</tbody>
+  return `<td class="${low}${gbNew(x,s.id)?" nw":""}${f}"><input inputmode="decimal" autocomplete="off" data-gbc="${c.i}|${r}" value="${gbN(v)}" placeholder="${(x.states?.[s.id]||x.sc[s.id]?.resultState)==="pending"?"Pe":arState(x.states?.[s.id]||x.sc[s.id]?.resultState)|| (gbMark(x,s.id)?"…":"–")}" aria-label="${esc(stuLabel(s))} · ${esc(x.title)} / ${x.outOf}"></td>`}).join("")}<td class="r" data-ro="r||${r}">${gbTot(M.res(s.id))}</td></tr>`).join("")}</tbody>
  <tfoot><tr><th scope="row">${wx("Class average","Moyenne de la classe","متوسط الحلقة")}</th>${all.map(({c,gi,ci,first})=>`<td class="${first?"gq":""}" data-ft="${gi}|${ci}">${c.add?"":c.x?gbA1(gbAvg(gbCv(c.x))):c.f(gbAvg(c.v))}</td>`).join("")}<td class="r" data-ft="r|">${wkP(gbAvg(M.res))}</td></tr></tfoot></table></div>`}
 const gbTot=v=>v==null?"—":`<b>${wkP(v)}</b> <small>${mkGrade(v)}</small>`;
 const gbWaiting=()=>GB.cols.filter(x=>!x.ro&&gbCnt(x));
@@ -6489,13 +6497,29 @@ function arPeriod(x,cards,sy){
  const i=sy.sems.findIndex(s=>d>=s.from&&d<=(s.rt||s.to));
  return card?[String(card.yr),String(card.sem)]:i>=0?[String(sy.label),String(i+1)]:[d.slice(0,4),"outside"]
 }
-function arTests(rows){
+function arBadge(k){
+ const label=arState(k)||sbLabel(k),short=k==="published"||k==="pub"?"P":k==="pending"?"Pe":label;
+ return '<span class="arBadge '+(k==="pub"?"published":k)+'" title="'+esc(label)+'" aria-label="'+esc(label)+'"><bdi>'+esc(short)+'</bdi></span>'
+}
+function arSheet(items,family){
+ const heads=["#",t("student"),t("ex_mark"),t("ex_outOf"),"%",t("ex_grade"),"⭐",t("ex_cmt"),learnerText("Status","Statut","الحالة")];
+ const marked=items.filter(x=>x.kind==="pub"&&Number.isFinite(x.score)&&x.outOf>0);
+ const avg=marked.length?marked.reduce((a,x)=>a+sbRatio(x),0)/marked.length:null;
+ const winners=family?[]:marked.filter(x=>x.rank===1);
+ return '<div class="arScroll"><table class="tbl arSheet"><thead><tr>'+heads.map(h=>'<th scope="col">'+h+'</th>').join("")+'</tr></thead><tbody>'+items.map(x=>{
+ const num=(x.kind==="pub"||x.kind==="draft")&&Number.isFinite(x.score)&&x.outOf>0,p=num?sbRatio(x):null;
+ const pt=Number(x.points);
+ return `<tr><td>${family?1:x.kind==="pub"?x.rank:"—"}</td><td><bdi>${esc(x.name)}</bdi></td><td>${num?rpR(x.score):"—"}</td><td>${+x.outOf>0?Number(x.outOf):"—"}</td><td><bdi dir="ltr">${pc(p)}</bdi></td><td>${num?'<bdi dir="ltr">'+mkGrade(p)+'</bdi> · '+esc(mkWord(p)):"—"}</td><td><bdi dir="ltr">${num&&pt>0?"+"+pt:"—"}</bdi></td><td style="white-space:pre-wrap;overflow-wrap:anywhere"><bdi>${num?esc(x.comment||""):""}</bdi></td><td>${arBadge(x.kind)}</td></tr>`
+ }).join("")+'</tbody></table></div><p class="arFoot"><b>'+t("mk_avg")+': '+pc(avg)+'</b> · '+t("mk_marked")+': <bdi dir="ltr">'+marked.length+'/'+items.length+'</bdi>'+winners.map(x=>' · 🥇 '+esc(x.name)+' ('+pc(sbRatio(x))+')').join("")+'</p>'
+}
+function arTests(rows,student){
  const tr=learnerText;
  if(!rows.length)return '<p class="arEmpty">'+tr("No published tests for this selection.","Aucune épreuve publiée pour cette sélection.","لا توجد اختبارات منشورة لهذا الاختيار.")+'</p>';
- return '<table><thead><tr>'+[tr("Subject","Matière","المادة"),tr("Assessment","Épreuve","الاختبار"),tr("Score","Note","الدرجة"),t("ex_grade"),tr("Status","Statut","الحالة")].map(v=>'<th scope="col">'+v+'</th>').join("")+'</tr></thead><tbody>'+rows.map(x=>{
- const valid=sbPublished(x),status=valid?"published":x.resultState,sub=x.subj?.k?tpNm(x.subj.k,x.subj):/qa[iï]dah/i.test(x.typeName||"")?tr("Qa’idah","Qaïdah","القاعدة المدنية"):/coran|qur.an|quran/i.test(x.typeName||"")?tr("Qur’an","Coran","القرآن الكريم"):sbSubject({a:x})||"—";
- return `<tr><th scope="row">${esc(sub)}<small>${esc(x.className||"")}</small></th><td><bdi>${esc(sbTitle(x))}</bdi><small>${esc(sbDate(x))}${x.inM===false?" · "+tr("Outside the monthly average","Hors moyenne mensuelle","خارج المعدل الشهري"):""}</small>${valid&&x.comment?'<div class="arNote" dir="auto">'+esc(x.comment)+'</div>':""}</td><td><strong dir="ltr">${valid?rpR(x.score)+" / "+Number(x.outOf):"—"}</strong></td><td>${valid?arGrade(sbRatio(x)):"—"}</td><td><span class="arBadge ${status}">${arState(status)}</span></td></tr>`
- }).join("")+'</tbody></table>'
+ return rows.map(x=>{
+ const valid=sbPublished(x),kind=valid?"pub":x.resultState;
+ const subject=x.subj?.k?tpNm(x.subj.k,x.subj):sbSubject({a:x});
+ return `<section class="arPanel"><div class="arTop"><div><h3 dir="auto">${esc(sbTitle(x))}</h3><small>${esc([subject&&!sbTitle(x).includes(subject)?subject:"",x.className,sbDate(x),x.inM===false?tr("Outside the monthly average","Hors moyenne mensuelle","خارج المعدل الشهري"):""].filter(Boolean).join(" · "))}</small></div></div>${arSheet([{...x,kind,name:student?stuLabel(student):x.studentName||"—"}],true)}</section>`
+ }).join("")
 }
 function arOfficial(card){
  const tr=learnerText,m=card.m,annual=+card.sem===4,w=m.w||[],cols=annual?[1,2,3].map(arTerm):[tr("Coursework","Contrôle continu","أعمال السنة"),tr("Final exam","Examen final","الاختبار النهائي")].map((v,i)=>v+(w[i]!=null?" · "+Number(w[i])+"%":""));
@@ -6542,7 +6566,7 @@ async function arPortal(u){
  for(const option of sel("term").options||[])option.hidden=option.value===(isTest?"4":"outside");for(const b of root.querySelectorAll("[data-arp]"))b.setAttribute("aria-pressed",String(b.dataset.arp===mode));
  const rows=L.filter(x=>match(x)&&(!sel("kind").value||sel("kind").value===sbTitle(x))),reports=docs.filter(match);
  const warn='<p class="arEmpty" role="alert">'+tr("Could not load all results. Refresh to retry.","Chargement incomplet. Actualisez la page.","تعذر تحميل جميع النتائج. حدّث الصفحة.")+'</p>';
- body.innerHTML=isTest?(!raw?warn:'<section class="arPanel"><div class="arTop"><h3>'+test+' · '+rows.length+'</h3></div><div class="arScroll">'+arTests(rows)+'</div></section>'):(cardError?warn:"")+(reports.map(arOfficial).join("")||(!cardError?'<p class="arEmpty">'+tr("No report card has been issued for this selection.","Aucun bulletin publié pour cette sélection.","لم تصدر بطاقة نتائج لهذا الاختيار بعد.")+'</p>':""))
+ body.innerHTML=isTest?(!raw?warn:arTests(rows,current)):(cardError?warn:"")+(reports.map(arOfficial).join("")||(!cardError?'<p class="arEmpty">'+tr("No report card has been issued for this selection.","Aucun bulletin publié pour cette sélection.","لم تصدر بطاقة نتائج لهذا الاختيار بعد.")+'</p>':""))
  for(const table of body.querySelectorAll("table")){const labels=[...table.querySelectorAll("thead th")].map(x=>x.textContent);for(const td of table.querySelectorAll("tbody td"))td.dataset.label=labels[td.cellIndex]||""}
  }
  root.onchange=e=>{if(e.target===sel("child"))selectChild();else draw()};
@@ -6612,11 +6636,9 @@ function sbGroups(scores,people,classes,assess,family){
 function sbCards(groups,family,student="",status=""){
  const tr=learnerText;
  return groups.map(z=>{
- const avg=z.pub.length?Math.round(z.pub.reduce((n,x)=>n+sbRatio(x),0)/z.pub.length):null;
- const rows=(family?["pub"]:["pub","draft","wait","pending","absent","rescheduled"]).filter(k=>!status||status===k).flatMap(k=>z[k].filter(x=>!student||x.sid===student).map(x=>`<tr><td>${k==="pub"&&!family?x.rank:"—"}</td><td><bdi>${esc(x.name)}</bdi>${x.comment?'<small style="display:block;white-space:pre-wrap">'+esc(x.comment)+'</small>':""}</td><td><bdi dir="ltr"><b>${!Number.isFinite(x.score)?"—":rpR(x.score)+" / "+Number(x.outOf)}</b></bdi></td><td><span class="sbTag ${k}">${sbLabel(k)}</span></td></tr>`));
- if(!rows.length)return "";
- return `<section class="card sbCard"><div class="between"><div><small>${esc(z.cls)} · ${esc(z.day)}</small><h3 dir="auto">${esc(z.title)}</h3></div>${!family&&avg!=null?'<strong>'+tr("Class average","Moyenne du groupe","متوسط الحلقة")+' '+avg+'%</strong>':""}</div>
- <div style="overflow:auto"><table class="tbl" style="width:100%"><thead><tr><th>${family?"":tr("Rank","Rang","الترتيب")}</th><th>${t("student")}</th><th>${tr("Score","Note","الدرجة")}</th><th>${tr("Status","Statut","الحالة")}</th></tr></thead><tbody>${rows.join("")}</tbody></table></div></section>`
+ const items=(family?["pub"]:["pub","draft","wait","pending","absent","rescheduled"]).filter(k=>!status||status===k).flatMap(k=>z[k].filter(x=>!student||x.sid===student).map(x=>({...x,kind:k})));
+ if(!items.length)return "";
+ return `<section class="card sbCard"><div class="between"><div><small>${esc(z.cls)} · ${esc(z.day)}</small><h3 dir="auto">${esc(z.title)}</h3></div></div>${arSheet(items,family)}</section>`
  }).join("")||'<p class="empty">'+tr("No matching results.","Aucun résultat correspondant.","لا توجد نتائج مطابقة.")+'</p>'
 }
 function sbHistory(s,sc){
