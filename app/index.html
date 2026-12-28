@@ -440,6 +440,10 @@ body.nl{--bg:light-dark(#fff,#0b1f16);--bg2:light-dark(#f4f8f5,#10291d);--line:l
 .arSheet .arBadge,.arTop .arBadge{font-size:12px;font-weight:700;padding:3px 8px}
 .arSheet .draft,.arSheet .wait{background:#f4efdf;color:#624511}
 @media(max-width:640px){.arPortal .arSheet td{min-width:0;max-width:none;padding:5px 0!important;border:0!important}.arPortal .arSheet tr{padding:8px 14px}.arPortal .arSheet td:before{font-weight:600}.arPortal .arSheet td:nth-child(8):has(bdi:empty){display:none}}
+.sbO{width:100%;border-collapse:collapse;font-size:15px}.sbO th{color:var(--soft);font-weight:500;font-size:14px;text-align:start;white-space:nowrap}.sbO th,.sbO td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}.sbO td:not(:first-child),.sbO th:not(:first-child){text-align:center}.sbO button{font:inherit;color:var(--ink);background:none;border:0;padding:0;text-align:start;cursor:pointer}.sbO button b{color:var(--ng);font-weight:600}.sbO small{display:block;color:var(--soft)}.sbO .bar{display:block;height:5px;border-radius:5px;background:var(--line);margin-top:5px;min-width:70px;overflow:hidden}.sbO .bar u{display:block;height:100%;background:var(--green)}
+.sbH{font-size:19px;font-weight:600;margin:26px 0 8px}.sbH:first-of-type{margin-top:4px}
+.arPortal [data-arbody]>.arStats{border-radius:14px;margin-bottom:14px}button.arBadge{border:0;font-family:inherit;cursor:pointer}.arBadge.wait,.arSheet .wait{background:#fff2cb;color:#694900}.arK{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--soft);margin:12px 0}.arK .arBadge{padding:3px 8px;font-size:12px;font-weight:700}.arSd{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:8px;align-items:end}.arSd label{margin:0}.arSd input{min-width:0;margin:0}.arSd input[hidden]{display:none}.gbT td input[placeholder="Re"]::placeholder{color:light-dark(#194886,#b3ccf7);opacity:1}
+@media(max-width:640px){.sbO{font-size:14px}.sbO th,.sbO td{padding:10px 5px}.sbO .hs{display:none}}
 </style>
 </head>
 <body>
@@ -557,7 +561,7 @@ Object.assign(I.en,{"mkg_Bp": "Very good", "mkg_Cp": "Good", "mkg_Dp": "Satisfac
 let SCON=null;const scx=x=>SCON&&typeof x==="string"?SCON(x):x;
 const t=k=>scx(I[lang][k]??I.en[k]??k);
 // ---- new-version check: an old saved copy offers a one-tap update ----
-const BUILD="20261228.4";
+const BUILD="20261228.5";
 const platformHome="https://ridwanacademy-website.pages.dev/app/";
 const fixedRelease=/^[a-f0-9]{8}\.ridwanacademy-website\.pages\.dev$/i.test(location.hostname);
 const upText=(en,fr,ar)=>lang==="ar"?ar:lang==="fr"?fr:en;
@@ -3696,7 +3700,7 @@ const gbType=k=>k==="oral"?{type:"custom",typeName:"Oral",cat:"oral"}:{type:k},g
 async function gbLoad(u,c){const D=MK.D,P=rpPeriod(MK.per),all=u.role==="admin"||can(u,"students");let hw=[],ans=[];
  if(tSee(u,"homework"))try{hw=(await api.list("homework",all?["classId","==",c.id]:["teacherUid","==",u.uid])).filter(h=>h.classId===c.id&&h.work&&!h.work.practice);if(hw.length)ans=await api.list("workAnswers",all?["classId","==",c.id]:[["teacherUid","==",u.uid],["classId","==",c.id]])}catch(e){}
  const cols=[];for(const h of hw){const id="qz_"+h.id,a=D.assess.find(x=>x.id===id),date=a?.date||h.created||h.due;cols.push({id,h,a,type:h.work.kind==="task"?"homework":"quiz",subj:a&&"subj" in a?a.subj:h.subj||null,title:a?.title||h.title,outOf:Number(h.work.total),date,inM:a?a.inM!==false:true,pub:a?.pub||0,dr:{...(a?.dr||{})},ans:Object.fromEntries(ans.filter(x=>x.workId===h.id).map(x=>[x.sid,x])),auto:h.work.questions.every(qzAuto)})}
- for(const a of D.assess)if(a.per!=="m"&&!cols.some(x=>x.id===a.id)){const ro=a.wk?"wk":a.cols?.some(x=>x.t==="part")?"parts":"";cols.push({id:a.id,a,ro,type:a.type,typeName:a.typeName,cat:a.cat,subj:a.subj||null,title:a.wk?wkT(a):a.title||tyName(a),outOf:+a.outOf||10,date:a.date||a.month+"-01",inM:a.inM!==false,pub:a.pub||0,states:{...(a.resultStates||{})},dr:a.wk?{}:{...(a.dr||{})}})}
+ for(const a of D.assess)if(a.per!=="m"&&!cols.some(x=>x.id===a.id)){const ro=a.wk?"wk":a.cols?.some(x=>x.t==="part")?"parts":"";cols.push({id:a.id,a,ro,type:a.type,typeName:a.typeName,cat:a.cat,subj:a.subj||null,title:a.wk?wkT(a):a.title||tyName(a),outOf:+a.outOf||10,date:a.date||a.month+"-01",inM:a.inM!==false,pub:a.pub||0,states:{...(a.resultStates||{})},dates:{...(a.resultDates||{})},dr:a.wk?{}:{...(a.dr||{})}})}
  cols.sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));for(const x of cols)x.sc=Object.fromEntries(D.scores.filter(s=>s.assessId===x.id).map(s=>[s.sid,s]));
  const sem=x=>mkCat(x)==="semester",inS=(x,z)=>x.date>=z.from&&x.date<=z.rt,all9=cols,see=P.ty==="m"?x=>x.date.slice(0,7)===P.k&&!(sem(x)&&SY.sems.some(z=>inS(x,z))):P.ty==="s"?x=>sem(x)&&inS(x,P.sem):()=>false;
  return {u,c,P,k:P.ty==="m"?P.k:"",all:all9,cols:cols.filter(see),ed:mkCanEdit(u,c),sch:hwScheme(c.id,c.name),kids:D.stu.filter(s=>!stLeft(s)),wait:{}}}
@@ -3706,12 +3710,12 @@ const gbNew=(x,s)=>{if(x.ro)return false;const v=gbVal(x,s),p=gbPubV(x,s);return
 const gbMark=(x,s)=>!!x.ans?.[s]&&gbVal(x,s)==null;
 const gbCnt=x=>GB.kids.filter(s=>gbNew(x,s.id)).length;
 const gbBase=x=>{const {c,u}=GB;return {classId:c.id,className:c.name,teacherUid:c.teacherUid||u.uid,teacherName:c.teacherName||u.name,type:x.type,title:String(x.title).slice(0,120),date:x.date,month:x.date.slice(0,7),term:x.a?.term||"",inM:x.inM,...(x.type==="custom"?{typeName:x.typeName||"",cat:x.cat||""}:{}),...(x.h?{quizId:x.h.id}:{}),subj:x.subj||null}};
-const gbDoc=x=>({...gbBase(x),outOf:x.outOf,cols:x.a?.cols||[],countLabel:x.a?.countLabel||"",autoRw:!!x.a?.autoRw,rows:x.a?.rows||[],dr:x.dr,resultStates:x.states||{},by:GB.u.uid,...(x.pub?{pub:x.pub}:{})});
+const gbDoc=x=>({...gbBase(x),outOf:x.outOf,cols:x.a?.cols||[],countLabel:x.a?.countLabel||"",autoRw:!!x.a?.autoRw,rows:x.a?.rows||[],dr:x.dr,resultStates:x.states||{},resultDates:x.dates||{},by:GB.u.uid,...(x.pub?{pub:x.pub}:{})});
 // every mark as it will be once everything is published, so the month, the semester and the year agree with the reports
 function gbD(){const D=MK.D,L=GB.all.filter(x=>!x.ro),ids=new Set(L.map(x=>x.id)),sc=D.scores.filter(x=>!ids.has(x.assessId));for(const x of L)for(const s of GB.kids){const v=gbVal(x,s.id);if(v!=null)sc.push({...gbBase(x),sid:s.id,score:v,outOf:x.outOf})}return {...D,scores:sc}}
 const gbShare=x=>{if(mkCat(x)==="semester"){const S=MKS,w=(S.semMonths+S.semExam)||1;return Math.round(100*S.semExam/w)}const k=x.inM&&hwCat(x,GB.sch.kind);return k?+GB.sch.w[k]||0:0};
 const gbN=v=>v==null?"":String(Math.round(v*100)/100);
-function arCode(k){return ({published:"P",pub:"P",pending:"Pe",absent:"Ab",draft:"D"})[k]||sbLabel(k)}
+function arCode(k){return ({published:"P",pub:"P",pending:"Pe",wait:"Pe",absent:"Ab",rescheduled:"Re",draft:"D"})[k]||sbLabel(k)}
 function gbCellState(x,s){
  const k=x.states?.[s]||x.sc[s]?.resultState;
  return k&&arState(k)&&k!=="published"?k:gbMark(x,s)?"pending":""
@@ -3785,11 +3789,11 @@ async function gbSend(x){const {c,kids}=GB,now=Date.now(),L=kids.filter(s=>gbNew
    const state=x.states?.[s.id];
    if(state&&["absent","rescheduled","pending"].includes(state)){
     if(o?.score!=null||o?.comment||o?.count!=null||Object.keys(o?.vals||{}).length)throw Error(wx("Check the existing mark.","Vérifiez la note existante.","تحقق من الدرجة المسجلة."));
-    await api.set("scores",id,{...b,assessId:x.id,sid:s.id,studentName:s.name,score:null,outOf:x.outOf,count:null,vals:{},comment:"",points:0,resultState:state,parentEmails:viewers(s)});
+    await api.set("scores",id,{...b,assessId:x.id,sid:s.id,studentName:s.name,score:null,outOf:x.outOf,count:null,vals:{},comment:"",points:0,resultState:state,resultDate:state==="rescheduled"?x.dates?.[s.id]||"":"",parentEmails:viewers(s)});
    }else if(o)await api.del("scores",o.id);continue}
   if(a&&(a.mark==null||Number(a.mark)!==v))await qzRelease(x.h,a,v,a.feedback||"",s,true);
   await api.set("scores",id,{...b,assessId:x.id,sid:s.id,studentName:s.name,score:v,outOf:x.outOf,count:o?.count??null,vals:o?.vals||{},comment:String(o?.comment||a?.feedback||"").slice(0,200),points:o?.points||0,parentEmails:viewers(s)})}
- const notified=L.filter(s=>gbVal(x,s.id)!=null||x.states?.[s.id]);await api.set("assess",x.id,gbDoc({...x,dr:{},states:{},pub:now}));x.dr={};x.states={};x.pub=now;return notified}
+ const notified=L.filter(s=>gbVal(x,s.id)!=null||x.states?.[s.id]);await api.set("assess",x.id,gbDoc({...x,dr:{},states:{},dates:{},pub:now}));x.dr={};x.states={};x.dates={};x.pub=now;return notified}
 async function gbPublish(){await gbFlush();const {k,kids,P}=GB,W=gbWaiting(),M=gbModel(),open=isoDate()<P.to,has=P.ty==="m"?kids.filter(s=>M.res(s.id)!=null).length:0,left=GB.cols.reduce((a,x)=>a+kids.filter(s=>gbMark(x,s.id)).length,0);
  const m=qzModal('<header class="qTop"><b>'+wx("Publish to families","Publier aux familles","النشر للأسر")+'</b><button class="qI" type="button" data-x aria-label="'+t("close")+'">'+nlI("qX")+'</button></header><form class="qC"><p>'+wx("Each family sees only its own child, and gets one notification.","Chaque famille ne voit que son enfant et reçoit une seule notification.","ترى كل أسرة ابنها فقط، ويصلها إشعار واحد.")+'</p>'+(left?'<p class="gbN">'+wx("Answers still to mark: ","Réponses à corriger : ","إجابات بانتظار التصحيح: ")+left+'</p>':"")+
   W.map(x=>'<label class="qK gbP"><input type="checkbox" name="c" value="'+esc(x.id)+'" checked><span><b dir="auto">'+esc(x.title)+'</b><small class="muted">'+gbCnt(x)+' / '+kids.length+' '+wx("students","élèves","طلاب")+'</small></span></label>').join("")+(W.length?"":'<p class="muted">'+wx("All marks in the table are already published.","Toutes les notes sont déjà publiées.","كل الدرجات في الجدول منشورة.")+'</p>')+(P.ty==="s"?'<p class="muted">'+wx("Families receive the whole semester result in the report card.","Les familles reçoivent le résultat complet du semestre dans le bulletin.","تصل نتيجة الفصل كاملة إلى الأسر في بطاقة التقرير.")+'</p>':"")+
@@ -6276,7 +6280,7 @@ const nlI=k=>`<svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="${
 const NL_HOST=/^newlook\./i.test(location.hostname);
 const nlOn=(u=auth.user())=>{if(!u||!["teacher","parent","admin","student","principal"].includes(u.role))return false;if(NLBAD)return false;try{return localStorage.getItem("ra-look")!=="old"}catch(e){return true}};
 const nlPri=u=>u.role==="teacher"?["myClasses","lessonReg","revisionWeek","marks","messages"]:u.role==="admin"?["dash","lessonReg","students","marks","messages"]:u.role==="principal"?["dash","lessonReg","students","reports","messages"]:u.role==="student"?["myLearning","scoreBook","messages","library"]:["children","scoreBook","messages","library"];
-function nlLabel(k){if(k==="scoreBook"&&auth.user()&&sbFamily(auth.user()))return arTitle();const tr=learnerText;return {dash:tr("Today","Aujourd’hui","اليوم"),myClasses:auth.user()?.role==="admin"?tr("My halaqat","Mes halaqat","حلقاتي"):tr("Today","Aujourd’hui","اليوم"),children:tr("Home","Accueil","الرئيسية"),myLearning:tr("Home","Accueil","الرئيسية"),revisionWeek:auth.user()?.role==="teacher"?tr("Students","Élèves","الطلاب"):auth.user()?.role==="student"?tr("My profile","Mon profil","ملفي"):t("revisionWeek"),lessonReg:tr("Record a lesson","Noter un cours","تسجيل درس")}[k]||t(k)}
+function nlLabel(k){if(k==="scoreBook"&&auth.user()&&sbFamily(auth.user()))return learnerText("Results","Résultats","النتائج");const tr=learnerText;return {dash:tr("Today","Aujourd’hui","اليوم"),myClasses:auth.user()?.role==="admin"?tr("My halaqat","Mes halaqat","حلقاتي"):tr("Today","Aujourd’hui","اليوم"),children:tr("Home","Accueil","الرئيسية"),myLearning:tr("Home","Accueil","الرئيسية"),revisionWeek:auth.user()?.role==="teacher"?tr("Students","Élèves","الطلاب"):auth.user()?.role==="student"?tr("My profile","Mon profil","ملفي"):t("revisionWeek"),lessonReg:tr("Record a lesson","Noter un cours","تسجيل درس")}[k]||t(k)}
 function nlGroups(u,nav){const tr=learnerText,pri=nlPri(u),G=["admin","principal"].includes(u.role)?[[tr("Students","Élèves","الطلاب"),["applicants","attendanceLog","dayops","conduct","revisionWeek"]],[tr("Teaching","Enseignement","التدريس"),["classes","week","teachers","myClasses","lessonReg","homework","tracker","lsum","planner15","desk7","observe","hours9","course7"]],[tr("Marks and reports","Notes et bilans","الدرجات والتقارير"),["scoreBook","rcards","examtt","progress","insights","reports","noms","hof","certs"]],[tr("Families and news","Familles et annonces","الأسر والإعلانات"),["news","survey","cal7","rules","library","centre"]],[u.role==="admin"?tr("Money and settings","Finances et réglages","المالية والإعدادات"):tr("Other","Autres","أخرى"),[]]]:[[u.role==="teacher"?tr("Teaching","Enseignement","التدريس"):tr("Learning","Apprentissage","التعلّم"),[...(u.role==="student"?["revisionWeek"]:[]),"lessonReg","attendanceLog","week","dayops","conduct","homework","planner15","myPlan15","tracker","lsum","course7","own7"]],[tr("Marks and reports","Notes et bilans","الدرجات والتقارير"),["marks","scoreBook","rcards","examtt","progress","insights","reports","noms","hof"]],[tr("Academy","Académie","الأكاديمية"),[]]];
  const rest=nav.map(n=>n[0]).filter(k=>!pri.includes(k)),used=new Set(G.flatMap(g=>g[1]));G.at(-1)[1]=rest.filter(k=>!used.has(k));return G.map(([n,l])=>[n,l.filter(k=>rest.includes(k))]).filter(g=>g[1].length)}
 const nlNb=(k,on)=>`<button data-v="${k}" ${on?'aria-current="page"':""}>${nlI(k)}<span>${esc(nlLabel(k))}</span></button>`;
@@ -6513,8 +6517,14 @@ function arPeriod(x,cards,sy){
 }
 function arBadge(k){
  const label=arState(k)||sbLabel(k),short=arCode(k);
- return '<span class="arBadge '+(k==="pub"?"published":k)+'" title="'+esc(label)+'" aria-label="'+esc(label)+'"><bdi>'+esc(short)+'</bdi></span>'
+ return '<button type="button" class="arBadge '+(k==="pub"?"published":k)+'" data-arb title="'+esc(label)+'" aria-label="'+esc(label)+'"><bdi>'+esc(short)+'</bdi></button>'
 }
+document.addEventListener("click",e=>{const b=e.target.closest?.("[data-arb]");if(b)toast(b.title)});
+const arKey=()=>'<p class="arK">'+["pub","pending","absent","rescheduled","draft"].map(k=>'<span>'+arBadge(k)+' '+esc(sbLabel(k))+'</span>').join("")+'</p>';
+const arWhen=x=>x.kind==="rescheduled"&&x.resultDate?learnerText("New date: ","Nouvelle date : ","الموعد الجديد: ")+nlD(x.resultDate):"";
+// on paper: the full word of a status, no buttons
+function arPaper(box){const c=box.cloneNode(true);c.querySelectorAll("[data-arb]").forEach(b=>b.replaceWith(Object.assign(document.createElement("b"),{textContent:b.title})));c.querySelectorAll("button").forEach(z=>z.remove());
+ return '<style>small,.arNote{display:block;color:#64564c;font-size:12px}h3{margin:18px 0 4px}.arSheet td,.arSheet th{overflow-wrap:break-word;white-space:nowrap}.arSheet td:nth-child(2),.arSheet td:nth-child(8){white-space:normal}.arFoot{font-size:13px}.arStats{display:flex;gap:30px;margin:12px 0}.arStats strong{display:block;font-size:20px}</style>'+c.innerHTML}
 function arSheet(items,family){
  const heads=["#",t("student"),t("ex_mark"),t("ex_outOf"),"%",t("ex_grade"),"⭐",t("ex_cmt"),learnerText("Status","Statut","الحالة")];
  const marked=items.filter(x=>x.kind==="pub"&&Number.isFinite(x.score)&&x.outOf>0);
@@ -6523,7 +6533,7 @@ function arSheet(items,family){
  return '<div class="arScroll"><table class="tbl arSheet"><thead><tr>'+heads.map(h=>'<th scope="col">'+h+'</th>').join("")+'</tr></thead><tbody>'+items.map(x=>{
  const num=(x.kind==="pub"||x.kind==="draft")&&Number.isFinite(x.score)&&x.outOf>0,p=num?sbRatio(x):null;
  const pt=Number(x.points);
- return `<tr><td>${family?1:x.kind==="pub"?x.rank:"—"}</td><td><bdi>${esc(x.name)}</bdi></td><td>${num?rpR(x.score):"—"}</td><td>${+x.outOf>0?Number(x.outOf):"—"}</td><td><bdi dir="ltr">${pc(p)}</bdi></td><td>${num?'<bdi dir="ltr">'+mkGrade(p)+'</bdi> · '+esc(mkWord(p)):"—"}</td><td><bdi dir="ltr">${num&&pt>0?"+"+pt:"—"}</bdi></td><td style="white-space:pre-wrap;overflow-wrap:anywhere"><bdi>${num?esc(x.comment||""):""}</bdi></td><td>${arBadge(x.kind)}</td></tr>`
+ return `<tr><td>${family?1:x.kind==="pub"?x.rank:"—"}</td><td><bdi>${esc(x.name)}</bdi></td><td>${num?rpR(x.score):"—"}</td><td>${+x.outOf>0?Number(x.outOf):"—"}</td><td><bdi dir="ltr">${pc(p)}</bdi></td><td>${num?'<bdi dir="ltr">'+mkGrade(p)+'</bdi> · '+esc(mkWord(p)):"—"}</td><td><bdi dir="ltr">${num&&pt>0?"+"+pt:"—"}</bdi></td><td style="white-space:pre-wrap;overflow-wrap:anywhere"><bdi>${esc(num?x.comment||"":arWhen(x))}</bdi></td><td>${arBadge(x.kind)}</td></tr>`
  }).join("")+'</tbody></table></div><p class="arFoot"><b>'+t("mk_avg")+': '+pc(avg)+'</b> · '+t("mk_marked")+': <bdi dir="ltr">'+marked.length+'/'+items.length+'</bdi>'+winners.map(x=>' · 🥇 '+esc(x.name)+' ('+pc(sbRatio(x))+')').join("")+'</p>'
 }
 function arTests(rows,student){
@@ -6553,14 +6563,14 @@ async function arPortal(u){
  const cards=[];let cardError=!issued;
  for(const c of issued||[])if(c.shared===true&&c.snap&&people.some(s=>s.id===c.sid)){
  try{const m=JSON.parse(c.snap);if(!Array.isArray(m.rows))throw Error();cards.push({...c,m,idx:cards.length})}catch{cardError=true}}
- const sc=(raw||[]).filter(x=>x.pub&&x.per!=="m"&&(sbPublished(x)||x.score==null&&["pending","absent","rescheduled"].includes(x.resultState)));
+ const keep=L=>L.filter(x=>x.pub&&x.per!=="m"&&(sbPublished(x)||x.score==null&&["pending","absent","rescheduled"].includes(x.resultState)));let sc=keep(raw||[]);
  const opt=(v,l)=>'<option value="'+esc(v)+'">'+esc(l)+'</option>',all=tr("All","Tout","الكل");
  const choose=(k,title,list)=>'<label>'+title+'<select data-ar="'+k+'">'+list+'</select></label>';
  const test=tr("Individual tests","Épreuves individuelles","نتائج الاختبارات"),official=tr("Official results","Résultats officiels","النتائج الرسمية");
  const shell=`<section class="arPortal" id="arPortal"><header class="arHero"><img alt="" src="${esc(LG(64))}" width="46" height="46"><div><small>${esc(ORGN())}</small><h1>${arTitle()}</h1></div><button type="button" class="btn l" data-arprint>${tr("Print / PDF","Imprimer / PDF","طباعة / PDF")}</button></header>
  <div class="arPick">${choose("child",t("student"),people.map((s,i)=>opt(i,stuLabel(s))).join(""))}${choose("year",tr("Academic year","Année scolaire","العام الدراسي"),"")}${choose("term",tr("Semester","Semestre","الفصل الدراسي"),"")}${choose("kind",tr("Assessment","Épreuve","الاختبار"),"")}</div>
  <div class="arTabs" role="group" aria-label="${arTitle()}"><button type="button" data-arp="tests">${test}</button><button type="button" data-arp="official">${official}</button></div>
- <div data-arbody aria-live="polite"></div><button type="button" class="btn l" data-v="marks">${tr("View grade breakdown","Voir le détail des notes","عرض تفاصيل الدرجات")}</button></section>`;
+ <div data-arbody aria-live="polite"></div>${arKey().replace(/<span>(?:(?!<\/span>).)*draft.*?<\/span>/,"")}<button type="button" class="btn l" data-v="marks">${tr("View grade breakdown","Voir le détail des notes","عرض تفاصيل الدرجات")}</button></section>`;
  const rootId=u.uid;
  setTimeout(()=>{
  const root=document.getElementById("arPortal");if(!root||auth.user()?.uid!==rootId)return;
@@ -6580,7 +6590,8 @@ async function arPortal(u){
  for(const option of sel("term").options||[])option.hidden=option.value===(isTest?"4":"outside");for(const b of root.querySelectorAll("[data-arp]"))b.setAttribute("aria-pressed",String(b.dataset.arp===mode));
  const rows=L.filter(x=>match(x)&&(!sel("kind").value||sel("kind").value===sbTitle(x))),reports=docs.filter(match);
  const warn='<p class="arEmpty" role="alert">'+tr("Could not load all results. Refresh to retry.","Chargement incomplet. Actualisez la page.","تعذر تحميل جميع النتائج. حدّث الصفحة.")+'</p>';
- body.innerHTML=isTest?(!raw?warn:arTests(rows,current)):(cardError?warn:"")+(reports.map(arOfficial).join("")||(!cardError?'<p class="arEmpty">'+tr("No report card has been issued for this selection.","Aucun bulletin publié pour cette sélection.","لم تصدر بطاقة نتائج لهذا الاختيار بعد.")+'</p>':""))
+ const vs=rows.filter(sbPublished),av=L=>L.reduce((a,b)=>a+b,0)/L.length,box=(l,v,g)=>'<div class="arStats"><div>'+l+'<strong><bdi dir="ltr">'+v+'</bdi></strong></div>'+(g||"")+'</div>',fin=reports.filter(x=>+x.sem<4&&Number.isFinite(x.m.fin)).map(x=>x.m.fin);
+ body.innerHTML=isTest?(!raw?warn:(vs.length>1?box(tr("Average of these tests","Moyenne de ces épreuves","متوسط هذه الاختبارات"),pc(av(vs.map(sbRatio))),'<div>'+tr("Tests taken","Épreuves passées","الاختبارات المؤداة")+'<strong>'+vs.length+'</strong></div>'):"")+arTests(rows,current)):(fin.length>1?box(tr("Cumulative average of the semesters","Moyenne cumulée des semestres","المعدل التراكمي للفصول"),pc(av(fin))):"")+(cardError?warn:"")+(reports.map(arOfficial).join("")||(!cardError?'<p class="arEmpty">'+tr("No report card has been issued for this selection.","Aucun bulletin publié pour cette sélection.","لم تصدر بطاقة نتائج لهذا الاختيار بعد.")+'</p>':""))
  for(const table of body.querySelectorAll("table")){const labels=[...table.querySelectorAll("thead th")].map(x=>x.textContent);for(const td of table.querySelectorAll("tbody td"))td.dataset.label=labels[td.cellIndex]||""}
  }
  root.onchange=e=>{if(e.target===sel("child"))selectChild();else draw()};
@@ -6589,8 +6600,11 @@ async function arPortal(u){
  const b=e.target.closest("button");if(!b)return;
  if(b.dataset.arp){mode=b.dataset.arp;if(sel("term").value===(mode==="tests"?"4":"outside"))sel("term").value="";draw()}
  if(b.hasAttribute("data-arcard")){const card=docs.find(d=>d.idx===+b.dataset.arcard);if(card)rcPrint([card.m],stuLabel(current)+" · "+card.yr+" · "+arTerm(card.sem))}
- if(b.hasAttribute("data-arprint")){const copy=body.cloneNode(true);copy.querySelectorAll("button").forEach(z=>z.remove());printDoc(arTitle()+" · "+stuLabel(current),'<h2>'+esc(stuLabel(current))+'</h2>'+copy.innerHTML)}
- };selectChild()
+ if(b.hasAttribute("data-arprint"))printDoc(arTitle()+" · "+stuLabel(current),arPaper(body))
+ };selectChild();
+ const sig=L=>L.map(x=>[x.id,x.pub,x.score,x.comment,x.resultState,x.resultDate].join()).sort().join("|");let off=null;const stop=()=>{off?.();off=null};
+ if(raw&&api.watchCol)off=api.watchCol("scores",mail,rows=>{if(!root.isConnected){stop();return}const n=keep(rows);if(sig(n)===sig(sc))return;sc=n;const v=["child","year","term","kind"].map(k=>[k,sel(k).value]),m=mode;selectChild();for(const [k,x] of v)if(k!=="child"&&[...sel(k).options].some(o=>o.value===x))sel(k).value=x;mode=m;draw()},()=>{});
+ const gone=new MutationObserver(()=>{if(!root.isConnected){stop();gone.disconnect()}});gone.observe(document.getElementById("app")||document.body,{childList:true,subtree:true})
  },0);return shell
 }
 
@@ -6599,14 +6613,15 @@ function arStatusDialog(x){
  const tr=learnerText,group=GB,students=GB.kids.filter(s=>gbVal(x,s.id)==null&&gbPubV(x,s.id)==null&&!x.sc[s.id]?.comment&&x.sc[s.id]?.count==null&&!Object.keys(x.sc[s.id]?.vals||{}).length);
  const modal=qzModal('<header class="qTop"><b>'+esc(x.title)+'</b><button type="button" class="qI" data-x aria-label="'+t("close")+'">'+nlI("qX")+'</button></header><form class="qC"><p>'+tr("Only students without marks are listed. Save, then publish in Marks. A status never counts as zero.","Seuls les élèves sans note figurent ici. Enregistrez puis publiez dans Notes. Un statut ne vaut pas zéro.","تظهر أسماء الطلاب دون درجات فقط. احفظ ثم انشر من الدرجات. لا تُحسب الحالة صفراً.")+'</p>'+students.map((s,i)=>{
  const old=x.states?.[s.id]||x.sc[s.id]?.resultState||"";
- return '<label>'+esc(stuLabel(s))+'<select data-st="'+i+'">'+(!x.sc[s.id]?.resultState?'<option value="">—</option>':"")+["pending","absent","rescheduled"].map(k=>'<option value="'+k+'" '+(k===old?"selected":"")+'>'+arState(k)+'</option>').join("")+'</select></label>'
+ const od=x.dates?.[s.id]||x.sc[s.id]?.resultDate||"";return '<div class="arSd"><label>'+esc(stuLabel(s))+'<select data-st="'+i+'">'+(!x.sc[s.id]?.resultState?'<option value="">—</option>':"")+["pending","absent","rescheduled"].map(k=>'<option value="'+k+'" '+(k===old?"selected":"")+'>'+arState(k)+'</option>').join("")+'</select></label><input type="date" data-sd="'+i+'" value="'+esc(od)+'" aria-label="'+esc(tr("New date","Nouvelle date","الموعد الجديد")+" · "+stuLabel(s))+'" '+(old==="rescheduled"?"":"hidden")+'></div>'
  }).join("")+'<div class="qActs">'+(students.length?'<button type="submit" class="btn p">'+t("save")+'</button>':'')+'<button type="button" class="btn l" data-x>'+t("cancel")+'</button></div></form>',540);
+ modal.querySelector("form").onchange=e=>{const i=e.target.dataset.st;if(i!=null)modal.querySelector('[data-sd="'+i+'"]').hidden=e.target.value!=="rescheduled"};
  modal.querySelector("form").onsubmit=async e=>{
  e.preventDefault();if(!group.ed||GB!==group||group.u.uid!==auth.user()?.uid)return;
- const states={...x.states};for(const select of modal.querySelectorAll("[data-st]")){
- const id=students[+select.dataset.st].id;delete states[id];if(select.value&&select.value!==x.sc[id]?.resultState)states[id]=select.value}
- const before=x.states;x.states=states;const button=modal.querySelector("[type=submit]");button.disabled=true;
- if(!await gbPut(x)){x.states=before;button.disabled=false;return}
+ const states={...x.states},dates={...x.dates};for(const select of modal.querySelectorAll("[data-st]")){
+ const id=students[+select.dataset.st].id;const day=select.value==="rescheduled"?modal.querySelector('[data-sd="'+select.dataset.st+'"]').value:"";delete states[id];delete dates[id];if(select.value&&(select.value!==x.sc[id]?.resultState||day!==(x.sc[id]?.resultDate||""))){states[id]=select.value;if(day)dates[id]=day}}
+ const before=[x.states,x.dates];x.states=states;x.dates=dates;const button=modal.querySelector("[type=submit]");button.disabled=true;
+ if(!await gbPut(x)){[x.states,x.dates]=before;button.disabled=false;return}
  modal.remove();gbDraw()
  }
 }
@@ -6655,6 +6670,13 @@ function sbCards(groups,family,student="",status=""){
  return `<section class="card sbCard"><div class="between"><div><small>${esc(z.cls)} · ${esc(z.day)}</small><h3 dir="auto">${esc(z.title)}</h3></div></div>${arSheet(items,family)}</section>`
  }).join("")||'<p class="empty">'+tr("No matching results.","Aucun résultat correspondant.","لا توجد نتائج مطابقة.")+'</p>'
 }
+function sbOver(groups,cl){
+ const tr=learnerText,R=cl.map(c=>{const G=groups.filter(z=>z.cid===c.id),P=G.filter(z=>z.pub.length),v=P.flatMap(z=>z.pub.map(sbRatio)),n=k=>G.reduce((a,z)=>a+z[k].length,0);return {c,P,avg:v.length?v.reduce((a,b)=>a+b,0)/v.length:null,draft:n("draft"),pend:n("pending")+P.reduce((a,z)=>a+z.wait.length,0),abs:n("absent"),re:n("rescheduled"),last:P[0]?.day||""}}).filter(x=>(x.c.studentIds||[]).length||x.P.length).sort((a,b)=>(b.avg??-1)-(a.avg??-1)||a.c.name.localeCompare(b.c.name,undefined,{numeric:true}));
+ if(!R.length)return "";
+ const need=groups.filter(z=>z.pub.length||z.absent.length||z.pending.length||z.rescheduled.length).flatMap(z=>[...["absent","rescheduled","pending"].flatMap(k=>z[k].map(x=>({...x,k,z}))),...(z.pub.length?z.wait.map(x=>({...x,k:"pending",z})):[])]).slice(0,60),nb=(k,v)=>'<td>'+(v||"—")+'</td>';
+ return '<h2 class="sbH">'+tr("Each halaqa","Chaque halaqa","كل حلقة")+'</h2><div class="arScroll"><table class="sbO"><thead><tr>'+[tr("Halaqa","Halaqa","الحلقة"),tr("Tests","Épreuves","الاختبارات"),t("mk_avg"),sbLabel("draft"),arState("pending"),arState("absent"),arState("rescheduled")].map((h,i)=>'<th scope="col"'+(i>2&&i!==4&&i!==5?' class="hs"':"")+'>'+esc(h)+'</th>').join("")+'<th scope="col" class="hs">'+tr("Last test","Dernière épreuve","آخر اختبار")+'</th></tr></thead><tbody>'+R.map(x=>'<tr><td><button type="button" data-sbc="'+esc(x.c.id)+'"><b>'+esc(nlCn(x.c))+'</b><small>'+esc(teachLabel(x.c)||"")+'</small></button></td>'+nb("",x.P.length)+'<td>'+(x.avg==null?"—":'<bdi dir="ltr">'+Math.round(x.avg)+'%</bdi><span class="bar"><u style="width:'+Math.round(x.avg)+'%"></u></span>')+'</td><td class="hs">'+(x.draft||"—")+'</td>'+nb("",x.pend)+nb("",x.abs)+'<td class="hs">'+(x.re||"—")+'</td><td class="hs">'+esc(x.last?nlD(x.last):"—")+'</td></tr>').join("")+'</tbody></table></div>'
+ +(need.length?'<details class="rqM"'+(need.length<9?" open":"")+'><summary><b>'+tr("Students who still need this test","Élèves qui doivent encore passer l’épreuve","طلاب لم يؤدوا الاختبار بعد")+'</b> <span>'+need.length+'</span></summary><div>'+need.map(x=>rRow(esc(x.name),[esc(x.z.title),esc(nlCn({name:x.z.cls})),esc(nlD(x.z.day)),x.k==="rescheduled"&&x.resultDate?esc(tr("New date: ","Nouvelle date : ","الموعد الجديد: ")+nlD(x.resultDate)):""].filter(Boolean).join(" · "),{side:arBadge(x.k)})).join("")+'</div></details>':"")+'<h2 class="sbH">'+tr("All results","Tous les résultats","كل النتائج")+'</h2>'
+}
 function sbHistory(s,sc){
  const rows=sc.filter(x=>x.sid===s.id&&sbPublished(x)).sort((a,b)=>sbDate(b).localeCompare(sbDate(a)));
  return '<details class="card sbCard"><summary><b>'+t("scoreBook")+' · '+sbLabel("pub")+' ('+rows.length+')</b></summary>'+rows.map(x=>'<div class="between" style="padding:10px 0;border-bottom:1px solid var(--line)"><span>'+esc(sbDate(x))+' · '+esc(sbTitle(x))+'</span><b dir="ltr">'+rpR(x.score)+' / '+Number(x.outOf)+'</b></div>').join("")+sbLink()+'</details>'
@@ -6666,7 +6688,7 @@ async function sbPage(u){
  const [people,sc,cl,as]=await Promise.all([family?(u.role==="student"?learnerProfiles(em):api.list("students",mail)):api.list("students",all?null:["teacherUids","array-contains",u.uid]),api.list("scores",family?mail:all?null:mine),family?[]:mkClasses(u),family?[]:api.list("assess",all?null:mine)]);
  const groups=sbGroups(sc,people,cl,as,family);
  const opt=(k,l)=>'<option value="'+esc(k)+'">'+esc(l)+'</option>',sel=(id,label,opts)=>'<label>'+label+'<select id="sb'+id+'">'+opt("",tr("All","Tout","الكل"))+opts+'</select></label>';
- const html=head(t("scoreBook"),family?tr("Published results only","Résultats publiés uniquement","النتائج المنشورة فقط"):tr("Rank and average use published marks only. Awaiting means no mark is recorded for this test.","Seules les notes publiées comptent pour le classement et la moyenne. En attente signifie qu’aucune note n’est enregistrée pour cette épreuve.","الترتيب والمتوسط للدرجات المنشورة فقط. الانتظار يعني عدم تسجيل درجة لهذا الاختبار."),'<button class="btn l" data-v="marks">'+t("marks")+'</button>')+`
+ const html=head(t("scoreBook"),family?tr("Published results only","Résultats publiés uniquement","النتائج المنشورة فقط"):tr("Rank and average use published marks only. Awaiting means no mark is recorded for this test.","Seules les notes publiées comptent pour le classement et la moyenne. En attente signifie qu’aucune note n’est enregistrée pour cette épreuve.","الترتيب والمتوسط للدرجات المنشورة فقط. الانتظار يعني عدم تسجيل درجة لهذا الاختبار."),'<button class="btn l" data-v="marks">'+t("marks")+'</button>')+sbOver(groups,cl)+arKey()+`
  <div class="card sbFilters">
  ${sel("Class",t("cls"),[...new Map(groups.map(z=>[z.cid,z.cls]))].map(([id,n])=>opt(id,n)).join(""))}
  ${sel("Student",t("student"),people.map(s=>opt(s.id,stuLabel(s))).join(""))}
@@ -6681,8 +6703,8 @@ async function sbPage(u){
  const value=k=>document.getElementById("sb"+k)?.value||"",filters=document.querySelector(".sbFilters");
  const draw=()=>{const G=groups.filter(z=>(!value("Class")||value("Class")===z.cid)&&(!value("Test")||value("Test")===z.title)&&(!value("Subject")||value("Subject")===sbSubject(z))&&(!value("From")||z.day>=value("From"))&&(!value("To")||z.day<=value("To")));body.innerHTML=sbCards(G,family,value("Student"),value("Status"))};
  if(!family)document.getElementById("sbStatus").value="pub";
- filters.onchange=draw;document.getElementById("sbClear").onclick=()=>{filters.querySelectorAll("select,input").forEach(x=>x.value="");if(!family)document.getElementById("sbStatus").value="pub";draw()};
- document.getElementById("sbPrint").onclick=()=>printDoc(t("scoreBook"),body.innerHTML)
+ filters.onchange=draw;document.querySelectorAll("[data-sbc]").forEach(b=>b.onclick=()=>{const c=document.getElementById("sbClass");c.value=b.dataset.sbc;if(c.selectedIndex<0)c.value="";draw();filters.scrollIntoView({behavior:"smooth",block:"start"})});document.getElementById("sbClear").onclick=()=>{filters.querySelectorAll("select,input").forEach(x=>x.value="");if(!family)document.getElementById("sbStatus").value="pub";draw()};
+ document.getElementById("sbPrint").onclick=()=>printDoc(t("scoreBook"),arPaper(body))
  },0);return html
 }
 function sbSubject(z){const a=z.a;return a.subj?.k?tpNm(a.subj.k,a.subj):a.typeName||tyName(a)||""}
