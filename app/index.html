@@ -440,6 +440,9 @@ body.nl{--bg:light-dark(#fff,#0b1f16);--bg2:light-dark(#f4f8f5,#10291d);--line:l
 .arSheet .arBadge,.arTop .arBadge{font-size:12px;font-weight:700;padding:3px 8px}
 .arSheet .draft,.arSheet .wait{background:#f4efdf;color:#624511}
 @media(max-width:640px){.arPortal .arSheet td{min-width:0;max-width:none;padding:5px 0!important;border:0!important}.arPortal .arSheet tr{padding:8px 14px}.arPortal .arSheet td:before{font-weight:600}.arPortal .arSheet td:nth-child(8):has(bdi:empty){display:none}}
+.tbS{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);margin:0 0 22px;position:relative}.tbS::-webkit-scrollbar{display:none}.tbS button{flex:none;font:inherit;font-size:15px;font-weight:500;color:var(--soft);background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:11px 14px;min-height:46px;cursor:pointer;white-space:nowrap}.tbS button:hover{color:var(--ink)}.tbS button[aria-current]{color:var(--ng);border-color:var(--ng);font-weight:600}.tbS.s{border:0;gap:6px;margin-top:-8px}.tbS.s button{border:1px solid var(--line);border-radius:99px;padding:6px 15px;min-height:38px;font-size:14px}.tbS.s button[aria-current]{border-color:var(--ng)}
+@media(max-width:699px){.tbS{margin-inline:-16px;padding-inline:10px}.tbS button{padding:11px 12px}}
+.arTabs[hidden]{display:none!important}.sbMore{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:4px 0 26px;color:var(--soft);font-size:14px}
 .sbO{width:100%;border-collapse:collapse;font-size:15px}.sbO th{color:var(--soft);font-weight:500;font-size:14px;text-align:start;white-space:nowrap}.sbO th,.sbO td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}.sbO td:not(:first-child),.sbO th:not(:first-child){text-align:center}.sbO button{font:inherit;color:var(--ink);background:none;border:0;padding:0;text-align:start;cursor:pointer}.sbO button b{color:var(--ng);font-weight:600}.sbO small{display:block;color:var(--soft)}.sbO .bar{display:block;height:5px;border-radius:5px;background:var(--line);margin-top:5px;min-width:70px;overflow:hidden}.sbO .bar u{display:block;height:100%;background:var(--green)}
 .sbH{font-size:19px;font-weight:600;margin:26px 0 8px}.sbH:first-of-type{margin-top:4px}
 .arPortal [data-arbody]>.arStats{border-radius:14px;margin-bottom:14px}button.arBadge{border:0;font-family:inherit;cursor:pointer}.arBadge.wait,.arSheet .wait{background:#fff2cb;color:#694900}.arK{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--soft);margin:12px 0}.arK .arBadge{padding:3px 8px;font-size:12px;font-weight:700}.arSd{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:8px;align-items:end}.arSd label{margin:0}.arSd input{min-width:0;margin:0}.arSd input[hidden]{display:none}.gbT td input[placeholder="Re"]::placeholder{color:light-dark(#194886,#b3ccf7);opacity:1}
@@ -561,7 +564,7 @@ Object.assign(I.en,{"mkg_Bp": "Very good", "mkg_Cp": "Good", "mkg_Dp": "Satisfac
 let SCON=null;const scx=x=>SCON&&typeof x==="string"?SCON(x):x;
 const t=k=>scx(I[lang][k]??I.en[k]??k);
 // ---- new-version check: an old saved copy offers a one-tap update ----
-const BUILD="20261229.2";
+const BUILD="20261229.3";
 const platformHome="https://ridwanacademy-website.pages.dev/app/";
 const fixedRelease=/^[a-f0-9]{8}\.ridwanacademy-website\.pages\.dev$/i.test(location.hostname);
 const upText=(en,fr,ar)=>lang==="ar"?ar:lang==="fr"?fr:en;
@@ -973,7 +976,7 @@ async function render(){
  const nav=navFor(u);if(!view||!nav.some(n=>n[0]===view))view=nav[0][0];
  app.innerHTML=`<header class="top"><img src="${LG(64)}" alt=""><div><b>${t("appName")}</b><small>${t("platform")}</small></div><span class="sp"></span><span id="instSlot">${installBtn()}</span>${langBtns()}<button class="out" id="refBtn" title="${esc(t("rf_btn"))}" aria-label="${esc(t("rf_btn"))}">🔄</button>${u?`<button class="out" id="gsBtn" title="${esc(t("gs_title"))}" aria-label="${esc(t("gs_title"))}">🔍</button>`:""}${isIdEmail(u.email)?"":`<button class="out" id="pwBtn" title="${esc(t("pw_change"))}">🔑</button>`}<button class="out" id="out">${t("logout")}</button></header>
  ${versionLine()}<div class="p4links">${nav.filter(([k])=>["centre","insights","planner15","myPlan15","revisionWeek"].includes(k)).map(([k,i])=>`<button class="btn l s" data-v="${k}">${i} ${t(k)}</button>`).join("")}</div><div id="testNotice" aria-live="polite"></div><div class="layout"><nav class="side"><div class="who"><b>${esc(userLabel(u))}</b>${isIdEmail(u.email)?"ID "+esc(u.email.split("@")[0].split(".")[0]):esc(u.email)}<br><span class="role">${t(u.role)}</span></div>${nav.map(([k,i])=>`<button data-v="${k}" ${k===view?'aria-current="page"':""}><span>${i}</span>${t(k)}</button>`).join("")}</nav>
- <main id="main"><div class="empty">…</div></main></div>
+ <main id="main">${nlOn(u)?tbBar(u):""}<div class="empty">…</div></main></div>
  <nav class="tabs">${(([pri,rest])=>pri.map(([k,i])=>`<button data-v="${k}" ${k===view?'aria-current="page"':""}><span class="ic">${i}</span>${t(k)}</button>`).join("")+(rest.length?`<button id="moreBtn" ${rest.some(n=>n[0]===view)?'aria-current="page"':""}><span class="ic">${(rest.find(n=>n[0]===view)||[])[1]||"☰"}</span>${rest.some(n=>n[0]===view)?t(view):t("more")}</button>`:""))(splitNav(nav))}</nav>`;
  nlShell(u,nav);testNotice(u); document.getElementById("moreBtn")?.addEventListener("click",()=>{const o=document.querySelector(".msheet");if(o)o.remove();else moreSheet()});
  document.getElementById("out").onclick=async()=>{await paOffFast();await auth.signOut();render()};
@@ -996,8 +999,8 @@ async function render(){
  const pwB=document.getElementById("pwBtn");if(pwB)pwB.onclick=()=>{const m=info("🔑 "+t("pw_change"),`<label>${t("pw_old")}<input id="pwO" type="password" autocomplete="current-password" dir="ltr"></label><label>${t("pw_new")}<input id="pwN" type="password" autocomplete="new-password" dir="ltr" minlength="8"></label><label>${t("pw_new2")}<input id="pwN2" type="password" autocomplete="new-password" dir="ltr"></label><p class="muted" style="font-size:13px">${t("pw_rule")}</p><div class="err" id="pwErr" role="alert"></div>`,`<button type="button" class="btn p" id="pwGo">${t("save")}</button>`);
   m.querySelector("#pwGo").onclick=async()=>{const o=m.querySelector("#pwO").value,n=m.querySelector("#pwN").value,n2=m.querySelector("#pwN2").value,er=m.querySelector("#pwErr");er.textContent="";if(n!==n2){er.textContent=t("pw_mismatch");return}const b=m.querySelector("#pwGo");b.disabled=true;try{await auth.changePw(o,n);m.remove();toast("✓ "+t("pw_done"))}catch(x){er.textContent=x.message;b.disabled=false}}};
  const main=document.getElementById("main");
- try{main.innerHTML=(isRO(u,view)?`<div class="banner">👁️ ${t("viewOnly")}</div>`:"")+(MODE==="demo"?`<div class="banner">${t("demoBanner")} <button class="btn l s" data-reset>${t("resetDemo")}</button></div>`:"")+await VIEWS[view](u)}catch(x){main.innerHTML=`<div class="err">${esc(x.message)}</div>`}
- if(main.isConnected&&main.querySelector("#ops")&&auth.user()?.uid===u.uid)opsStart(main.querySelector("#ops"),u);
+ tbShow();try{main.innerHTML=(nlOn(u)?tbBar(u):"")+(isRO(u,view)?`<div class="banner">👁️ ${t("viewOnly")}</div>`:"")+(MODE==="demo"?`<div class="banner">${t("demoBanner")} <button class="btn l s" data-reset>${t("resetDemo")}</button></div>`:"")+await VIEWS[view](u)}catch(x){main.innerHTML=(nlOn(u)?tbBar(u):"")+`<div class="err">${esc(x.message)}</div>`}
+ tbShow();if(main.isConnected&&main.querySelector("#ops")&&auth.user()?.uid===u.uid)opsStart(main.querySelector("#ops"),u);
  refreshUnread();
 }
 let STU_SORT="id";
@@ -2077,7 +2080,7 @@ const VIEWS={observe:observeView,cal7:calendar7,course7,desk7,own7:desk7,insight
  async applicants(u){return applicantsView(u)},
  async marks(u){return marksView(u)},
  async scoreBook(u){return sbPage(u)},
- async rcards(u){return rcardsView(u)},
+ async rcards(u){return sbFamily(u)?arPortal(u,"official"):rcardsView(u)},
  async library(){setTimeout(()=>location.href="/library/",50);return head("📗 "+t("library"))+`<p class="muted">⏳</p>`},
  async noms(u){return nomsView(u)},
  async hof(u){return hofView(u)},
@@ -6295,20 +6298,34 @@ const NL_HOST=/^newlook\./i.test(location.hostname);
 const nlOn=(u=auth.user())=>{if(!u||!["teacher","parent","admin","student","principal"].includes(u.role))return false;if(NLBAD)return false;try{return localStorage.getItem("ra-look")!=="old"}catch(e){return true}};
 const nlPri=u=>u.role==="teacher"?["myClasses","lessonReg","revisionWeek","marks","messages"]:u.role==="admin"?["dash","lessonReg","students","marks","messages"]:u.role==="principal"?["dash","lessonReg","students","reports","messages"]:u.role==="student"?["myLearning","scoreBook","messages","library"]:["children","scoreBook","messages","library"];
 function nlLabel(k){if(k==="scoreBook"&&auth.user()&&sbFamily(auth.user()))return learnerText("Results","Résultats","النتائج");const tr=learnerText;return {dash:tr("Today","Aujourd’hui","اليوم"),myClasses:auth.user()?.role==="admin"?tr("My halaqat","Mes halaqat","حلقاتي"):tr("Today","Aujourd’hui","اليوم"),children:tr("Home","Accueil","الرئيسية"),myLearning:tr("Home","Accueil","الرئيسية"),revisionWeek:auth.user()?.role==="teacher"?tr("Students","Élèves","الطلاب"):auth.user()?.role==="student"?tr("My profile","Mon profil","ملفي"):t("revisionWeek"),lessonReg:tr("Record a lesson","Noter un cours","تسجيل درس")}[k]||t(k)}
-function nlGroups(u,nav){const tr=learnerText,pri=nlPri(u),G=["admin","principal"].includes(u.role)?[[tr("Students","Élèves","الطلاب"),["applicants","attendanceLog","dayops","conduct","revisionWeek"]],[tr("Teaching","Enseignement","التدريس"),["classes","week","teachers","myClasses","lessonReg","homework","tracker","lsum","planner15","desk7","observe","hours9","course7"]],[tr("Marks and reports","Notes et bilans","الدرجات والتقارير"),["scoreBook","rcards","examtt","progress","insights","reports","noms","hof","certs"]],[tr("Families and news","Familles et annonces","الأسر والإعلانات"),["news","survey","cal7","rules","library","centre"]],[u.role==="admin"?tr("Money and settings","Finances et réglages","المالية والإعدادات"):tr("Other","Autres","أخرى"),[]]]:[[u.role==="teacher"?tr("Teaching","Enseignement","التدريس"):tr("Learning","Apprentissage","التعلّم"),[...(u.role==="student"?["revisionWeek"]:[]),"lessonReg","attendanceLog","week","dayops","conduct","homework","planner15","myPlan15","tracker","lsum","course7","own7"]],[tr("Marks and reports","Notes et bilans","الدرجات والتقارير"),["marks","scoreBook","rcards","examtt","progress","insights","reports","noms","hof"]],[tr("Academy","Académie","الأكاديمية"),[]]];
- const rest=nav.map(n=>n[0]).filter(k=>!pri.includes(k)),used=new Set(G.flatMap(g=>g[1]));G.at(-1)[1]=rest.filter(k=>!used.has(k));return G.map(([n,l])=>[n,l.filter(k=>rest.includes(k))]).filter(g=>g[1].length)}
-const nlNb=(k,on)=>`<button data-v="${k}" ${on?'aria-current="page"':""}>${nlI(k)}<span>${esc(nlLabel(k))}</span></button>`;
+// ---- pages that do the same job share one menu entry; the pages themselves are unchanged and open as tabs ----
+const TB=[["marks",["marks","scoreBook","rcards","lsum","progress","insights"],["Marks","Notes","الدرجات"]],["students",["students","revisionWeek"],["Students","Élèves","الطلاب"]],["attendanceLog",["attendanceLog","dayops"],["Attendance","Présences","الحضور"]],["teachers",["teachers","hours9"],["Teachers","Enseignants","المعلمون"]],["observe",["observe","desk7"],["Supervision","Supervision","الإشراف"]],["week",["week","examtt","cal7"],["Timetable","Calendrier","المواعيد"]],["tracker",["tracker","planner15","myPlan15","course7"],["Lessons and plans","Leçons et plans","الدروس والخطط"]],["noms",["noms","hof","certs"],["Achievements","Réussites","الإنجازات"]],["news",["news","survey"],["News","Actualités","الأخبار"]],["school",["school","accounts","changes"],["Settings","Réglages","الإعدادات"]]];
+const TBN={scoreBook:["Scores","Résultats","النتائج"],students:["List","Liste","القائمة"],revisionWeek:["Files","Dossiers","الملفات"],hours9:["Hours","Heures","الساعات"],observe:["Observations","Observations","الملاحظات"],desk7:["Registers","Registres","السجلات"],examtt:["Exams","Examens","الاختبارات"],cal7:["Calendar","Dates","التقويم"],week:["Week","Semaine","الأسبوع"],course7:["Curriculum","Programme","المنهج"],planner15:["Planner","Plan","الخطة"]};
+const TBL={},TBV={uid:"",cid:"",sbn:5};
+function tbOf(k,nav=navFor(auth.user())){const g=TB.find(x=>x[1].includes(k));if(!g)return null;const on=g[1].filter(v=>nav.some(n=>n[0]===v)),tabs=on.filter(v=>v!=="insights"||!on.includes("progress"));if(tabs.length<2)return null;
+ return {id:g[0],on,tabs,label:g[0]==="marks"&&sbFamily(auth.user())?learnerText("Results","Résultats","النتائج"):learnerText(...g[2])}}
+const tbId=(k,nav)=>tbOf(k,nav)?.id||k,tbUniq=(l,nav)=>[...new Set(l.map(k=>tbId(k,nav)))];
+const tbTab=k=>sbFamily(auth.user())?k==="marks"?learnerText("This month","Ce mois","هذا الشهر"):k==="scoreBook"?learnerText("Tests","Épreuves","الاختبارات"):TBN[k]?learnerText(...TBN[k]):nlLabel(k):TBN[k]?learnerText(...TBN[k]):nlLabel(k);
+function tbBar(u){const g=tbOf(view);if(!g)return "";const up=view==="insights"&&g.tabs.includes("progress")?"progress":view,b=(k,on,l)=>`<button type="button" data-v="${k}" ${on?'aria-current="page"':""}>${esc(l)}</button>`;TBL[g.id]=up;
+ return `<nav class="tbS" aria-label="${esc(g.label)}">${g.tabs.map(k=>b(k,k===up,tbTab(k))).join("")}</nav>`+(up==="progress"&&g.on.includes("insights")?`<nav class="tbS s" aria-label="${esc(nlLabel("progress"))}">${b("progress",view==="progress",learnerText("Month","Mois","الشهر"))}${b("insights",view==="insights",nlLabel("insights"))}</nav>`:"")}
+const tbShow=()=>document.querySelector(".tbS:not(.s) [aria-current]")?.scrollIntoView({block:"nearest",inline:"center"});
+// the class and the month chosen on one tab stay chosen on the next one
+document.addEventListener("change",e=>{const x=e.target,v=x.value;if(x.id==="sbClass"&&!v)TBV.cid="";if(["mkc","pgC","lscls","sbClass","f5class"].includes(x.id)&&v&&!sbFamily(auth.user())){TBV.uid=auth.user().uid;TBV.cid=v;if(x.id!=="mkc")MK.cid=v;if(x.id!=="pgC")PG.cid=v;if(x.id!=="lscls")LSS.cid=v;if(x.id!=="f5class")focusState={uid:auth.user().uid,cid:v,sid:""}}
+ else if(["mkm","pgM"].includes(x.id)&&/^\d{4}-\d\d$/.test(v)){if(x.id==="mkm")PG.month=v;else{MK.month=v;MK.per=v}}},true);
+function nlGroups(u,nav){const tr=learnerText,pri=tbUniq(nlPri(u),nav),G=["admin","principal"].includes(u.role)?[[tr("Students","Élèves","الطلاب"),["applicants","attendanceLog","dayops","conduct","revisionWeek"]],[tr("Teaching","Enseignement","التدريس"),["classes","week","teachers","myClasses","lessonReg","homework","tracker","lsum","planner15","desk7","observe","hours9","course7"]],[tr("Marks and reports","Notes et bilans","الدرجات والتقارير"),["scoreBook","rcards","examtt","progress","insights","reports","noms","hof","certs"]],[tr("Families and news","Familles et annonces","الأسر والإعلانات"),["news","survey","cal7","rules","library","centre"]],[u.role==="admin"?tr("Money and settings","Finances et réglages","المالية والإعدادات"):tr("Other","Autres","أخرى"),[]]]:[[u.role==="teacher"?tr("Teaching","Enseignement","التدريس"):tr("Learning","Apprentissage","التعلّم"),[...(u.role==="student"?["revisionWeek"]:[]),"lessonReg","attendanceLog","week","dayops","conduct","homework","planner15","myPlan15","tracker","lsum","course7","own7"]],[tr("Marks and reports","Notes et bilans","الدرجات والتقارير"),["marks","scoreBook","rcards","examtt","progress","insights","reports","noms","hof"]],[tr("Academy","Académie","الأكاديمية"),[]]];
+ const rest=tbUniq(nav.map(n=>n[0]),nav).filter(k=>!pri.includes(k)),used=new Set();for(const g of G)g[1]=tbUniq(g[1],nav).filter(k=>rest.includes(k)&&!used.has(k)&&used.add(k));G.at(-1)[1]=[...G.at(-1)[1],...rest.filter(k=>!used.has(k))];return G.map(([n,l])=>[n,l.filter(k=>rest.includes(k))]).filter(g=>g[1].length)}
+const nlNb=(k,on)=>{const g=TB.some(x=>x[0]===k)?tbOf(TB.find(x=>x[0]===k)[1].find(v=>tbOf(v))||k):null,v=g?g.tabs.includes(TBL[k])?TBL[k]:g.tabs[0]:k;return `<button data-v="${v}" ${g?`data-tabs="${g.on.join(" ")}"`:""} ${on?'aria-current="page"':""}>${nlI(k)}<span>${esc(g?g.label:nlLabel(k))}</span></button>`};
 const nlTools=u=>`<button data-nlt="refBtn">${nlI("refresh")}<span>${esc(t("rf_btn"))}</span></button>${isIdEmail(u.email)?"":`<button data-nlt="pwBtn">${nlI("key")}<span>${esc(t("pw_change"))}</span></button>`}<button data-nlt="out">${nlI("out")}<span>${esc(t("logout"))}</span></button>`;
 function nlShell(u,nav){document.body.classList.toggle("nl",nlOn(u));if(!nlOn(u))return;
- const pri=nlPri(u).filter(k=>nav.some(n=>n[0]===k)),G=nlGroups(u,nav),inRest=!pri.includes(view),more=esc(t("more"));
+ const cur=tbId(view,nav),pri=tbUniq(nlPri(u).filter(k=>nav.some(n=>n[0]===k)||tbOf(k,nav)),nav),G=nlGroups(u,nav),inRest=!pri.includes(cur),more=esc(t("more"));
  const side=document.querySelector("nav.side"),tabs=document.querySelector("nav.tabs"),top=document.querySelector("header.top");
- side.innerHTML=`<div class="nlbrand"><img src="${LG(64)}" alt=""><span>${learnerText("Ridwan Online Academy","Académie Ridwan","أكاديمية رضوان")}</span></div>${pri.map(k=>nlNb(k,k===view)).join("")}<button class="nlrail" data-nlmore ${inRest?'aria-current="page"':""}>${nlI("more")}<span>${more}</span></button><details ${inRest?"open":""}><summary>${nlI("more")}<span>${more}</span></summary>${G.map(([n,l])=>`<h4>${esc(n)}</h4>${l.map(k=>nlNb(k,k===view)).join("")}`).join("")}</details><div class="nlwho"><b>${esc(userLabel(u))}</b><br>${t(u.role)}</div>${`<details><summary>${nlI("key")}<span>${learnerText("Account","Compte","الحساب")}</span></summary>${nlTools(u)}</details>`}`;
- tabs.innerHTML=pri.map(k=>k==="lessonReg"?nlNb(k,k===view).replace(/<span>[^<]*/,"<span>"+learnerText("Record","Noter","تسجيل")).replace("<button ",`<button aria-label="${esc(nlLabel(k))}" `):nlNb(k,k===view)).join("")+`<button data-nlmore ${inRest?'aria-current="page"':""}>${nlI("more")}<span>${more}</span></button>`;
+ side.innerHTML=`<div class="nlbrand"><img src="${LG(64)}" alt=""><span>${learnerText("Ridwan Online Academy","Académie Ridwan","أكاديمية رضوان")}</span></div>${pri.map(k=>nlNb(k,k===cur)).join("")}<button class="nlrail" data-nlmore ${inRest?'aria-current="page"':""}>${nlI("more")}<span>${more}</span></button><details ${inRest?"open":""}><summary>${nlI("more")}<span>${more}</span></summary>${G.map(([n,l])=>`<h4>${esc(n)}</h4>${l.map(k=>nlNb(k,k===cur)).join("")}`).join("")}</details><div class="nlwho"><b>${esc(userLabel(u))}</b><br>${t(u.role)}</div>${`<details><summary>${nlI("key")}<span>${learnerText("Account","Compte","الحساب")}</span></summary>${nlTools(u)}</details>`}`;
+ tabs.innerHTML=pri.map(k=>k==="lessonReg"?nlNb(k,k===cur).replace(/<span>[^<]*/,"<span>"+learnerText("Record","Noter","تسجيل")).replace("<button ",`<button aria-label="${esc(nlLabel(k))}" `):nlNb(k,k===cur)).join("")+`<button data-nlmore ${inRest?'aria-current="page"':""}>${nlI("more")}<span>${more}</span></button>`;
  const gs=document.getElementById("gsBtn");if(gs){gs.className="nlb";gs.innerHTML=nlI("search")}
  top.insertAdjacentHTML("beforeend",`<button class="nlb" data-v="centre" aria-label="${esc(t("centre"))}">${nlI("centre")}</button>`);
  const ver=document.querySelector(".raBuild");if(ver)document.querySelector(".layout").after(ver)}
-function nlMore(){const u=auth.user();document.querySelectorAll(".msheet").forEach(x=>x.remove());const m=document.createElement("div");m.className="msheet";
- m.innerHTML=`<div class="mpanel" role="dialog" aria-label="${esc(t("more"))}"><div class="mgrip"></div>${nlGroups(u,navFor(u)).map(([n,l])=>`<h4>${esc(n)}</h4><div class="mgrid">${l.map(k=>nlNb(k,k===view)).join("")}</div>`).join("")}<h4>${learnerText("Account","Compte","الحساب")}</h4><div class="mgrid">${nlTools(u)}</div></div>`;
+function nlMore(){const u=auth.user(),cur=tbId(view);document.querySelectorAll(".msheet").forEach(x=>x.remove());const m=document.createElement("div");m.className="msheet";
+ m.innerHTML=`<div class="mpanel" role="dialog" aria-label="${esc(t("more"))}"><div class="mgrip"></div>${nlGroups(u,navFor(u)).map(([n,l])=>`<h4>${esc(n)}</h4><div class="mgrid">${l.map(k=>nlNb(k,k===cur)).join("")}</div>`).join("")}<h4>${learnerText("Account","Compte","الحساب")}</h4><div class="mgrid">${nlTools(u)}</div></div>`;
  m.addEventListener("click",e=>{if(e.target===m)m.remove()});document.body.appendChild(m);paintUnread()}
 document.addEventListener("click",e=>{const b=e.target.closest?.("[data-nlmore],[data-nlt],[data-nlk],[data-nlrec],[data-nlgo]");if(!b)return;const d=b.dataset;
  if(d.nlmore!=null){const o=document.querySelector(".msheet");if(o)o.remove();else nlMore();return}
@@ -6569,7 +6586,7 @@ function arOfficial(card){
  ${m.half?'<p>'+tr("Some components were unavailable when issued.","Certaines composantes manquaient lors de la publication.","لم تتوفر بعض الدرجات عند الإصدار.")+'</p>':""}
  ${m.comment?'<p dir="auto" class="arNote">'+esc(m.comment)+'</p>':""}</section>`
 }
-async function arPortal(u){
+async function arPortal(u,only=""){
  const tr=learnerText,em=u.email.toLowerCase(),mail=["parentEmails","array-contains",em];
  if(!sbFamily(u)||!sbAllowed(u))return "";
  const [people,raw,issued,sy]=await Promise.all([u.role==="student"?learnerProfiles(em):api.list("students",mail),api.list("scores",mail).catch(()=>null),api.list("repcards",[mail,["shared","==",true]]).catch(()=>null),syLoad()]);
@@ -6581,22 +6598,22 @@ async function arPortal(u){
  const opt=(v,l)=>'<option value="'+esc(v)+'">'+esc(l)+'</option>',all=tr("All","Tout","الكل");
  const choose=(k,title,list)=>'<label>'+title+'<select data-ar="'+k+'">'+list+'</select></label>';
  const test=tr("Individual tests","Épreuves individuelles","نتائج الاختبارات"),official=tr("Official results","Résultats officiels","النتائج الرسمية");
- const shell=`<section class="arPortal" id="arPortal"><header class="arHero"><img alt="" src="${esc(LG(64))}" width="46" height="46"><div><small>${esc(ORGN())}</small><h1>${arTitle()}</h1></div><button type="button" class="btn l" data-arprint>${tr("Print / PDF","Imprimer / PDF","طباعة / PDF")}</button></header>
+ const shell=`<section class="arPortal" id="arPortal"><header class="arHero"><img alt="" src="${esc(LG(64))}" width="46" height="46"><div><small>${esc(ORGN())}</small><h1>${only==="official"?t("rcards"):arTitle()}</h1></div><button type="button" class="btn l" data-arprint>${tr("Print / PDF","Imprimer / PDF","طباعة / PDF")}</button></header>
  <div class="arPick">${choose("child",t("student"),people.map((s,i)=>opt(i,stuLabel(s))).join(""))}${choose("year",tr("Academic year","Année scolaire","العام الدراسي"),"")}${choose("term",tr("Semester","Semestre","الفصل الدراسي"),"")}${choose("kind",tr("Assessment","Épreuve","الاختبار"),"")}</div>
- <div class="arTabs" role="group" aria-label="${arTitle()}"><button type="button" data-arp="tests">${test}</button><button type="button" data-arp="official">${official}</button></div>
- <div data-arbody aria-live="polite"></div>${arKey().replace(/<span>(?:(?!<\/span>).)*draft.*?<\/span>/,"")}<button type="button" class="btn l" data-v="marks">${tr("View grade breakdown","Voir le détail des notes","عرض تفاصيل الدرجات")}</button></section>`;
+ <div class="arTabs" ${only?"hidden":""} role="group" aria-label="${arTitle()}"><button type="button" data-arp="tests">${test}</button><button type="button" data-arp="official">${official}</button></div>
+ <div data-arbody aria-live="polite"></div>${only==="official"?"":arKey().replace(/<span>(?:(?!<\/span>).)*draft.*?<\/span>/,"")}${tbOf("marks")?"":`<button type="button" class="btn l" data-v="marks">${tr("View grade breakdown","Voir le détail des notes","عرض تفاصيل الدرجات")}</button>`}</section>`;
  const rootId=u.uid;
  setTimeout(()=>{
  const root=document.getElementById("arPortal");if(!root||auth.user()?.uid!==rootId)return;
  const sel=k=>root.querySelector('[data-ar="'+k+'"]'),body=root.querySelector("[data-arbody]");
- let mode="tests",current,docs,L;
+ let mode=only||"tests",current,docs,L;if(people[NLK])sel("child").value=NLK;
  const fill=(k,entries)=>{sel(k).innerHTML=opt("",all)+entries.join("")};
  function selectChild(){
  current=people[+sel("child").value];docs=cards.filter(c=>c.sid===current.id).sort((a,b)=>String(b.yr).localeCompare(String(a.yr))||b.sem-a.sem);
  L=sc.filter(x=>x.sid===current.id).map(x=>{const [yr,sem]=arPeriod(x,docs,sy);return {...x,yr,sem}}).sort((a,b)=>sbDate(b).localeCompare(sbDate(a)));
  fill("year",[...new Set([...L,...docs].map(x=>String(x.yr)))].sort().reverse().map(x=>opt(x,x)));
  fill("term",[1,2,3,4].map(n=>opt(n,arTerm(n))).concat(L.some(x=>x.sem==="outside")?[opt("outside",tr("Outside scheduled terms","Hors semestre","خارج الفصول"))]:[]));
- fill("kind",[...new Set(L.map(sbTitle))].map(x=>opt(x,x)));mode=L.length||!docs.length?"tests":"official";draw()
+ fill("kind",[...new Set(L.map(sbTitle))].map(x=>opt(x,x)));mode=only||(L.length||!docs.length?"tests":"official");draw()
  }
  function draw(){
  const isTest=mode==="tests",match=x=>(!sel("year").value||sel("year").value===String(x.yr))&&(!sel("term").value||sel("term").value===String(x.sem));
@@ -6608,7 +6625,7 @@ async function arPortal(u){
  body.innerHTML=isTest?(!raw?warn:(vs.length>1?box(tr("Average of these tests","Moyenne de ces épreuves","متوسط هذه الاختبارات"),pc(av(vs.map(sbRatio))),'<div>'+tr("Tests taken","Épreuves passées","الاختبارات المؤداة")+'<strong>'+vs.length+'</strong></div>'):"")+arTests(rows,current)):(fin.length>1?box(tr("Cumulative average of the semesters","Moyenne cumulée des semestres","المعدل التراكمي للفصول"),pc(av(fin))):"")+(cardError?warn:"")+(reports.map(arOfficial).join("")||(!cardError?'<p class="arEmpty">'+tr("No report card has been issued for this selection.","Aucun bulletin publié pour cette sélection.","لم تصدر بطاقة نتائج لهذا الاختيار بعد.")+'</p>':""))
  for(const table of body.querySelectorAll("table")){const labels=[...table.querySelectorAll("thead th")].map(x=>x.textContent);for(const td of table.querySelectorAll("tbody td"))td.dataset.label=labels[td.cellIndex]||""}
  }
- root.onchange=e=>{if(e.target===sel("child"))selectChild();else draw()};
+ root.onchange=e=>{if(e.target===sel("child")){NLK=+sel("child").value;selectChild()}else draw()};
  root.onclick=e=>{
  if(auth.user()?.uid!==rootId)return;
  const b=e.target.closest("button");if(!b)return;
@@ -6647,7 +6664,7 @@ const sbTitle=x=>x.wk?wkT(x):opT(x);
 const sbDate=x=>x.date||x.month+"-01";
 const sbRatio=x=>100*x.score/x.outOf;
 const sbLabel=k=>arState(k)||({pub:learnerText("Published","Publié","منشور"),draft:learnerText("Draft","Brouillon","مسودة"),wait:learnerText("Awaiting assessment","En attente d’évaluation","بانتظار التقييم")})[k];
-const sbLink=()=>'<button type="button" class="btn l" data-v="scoreBook">'+esc(nlLabel("scoreBook"))+' →</button>';
+const sbLink=()=>tbOf(view)?"":'<button type="button" class="btn l" data-v="scoreBook">'+esc(nlLabel("scoreBook"))+' →</button>';
 function sbRank(rows){
  let prev=null,rank=0;
  return [...rows].sort((a,b)=>sbRatio(b)-sbRatio(a)||a.name.localeCompare(b.name)).map((r,i)=>{
@@ -6676,13 +6693,14 @@ function sbGroups(scores,people,classes,assess,family){
  z.pub=sbRank(z.pub)}
  return [...G.values()].sort((a,b)=>b.day.localeCompare(a.day)||a.cls.localeCompare(b.cls,undefined,{numeric:true})||a.title.localeCompare(b.title))
 }
-function sbCards(groups,family,student="",status=""){
- const tr=learnerText;
- return groups.map(z=>{
+function sbCards(groups,family,student="",status="",max=1e9){
+ const tr=learnerText;let H=
+ groups.map(z=>{
  const items=(family?["pub"]:["pub","draft","wait","pending","absent","rescheduled"]).filter(k=>!status||status===k).flatMap(k=>z[k].filter(x=>!student||x.sid===student).map(x=>({...x,kind:k})));
  if(!items.length)return "";
  return `<section class="card sbCard"><div class="between"><div><small>${esc(z.cls)} · ${esc(z.day)}</small><h3 dir="auto">${esc(z.title)}</h3></div></div>${arSheet(items,family)}</section>`
- }).join("")||'<p class="empty">'+tr("No matching results.","Aucun résultat correspondant.","لا توجد نتائج مطابقة.")+'</p>'
+ }).filter(Boolean);const n=H.length;if(!n)return '<p class="empty">'+tr("No matching results.","Aucun résultat correspondant.","لا توجد نتائج مطابقة.")+'</p>';
+ return H.slice(0,max).join("")+(n>max?'<div class="sbMore"><button type="button" class="btn l" data-sbmore>'+tr("Show more","Voir plus","عرض المزيد")+'</button><span>'+tr("Tests shown: ","Épreuves affichées : ","الاختبارات المعروضة: ")+'<bdi dir="ltr">'+max+' / '+n+'</bdi></span></div>':"")
 }
 function sbOver(groups,cl){
  const tr=learnerText,R=cl.map(c=>{const G=groups.filter(z=>z.cid===c.id),P=G.filter(z=>z.pub.length),v=P.flatMap(z=>z.pub.map(sbRatio)),n=k=>G.reduce((a,z)=>a+z[k].length,0);return {c,P,avg:v.length?v.reduce((a,b)=>a+b,0)/v.length:null,draft:n("draft"),pend:n("pending")+P.reduce((a,z)=>a+z.wait.length,0),abs:n("absent"),re:n("rescheduled"),last:P[0]?.day||""}}).filter(x=>(x.c.studentIds||[]).length||x.P.length).sort((a,b)=>(b.avg??-1)-(a.avg??-1)||a.c.name.localeCompare(b.c.name,undefined,{numeric:true}));
@@ -6696,13 +6714,13 @@ function sbHistory(s,sc){
  return '<details class="card sbCard"><summary><b>'+t("scoreBook")+' · '+sbLabel("pub")+' ('+rows.length+')</b></summary>'+rows.map(x=>'<div class="between" style="padding:10px 0;border-bottom:1px solid var(--line)"><span>'+esc(sbDate(x))+' · '+esc(sbTitle(x))+'</span><b dir="ltr">'+rpR(x.score)+' / '+Number(x.outOf)+'</b></div>').join("")+sbLink()+'</details>'
 }
 async function sbPage(u){
- if(sbFamily(u))return arPortal(u);
+ if(sbFamily(u))return arPortal(u,navFor(u).some(n=>n[0]==="rcards")?"tests":"");
  if(!sbAllowed(u))return "";
  const family=sbFamily(u),tr=learnerText,em=u.email.toLowerCase(),mail=["parentEmails","array-contains",em],all=u.role==="admin"||can(u,"students"),mine=["teacherUid","==",u.uid];
  const [people,sc,cl,as]=await Promise.all([family?(u.role==="student"?learnerProfiles(em):api.list("students",mail)):api.list("students",all?null:["teacherUids","array-contains",u.uid]),api.list("scores",family?mail:all?null:mine),family?[]:mkClasses(u),family?[]:api.list("assess",all?null:mine)]);
  const groups=sbGroups(sc,people,cl,as,family);
  const opt=(k,l)=>'<option value="'+esc(k)+'">'+esc(l)+'</option>',sel=(id,label,opts)=>'<label>'+label+'<select id="sb'+id+'">'+opt("",tr("All","Tout","الكل"))+opts+'</select></label>';
- const html=head(t("scoreBook"),family?tr("Published results only","Résultats publiés uniquement","النتائج المنشورة فقط"):tr("Rank and average use published marks only. Awaiting means no mark is recorded for this test.","Seules les notes publiées comptent pour le classement et la moyenne. En attente signifie qu’aucune note n’est enregistrée pour cette épreuve.","الترتيب والمتوسط للدرجات المنشورة فقط. الانتظار يعني عدم تسجيل درجة لهذا الاختبار."),'<button class="btn l" data-v="marks">'+t("marks")+'</button>')+sbOver(groups,cl)+arKey()+`
+ const html=head(t("scoreBook"),family?tr("Published results only","Résultats publiés uniquement","النتائج المنشورة فقط"):tr("Rank and average use published marks only. Awaiting means no mark is recorded for this test.","Seules les notes publiées comptent pour le classement et la moyenne. En attente signifie qu’aucune note n’est enregistrée pour cette épreuve.","الترتيب والمتوسط للدرجات المنشورة فقط. الانتظار يعني عدم تسجيل درجة لهذا الاختبار."),tbOf("scoreBook")?"":'<button class="btn l" data-v="marks">'+t("marks")+'</button>')+sbOver(groups,cl)+arKey()+`
  <div class="card sbFilters">
  ${sel("Class",t("cls"),[...new Map(groups.map(z=>[z.cid,z.cls]))].map(([id,n])=>opt(id,n)).join(""))}
  ${sel("Student",t("student"),people.map(s=>opt(s.id,stuLabel(s))).join(""))}
@@ -6711,14 +6729,13 @@ async function sbPage(u){
  ${family?"":sel("Status",tr("Status","Statut","الحالة"),["pub","draft","wait","pending","absent","rescheduled"].map(k=>opt(k,sbLabel(k))).join(""))}
  <label>${tr("From","Du","من")}<input id="sbFrom" type="date"></label><label>${tr("To","Au","إلى")}<input id="sbTo" type="date"></label>
  <button class="btn l" id="sbClear">${tr("Reset","Réinitialiser","إعادة ضبط")}</button><button class="btn p" id="sbPrint">${tr("Print / PDF","Imprimer / PDF","طباعة / PDF")}</button></div>
- <div id="sbResults">${sbCards(groups,family,"","pub")}</div>`;
+ <div id="sbResults">${sbCards(groups,family,"","pub",5)}</div>`;
  setTimeout(()=>{
  const body=document.getElementById("sbResults");if(!body||auth.user()?.uid!==u.uid)return;
  const value=k=>document.getElementById("sb"+k)?.value||"",filters=document.querySelector(".sbFilters");
- const draw=()=>{const G=groups.filter(z=>(!value("Class")||value("Class")===z.cid)&&(!value("Test")||value("Test")===z.title)&&(!value("Subject")||value("Subject")===sbSubject(z))&&(!value("From")||z.day>=value("From"))&&(!value("To")||z.day<=value("To")));body.innerHTML=sbCards(G,family,value("Student"),value("Status"))};
- if(!family)document.getElementById("sbStatus").value="pub";
- filters.onchange=draw;document.querySelectorAll("[data-sbc]").forEach(b=>b.onclick=()=>{const c=document.getElementById("sbClass");c.value=b.dataset.sbc;if(c.selectedIndex<0)c.value="";draw();filters.scrollIntoView({behavior:"smooth",block:"start"})});document.getElementById("sbClear").onclick=()=>{filters.querySelectorAll("select,input").forEach(x=>x.value="");if(!family)document.getElementById("sbStatus").value="pub";draw()};
- document.getElementById("sbPrint").onclick=()=>printDoc(t("scoreBook"),arPaper(body))
+ if(!family)document.getElementById("sbStatus").value="pub";let lim=5;const G0=()=>groups.filter(z=>(!value("Class")||value("Class")===z.cid)&&(!value("Test")||value("Test")===z.title)&&(!value("Subject")||value("Subject")===sbSubject(z))&&(!value("From")||z.day>=value("From"))&&(!value("To")||z.day<=value("To"))),draw=(n=5)=>{lim=n;body.innerHTML=sbCards(G0(),family,value("Student"),value("Status"),lim)};body.onclick=e=>{if(e.target.closest("[data-sbmore]")){const y=scrollY;draw(lim+10);scrollTo(0,y)}};if(TBV.cid&&TBV.uid===u.uid){const c=document.getElementById("sbClass");c.value=TBV.cid;if(c.selectedIndex<0)c.value="";else if(c.value)draw()}
+  filters.onchange=()=>draw();document.querySelectorAll("[data-sbc]").forEach(b=>b.onclick=()=>{const c=document.getElementById("sbClass");c.value=b.dataset.sbc;if(c.selectedIndex<0)c.value="";c.dispatchEvent(new Event("change",{bubbles:true}));filters.scrollIntoView({behavior:"smooth",block:"start"})});document.getElementById("sbClear").onclick=()=>{filters.querySelectorAll("select,input").forEach(x=>x.value="");if(!family)document.getElementById("sbStatus").value="pub";draw()};
+ document.getElementById("sbPrint").onclick=()=>{const all=document.createElement("div");all.innerHTML=sbCards(G0(),family,value("Student"),value("Status"));printDoc(t("scoreBook"),arPaper(all))}
  },0);return html
 }
 function sbSubject(z){const a=z.a;return a.subj?.k?tpNm(a.subj.k,a.subj):a.typeName||tyName(a)||""}

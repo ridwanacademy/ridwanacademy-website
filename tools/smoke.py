@@ -32,10 +32,10 @@ async def run(p, viewport, mobile):
                 await pg.check("#agC")
                 await pg.click("[data-ag=yes]")
                 await pg.wait_for_timeout(2500)
-        views = await pg.evaluate("[...new Set([...document.querySelectorAll('[data-v]')].map(x=>x.dataset.v))]")
+        views = await pg.evaluate("[...new Set([...document.querySelectorAll('[data-v]')].flatMap(x=>[x.dataset.v,...(x.dataset.tabs||'').split(' ')]).filter(Boolean))]")
         for v in views:
             n = len(errors)
-            await pg.evaluate(f"(()=>{{document.querySelectorAll('.msheet,.modal').forEach(m=>m.remove());const e=document.querySelector('[data-v=\"{v}\"]');if(e)e.click()}})()")
+            await pg.evaluate(f"(()=>{{document.querySelectorAll('.msheet,.modal').forEach(m=>m.remove());const e=document.querySelector('[data-v=\"{v}\"]');if(e)e.click();else{{const b=document.createElement('button');b.dataset.v='{v}';document.body.append(b);b.click();b.remove()}}}})()")
             await pg.wait_for_timeout(900)
             txt = (await pg.inner_text("#main"))[:120]
             wide = await pg.evaluate("document.documentElement.scrollWidth>document.documentElement.clientWidth+4")
